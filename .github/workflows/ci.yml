@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: CI Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for unresolved merge conflict markers
+        run: |
+          if git grep -n -E '^(<{7}|>{7}) '; then
+            echo "::error::Unresolved merge conflict markers found."
+            exit 1
+          fi
+          echo "No merge conflict markers found."
+
+      - name: Check no sensitive .env files are tracked
+        run: |
+          tracked_env=$(git ls-files '.env' '.env.*' | grep -vE '^\.env\.(example|template|sample)$' || true)
+          if [ -n "$tracked_env" ]; then
+            echo "::error::Tracked .env file(s) detected: $tracked_env"
+            exit 1
+          fi
+          echo "No sensitive .env files tracked."
+
+      # --- Blocs de configuration par stack, à décommenter et adapter ---
+      #
+      # Node.js / TypeScript:
+      # - name: Setup Node.js
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: '22'
+      #     cache: 'npm'
+      # - run: npm ci
+      # - run: npm run lint --if-present
+      # - run: npm run build --if-present
+      # - run: npm test --if-present
+      #
+      # Python:
+      # - name: Setup Python
+      #   uses: actions/setup-python@v5
+      #   with:
+      #     python-version: '3.12'
+      # - run: pip install -r requirements.txt
+      # - run: pytest
+
+      - name: Placeholder build & test status
+        run: echo "CI générique OK — prête à être adaptée à la stack du projet."
