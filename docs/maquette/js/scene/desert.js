@@ -36,8 +36,8 @@ export function sandColor(x, z, y, target = new THREE.Color()) {
 }
 
 export function createDesert() {
-  const SIZE = 3200;
-  const SEGMENTS = 240;
+  const SIZE = 5000; // doit dépasser la ville la plus lointaine (1800 m)
+  const SEGMENTS = 280;
   const half = SIZE / 2;
 
   const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS);

@@ -19,8 +19,8 @@ export function createScene(container) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  // Brouillard linéaire : les couches de ruines (800-1200 m) s'estompent progressivement
-  scene.fog = new THREE.Fog(PALETTE.fog, 60, 1500);
+  // Brouillard linéaire : les couches de ruines (1300-1800 m) s'estompent progressivement
+  scene.fog = new THREE.Fog(PALETTE.fog, 30, 2100);
 
   const camera = new THREE.PerspectiveCamera(
     CAMERA.fov,

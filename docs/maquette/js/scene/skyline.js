@@ -3,11 +3,12 @@ import { PALETTE } from './config.js';
 import { groundHeight } from './desert.js';
 import { mulberry32, rand, valueNoise } from './math.js';
 
-// 3 couches de ruines entre 800 et 1200 m, toutes dans la moitié droite de l'écran
+// 3 couches de ruines entre 1300 et 1800 m, toutes dans la moitié droite de l'écran.
+// heightScale compense la distance pour garder une silhouette lisible.
 const LAYERS = [
-  { distance: 800, count: 10, color: PALETTE.buildings[0], heightScale: 1 },
-  { distance: 1000, count: 9, color: PALETTE.buildings[1], heightScale: 1.15 },
-  { distance: 1180, count: 8, color: PALETTE.buildings[2], heightScale: 1.3 },
+  { distance: 1300, count: 10, color: PALETTE.buildings[0], heightScale: 1.5 },
+  { distance: 1550, count: 9, color: PALETTE.buildings[1], heightScale: 1.75 },
+  { distance: 1800, count: 8, color: PALETTE.buildings[2], heightScale: 2 },
 ];
 
 // Fraction de la distance utilisée en X : 0 = centre de l'écran, ~0.95 = bord droit

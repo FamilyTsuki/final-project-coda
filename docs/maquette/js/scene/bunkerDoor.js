@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { PALETTE, DOOR } from './config.js';
-import { groundHeight } from './desert.js';
-import { mulberry32, rand, valueNoise } from './math.js';
+import { groundHeight, sandColor } from './desert.js';
+import { lerp, mulberry32, rand, smoothstep, valueNoise } from './math.js';
 
 const RING_HEIGHT = 1.2;
 const RING_TOP = 0.35; // hauteur du cadre au-dessus du sol
+const PANEL_TOP = 0.2; // dessus du fond du battant
 const ROOT_RADIUS = DOOR.radius * 0.88;
 const HOLE_RADIUS = DOOR.radius * 0.74;
+// Bord gauche du sable : il recouvre le 1/7 droit du diamètre de la porte
+const COVER_START = DOOR.radius - (2 * DOOR.radius) / 7;
 
 // Contour d'engrenage avec un trou central
 function gearShape(teeth, outerRadius, rootRadius, holeRadius) {
@@ -35,26 +38,70 @@ function gearShape(teeth, outerRadius, rootRadius, holeRadius) {
   return shape;
 }
 
-// Monticule de sable low-poly, aplati à la base
-function sandMound(material) {
-  const geometry = new THREE.IcosahedronGeometry(1, 2);
-  const position = geometry.attributes.position;
-  for (let i = 0; i < position.count; i++) {
-    let x = position.getX(i);
-    let y = position.getY(i);
-    let z = position.getZ(i);
-    // Bruit basé sur la position : les sommets partagés bougent ensemble
-    const k = 1 + (valueNoise(x * 2.3 + z * 1.7 + 5, y * 2.1) - 0.5) * 0.35;
-    x *= k;
-    z *= k;
-    y = y < 0 ? y * 0.1 : y * k;
-    position.setXYZ(i, x, y, z);
+// Une lame de diaphragme : secteur dont les deux bords sont des spirales.
+// Les N lames se juxtaposent et ferment exactement le cercle.
+function irisBladeShape(startAngle, sweep, innerRadius, outerRadius, twist, gap) {
+  const shape = new THREE.Shape();
+  const SAMPLES = 8;
+  const edge = (baseAngle, t) => {
+    const r = lerp(innerRadius, outerRadius, t);
+    const a = baseAngle + twist * t;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const a0 = startAngle + gap / 2;
+  const a1 = startAngle + sweep - gap / 2;
+
+  // Bord spiralé n°1, du centre vers l'extérieur
+  for (let i = 0; i <= SAMPLES; i++) {
+    const [x, y] = edge(a0, i / SAMPLES);
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
   }
+  // Arc extérieur
+  shape.absarc(0, 0, outerRadius, a0 + twist, a1 + twist, false);
+  // Bord spiralé n°2, de l'extérieur vers le centre
+  for (let i = SAMPLES; i >= 0; i--) shape.lineTo(...edge(a1, i / SAMPLES));
+  shape.closePath();
+  return shape;
+}
+
+// Congère qui recouvre la droite de la porte et se raccorde au sol.
+// Repère local de la porte : y = 0 correspond exactement au sol incliné.
+function createSandDrift(door, material) {
+  const WIDTH = 16;
+  const DEPTH = 24;
+  const geometry = new THREE.PlaneGeometry(WIDTH, DEPTH, 48, 72);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(COVER_START - 1 + WIDTH / 2, 0, 0);
+
+  door.updateMatrixWorld(true);
+  const position = geometry.attributes.position;
+  const colors = new Float32Array(position.count * 3);
+  const world = new THREE.Vector3();
+  const color = new THREE.Color();
+
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    // Lisière ondulée, comme du sable poussé par le vent
+    const edge = COVER_START + Math.sin(z * 0.5) * 0.35 + (valueNoise(z * 0.8, 3.7) - 0.5) * 0.6;
+    const rise = smoothstep(edge - 0.4, edge + 2.2, x);
+    const fadeX = 1 - smoothstep(9, 14, x);
+    const fadeZ = 1 - smoothstep(6, 11, Math.abs(z));
+    const ripple = (valueNoise(x * 0.9 + 11, z * 0.9) - 0.5) * 0.18;
+    // Hors congère, la surface passe sous le sol / sous le battant (invisible)
+    const y = lerp(-0.3, 1.0 + ripple, rise * fadeX * fadeZ);
+    position.setY(i, y);
+
+    world.set(x, y, z).applyMatrix4(door.matrixWorld);
+    sandColor(world.x, world.z, world.y, color).toArray(colors, i * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
+
+  const drift = new THREE.Mesh(geometry, material);
+  drift.receiveShadow = true;
+  return drift;
 }
 
 export function createBunkerDoor() {
@@ -87,7 +134,7 @@ export function createBunkerDoor() {
     flatShading: true,
   });
   const sand = new THREE.MeshStandardMaterial({
-    color: PALETTE.sandLight,
+    vertexColors: true,
     roughness: 1,
     flatShading: true,
   });
@@ -112,40 +159,36 @@ export function createBunkerDoor() {
     door.add(bolt);
   }
 
-  // Battant circulaire, légèrement en retrait du cadre
-  const panel = new THREE.Mesh(
-    new THREE.CylinderGeometry(HOLE_RADIUS, HOLE_RADIUS, 0.5, 28),
-    paint,
-  );
-  panel.position.y = -0.05;
-  door.add(panel);
+  // Fond sombre : il apparaît dans les joints entre les lames
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(HOLE_RADIUS, HOLE_RADIUS, 0.5, 32), dark);
+  base.position.y = PANEL_TOP - 0.25;
+  door.add(base);
 
-  const innerRing = new THREE.Mesh(
-    new THREE.CylinderGeometry(HOLE_RADIUS * 0.72, HOLE_RADIUS * 0.72, 0.08, 28),
-    dark,
-  );
-  innerRing.position.y = 0.24;
-  door.add(innerRing);
-
-  // Lames en diaphragme (comme sur le croquis)
-  const bladeGeometry = new THREE.BoxGeometry(0.28, 0.12, HOLE_RADIUS * 0.85);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const blade = new THREE.Mesh(bladeGeometry, paint);
-    const r = HOLE_RADIUS * 0.42;
-    blade.position.set(Math.cos(a) * r, 0.32, Math.sin(a) * r);
-    blade.rotation.y = -a + 0.35;
+  // Diaphragme fermé : 8 lames jointives en spirale
+  const BLADES = 8;
+  const sweep = (Math.PI * 2) / BLADES;
+  for (let i = 0; i < BLADES; i++) {
+    const shape = irisBladeShape(i * sweep, sweep, 0.6, HOLE_RADIUS - 0.08, 0.9, 0.05);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.14,
+      bevelEnabled: false,
+      curveSegments: 6,
+    });
+    geometry.rotateX(-Math.PI / 2);
+    const blade = new THREE.Mesh(geometry, paint);
+    blade.position.y = PANEL_TOP;
     door.add(blade);
   }
 
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.35, 10), steel);
-  hub.position.y = 0.38;
+  // Moyeu central
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, 0.4, 10), steel);
+  hub.position.y = PANEL_TOP + 0.2;
   door.add(hub);
 
   // Blocs de béton cassés autour (sauf à droite, recouverte de sable)
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2 + rand(rng, -0.12, 0.12);
-    if (Math.cos(a) > 0.55) continue;
+    if (Math.cos(a) > 0.4) continue;
     const r = DOOR.radius + rand(rng, 0.4, 1.6);
     const block = new THREE.Mesh(
       rng() < 0.6 ? new THREE.BoxGeometry(1, 1, 1) : new THREE.DodecahedronGeometry(0.6, 0),
@@ -154,26 +197,15 @@ export function createBunkerDoor() {
     block.scale.set(rand(rng, 0.8, 1.9), rand(rng, 0.4, 1.3), rand(rng, 0.8, 1.6));
     block.position.set(Math.cos(a) * r, rand(rng, -0.1, 0.25), Math.sin(a) * r);
     block.rotation.set(rand(rng, -0.4, 0.4), rand(rng, 0, Math.PI), rand(rng, -0.4, 0.4));
-    block.castShadow = true;
     block.receiveShadow = true;
     door.add(block);
   }
 
-  // Sable qui recouvre la partie droite de la porte (~1/7 du diamètre)
-  const coverStart = DOOR.radius - (2 * DOOR.radius) / 7;
-  const mainMound = sandMound(sand);
-  mainMound.scale.set(2.8, 1.1, 6.5);
-  mainMound.position.set(coverStart + 2.4, 0, 0.3);
-  door.add(mainMound);
-
-  const sideMound = sandMound(sand);
-  sideMound.scale.set(3.2, 0.7, 4);
-  sideMound.position.set(coverStart + 4.6, 0, -3.2);
-  sideMound.rotation.y = 0.6;
-  door.add(sideMound);
-
   door.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
+
+  // Ajoutée après le traverse : la congère reçoit les ombres sans en projeter
+  door.add(createSandDrift(door, sand));
   return door;
 }

@@ -4,10 +4,12 @@ import { mulberry32 } from './math.js';
 
 // Nappes de brume intercalées entre les couches de ruines
 const BANDS = [
-  { z: -320, y: 12, height: 50, opacity: 0.35, speed: 0.004 },
-  { z: -650, y: 40, height: 140, opacity: 0.5, speed: 0.003 },
-  { z: -900, y: 55, height: 180, opacity: 0.55, speed: 0.0025 },
-  { z: -1100, y: 70, height: 220, opacity: 0.6, speed: 0.002 },
+  { z: -180, y: 6, height: 30, opacity: 0.35, speed: 0.005 },
+  { z: -400, y: 15, height: 70, opacity: 0.45, speed: 0.004 },
+  { z: -750, y: 35, height: 140, opacity: 0.55, speed: 0.003 },
+  { z: -1150, y: 60, height: 220, opacity: 0.6, speed: 0.0025 },
+  { z: -1420, y: 80, height: 300, opacity: 0.65, speed: 0.002 },
+  { z: -1680, y: 100, height: 380, opacity: 0.7, speed: 0.0015 },
 ];
 
 function createHazeTexture(rng) {
