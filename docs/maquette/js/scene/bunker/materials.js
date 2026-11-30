@@ -1,29 +1,33 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config.js';
-import { grateTexture, strataTexture } from '../textures.js';
+import { brushedTexture, grateTexture, grimeTexture, strataTexture, wallPlateTexture, woodTexture } from '../textures.js';
 
 const standard = (params) => new THREE.MeshStandardMaterial({ flatShading: true, ...params });
 
 // Matériaux partagés par tout le bunker (certains changent en alerte rouge).
-// Couleurs unies peintes plutôt que textures répétées : rendu plus « dessiné ».
+// Textures de matière claires (crasse, bois, laiton brossé), teintées par la couleur du matériau.
 export function createBunkerMaterials() {
+  // Textures de matière partagées (teintées par la couleur de chaque matériau)
+  const grime = grimeTexture();
+  const wood = woodTexture();
+  const brushed = brushedTexture();
   return {
     floor: new THREE.MeshStandardMaterial({ map: grateTexture(), metalness: 0.5, roughness: 0.7 }),
     soil: new THREE.MeshStandardMaterial({ map: strataTexture(), roughness: 1 }),
-    frame: standard({ color: '#5c554c', roughness: 0.8, metalness: 0.3 }),
+    frame: standard({ color: '#5c554c', map: grime, roughness: 0.8, metalness: 0.3 }),
     rock: standard({ color: '#5a4a3c', roughness: 1 }),
     rockDark: standard({ color: '#3a322b', roughness: 1 }),
     rockLight: standard({ color: '#6e6256', roughness: 1 }),
     root: standard({ color: '#2a1c12', roughness: 1 }),
     pipe: standard({ color: PALETTE.copper, metalness: 0.7, roughness: 0.45 }),
-    pipeDark: standard({ color: '#3e3a35', metalness: 0.6, roughness: 0.6 }),
+    pipeDark: standard({ color: '#3e3a35', map: grime, metalness: 0.6, roughness: 0.65 }),
     cable: standard({ color: '#141210', roughness: 0.8 }),
-    concrete: standard({ color: PALETTE.concrete, roughness: 1 }),
-    copper: standard({ color: PALETTE.copper, metalness: 0.85, roughness: 0.35 }),
-    brass: standard({ color: PALETTE.brass, metalness: 0.85, roughness: 0.4 }),
-    iron: standard({ color: PALETTE.iron, metalness: 0.7, roughness: 0.6 }),
-    wood: standard({ color: '#6b4a2b', roughness: 0.9 }),
-    woodDark: standard({ color: '#45301f', roughness: 0.9 }),
+    concrete: standard({ color: PALETTE.concrete, map: grime, roughness: 1 }),
+    copper: standard({ color: PALETTE.copper, map: brushed, metalness: 0.85, roughness: 0.4 }),
+    brass: standard({ color: PALETTE.brass, map: brushed, metalness: 0.85, roughness: 0.45 }),
+    iron: standard({ color: PALETTE.iron, map: grime, metalness: 0.7, roughness: 0.65 }),
+    wood: standard({ color: '#8a6440', map: wood, roughness: 0.9 }),
+    woodDark: standard({ color: '#5a3f28', map: wood, roughness: 0.9 }),
     canvas: standard({ color: '#5d5a3c', roughness: 1 }),
     cloth: standard({ color: '#7a6a4a', roughness: 1, side: THREE.DoubleSide }),
     clothGreen: standard({ color: '#4a5a3a', roughness: 1 }),
@@ -62,9 +66,12 @@ export function createBunkerMaterials() {
 }
 
 // Matériaux propres à une salle (couleur des murs de l'étage)
+const WALL_TEXTURE = wallPlateTexture();
+const PANEL_TEXTURE = grimeTexture();
+
 export function createRoomMaterials({ wall, panel }) {
   return {
-    wall: new THREE.MeshStandardMaterial({ color: wall, roughness: 0.85, side: THREE.BackSide, flatShading: true }),
-    panel: standard({ color: panel, roughness: 0.8 }),
+    wall: new THREE.MeshStandardMaterial({ color: wall, map: WALL_TEXTURE, roughness: 0.85, metalness: 0.2, side: THREE.BackSide }),
+    panel: standard({ color: panel, map: PANEL_TEXTURE, roughness: 0.8 }),
   };
 }

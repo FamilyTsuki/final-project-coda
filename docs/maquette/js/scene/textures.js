@@ -88,47 +88,14 @@ export function strataTexture() {
 }
 
 function rivet(ctx, x, y) {
-  ctx.fillStyle = '#8a6a48';
+  ctx.fillStyle = 'rgba(30,20,12,0.55)';
   ctx.beginPath();
-  ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+  ctx.arc(x + 1, y + 1, 3.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,230,190,0.5)';
+  ctx.fillStyle = 'rgba(255,250,240,0.6)';
   ctx.beginPath();
-  ctx.arc(x - 0.8, y - 0.8, 1, 0, Math.PI * 2);
+  ctx.arc(x, y, 2.5, 0, Math.PI * 2);
   ctx.fill();
-}
-
-// Plaques de métal rivetées (murs). 1 tuile = 4 m
-export function panelTexture() {
-  return canvasTexture(256, 256, (ctx, s) => {
-    const rng = mulberry32(5);
-    ctx.fillStyle = '#4b3a2b';
-    ctx.fillRect(0, 0, s, s);
-    for (const [px, py] of [[0, 0], [128, 0], [0, 128], [128, 128]]) {
-      ctx.fillStyle = `rgba(0,0,0,${0.05 + rng() * 0.15})`;
-      ctx.fillRect(px, py, 128, 128);
-    }
-    ctx.fillStyle = '#21180f';
-    for (const p of [0, 127]) {
-      ctx.fillRect(0, p, s, 3);
-      ctx.fillRect(p, 0, 3, s);
-    }
-    for (let i = 8; i < s; i += 16) {
-      for (const line of [8, 120, 136, 248]) {
-        rivet(ctx, i, line);
-        rivet(ctx, line, i);
-      }
-    }
-    for (let i = 0; i < 14; i++) {
-      const x = rng() * s;
-      const y = rng() * s;
-      const g = ctx.createLinearGradient(x, y, x, y + 100);
-      g.addColorStop(0, 'rgba(140,70,30,0.35)');
-      g.addColorStop(1, 'rgba(140,70,30,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, 2 + rng() * 4, 100);
-    }
-  });
 }
 
 // Tôle striée (sols). 1 tuile = 2 m
@@ -181,5 +148,140 @@ export function plaqueTexture(text, aspect) {
     ctx.textBaseline = 'middle';
     ctx.font = `bold ${Math.round(h * 0.42)}px "Courier New", monospace`;
     ctx.fillText(text, w / 2, h / 2, w - h * 0.7);
+  });
+}
+
+// ----- Textures de matière (claires : elles sont teintées par la couleur du matériau) -----
+
+// Taches et coulures de crasse, éraflures : usure générique
+function drawGrime(ctx, s, rng, amount = 1) {
+  for (let i = 0; i < 40 * amount; i++) {
+    const x = rng() * s;
+    const y = rng() * s;
+    const r = 8 + rng() * 40;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(40,28,18,${0.08 + rng() * 0.12})`);
+    g.addColorStop(1, 'rgba(40,28,18,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < 14 * amount; i++) {
+    const x = rng() * s;
+    const y = rng() * s;
+    const len = 20 + rng() * 80;
+    const g = ctx.createLinearGradient(x, y, x, y + len);
+    g.addColorStop(0, 'rgba(60,35,15,0.25)');
+    g.addColorStop(1, 'rgba(60,35,15,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, 1 + rng() * 3, len);
+  }
+  ctx.strokeStyle = 'rgba(255,245,225,0.18)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 30 * amount; i++) {
+    const x = rng() * s;
+    const y = rng() * s;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (rng() - 0.5) * 30, y + (rng() - 0.5) * 8);
+    ctx.stroke();
+  }
+}
+
+// Usure seule (objets métalliques, caisses, mobilier)
+export function grimeTexture() {
+  return canvasTexture(256, 256, (ctx, s) => {
+    ctx.fillStyle = '#e8e2d8';
+    ctx.fillRect(0, 0, s, s);
+    drawGrime(ctx, s, mulberry32(77));
+  });
+}
+
+// Murs : grandes tôles rivetées, peinture écaillée, crasse. 1 tuile = 4 m
+export function wallPlateTexture() {
+  const texture = canvasTexture(512, 512, (ctx, s) => {
+    const rng = mulberry32(31);
+    ctx.fillStyle = '#ece6dc';
+    ctx.fillRect(0, 0, s, s);
+    // Légères différences de teinte d'une tôle à l'autre
+    for (const [px, py] of [[0, 0], [256, 0], [0, 256], [256, 256]]) {
+      ctx.fillStyle = `rgba(0,0,0,${rng() * 0.08})`;
+      ctx.fillRect(px, py, 256, 256);
+    }
+    // Écailles de peinture (le métal brun apparaît dessous)
+    for (let i = 0; i < 26; i++) {
+      ctx.fillStyle = 'rgba(110,70,40,0.35)';
+      ctx.beginPath();
+      const x = rng() * s;
+      const y = rng() * s;
+      for (let k = 0; k < 6; k++) ctx.lineTo(x + (rng() - 0.5) * 22, y + (rng() - 0.5) * 14);
+      ctx.fill();
+    }
+    drawGrime(ctx, s, rng, 2);
+    // Joints et rivets
+    ctx.fillStyle = 'rgba(30,20,12,0.6)';
+    for (const p of [0, 255]) {
+      ctx.fillRect(0, p, s, 3);
+      ctx.fillRect(p, 0, 3, s);
+    }
+    for (let i = 10; i < s; i += 24) {
+      for (const line of [10, 245, 266, 501]) {
+        rivet(ctx, i, line);
+        rivet(ctx, line, i);
+      }
+    }
+  });
+  texture.repeat.set(1 / 4, 1 / 4); // les UV des murs sont en mètres
+  return texture;
+}
+
+// Planches de bois : veinage, nœuds, joints
+export function woodTexture() {
+  return canvasTexture(256, 256, (ctx, s) => {
+    const rng = mulberry32(12);
+    const plank = s / 4;
+    for (let p = 0; p < 4; p++) {
+      const tone = 200 + rng() * 40;
+      ctx.fillStyle = `rgb(${tone},${tone * 0.86},${tone * 0.72})`;
+      ctx.fillRect(0, p * plank, s, plank);
+      ctx.strokeStyle = 'rgba(80,50,25,0.3)';
+      for (let k = 0; k < 9; k++) {
+        const y = p * plank + rng() * plank;
+        ctx.lineWidth = 0.5 + rng();
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= s; x += 16) ctx.lineTo(x, y + Math.sin(x * 0.03 + k) * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(70,40,20,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(rng() * s, p * plank + plank / 2, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(30,18,8,0.7)';
+      ctx.fillRect(0, p * plank, s, 2);
+    }
+    drawGrime(ctx, s, rng, 0.6);
+  });
+}
+
+// Laiton / cuivre brossé : stries horizontales et taches d'oxydation
+export function brushedTexture() {
+  return canvasTexture(256, 256, (ctx, s) => {
+    const rng = mulberry32(55);
+    ctx.fillStyle = '#eee8dc';
+    ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y++) {
+      ctx.fillStyle = `rgba(${rng() < 0.5 ? '255,255,255' : '90,70,40'},${rng() * 0.12})`;
+      ctx.fillRect(0, y, s, 1);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = rng() * s;
+      const y = rng() * s;
+      const r = 6 + rng() * 18;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(60,110,80,0.25)'); // vert-de-gris
+      g.addColorStop(1, 'rgba(60,110,80,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
   });
 }
