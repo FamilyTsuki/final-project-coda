@@ -1,0 +1,36 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #1d1410;
+  color: #f3e3c7;
+  font-family: system-ui, sans-serif;
+}
+
+/* Scène 3D fixée en fond, la page défile par-dessus */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sections vides pour l'instant : elles donnent la hauteur de scroll */
+.page__section {
+  min-height: 100vh;
+}

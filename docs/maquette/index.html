@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accueil — Maquette</title>
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!--
+      Pas de bundler : les modules sont résolus par le navigateur via l'import map.
+      React est utilisé sans JSX grâce à `htm` (syntaxe proche du JSX dans des template strings).
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://cdn.jsdelivr.net/npm/react@18.3.1/+esm",
+          "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/client/+esm",
+          "htm": "https://cdn.jsdelivr.net/npm/htm@3.1.1/+esm",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Cette page nécessite JavaScript.</noscript>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
