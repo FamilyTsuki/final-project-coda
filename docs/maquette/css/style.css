@@ -284,42 +284,24 @@ body {
   opacity: 1 !important;
 }
 
-/* ===== Étiquette de prix en carton (objet exposé sur le tapis, relevé de soufre) =====
-   Papier écru, encre sombre, trou de ficelle : un objet du monde, pas un écran. */
+/* ===== Fiche de l'objet exposé (et relevé de soufre) : même style que les cartes du catalogue ===== */
 .detail,
 .tag {
-  position: relative;
   width: 210px;
-  padding: 22px 14px 12px;
+  padding: 12px;
+  border: 1px solid #9a5e2e;
   border-radius: 2px;
-  background: #e6dbc2;
-  color: #2a1b10;
+  background: rgba(29, 21, 16, 0.94);
+  color: var(--ink);
   font-size: 0.85rem;
-  transform: rotate(-1.5deg);
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.35);
-}
-
-/* Trou renforcé + ficelle */
-.detail::before,
-.tag::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  border: 2px solid #8a6a3a;
-  border-radius: 50%;
-  background: #3a2a1c;
 }
 
 .detail__name,
 .tag__name {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 1rem;
   font-weight: normal;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .detail__price,
@@ -327,20 +309,13 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 1.5rem;
   margin: 0 0 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(42, 27, 16, 0.4);
   font-size: 1.25rem;
 }
 
 .detail .trend,
 .tag .trend {
-  color: #5a3f28;
-}
-
-.detail .gear-spinner svg {
-  fill: #5a3f28;
+  color: var(--ink-dim);
 }
 
 .detail__actions {
@@ -353,15 +328,15 @@ body {
   padding: 0.4rem 0.6rem;
   border: 0;
   border-radius: 2px;
-  background: #2a1b10;
-  color: #e6dbc2;
+  background: #c9a03a;
+  color: #1a1006;
   font-family: inherit;
   font-size: 0.85rem;
   cursor: pointer;
 }
 
 .detail__add:hover {
-  background: #4a3020;
+  background: #ddb54c;
 }
 
 .detail__like {
@@ -369,10 +344,10 @@ body {
   align-items: center;
   gap: 5px;
   padding: 0 0.55rem;
-  border: 1px solid #2a1b10;
+  border: 1px solid rgba(201, 160, 58, 0.7);
   border-radius: 2px;
   background: transparent;
-  color: #2a1b10;
+  color: var(--ink);
   font-family: inherit;
   font-size: 0.8rem;
   cursor: pointer;
@@ -382,12 +357,12 @@ body {
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: currentColor;
+  stroke: #c9a03a;
   stroke-width: 1.8;
 }
 
 .detail__like.is-liked svg {
-  fill: currentColor;
+  fill: #c9a03a;
 }
 
 .tag__meter {
@@ -396,7 +371,7 @@ body {
 }
 
 html[data-alert='rouge'] .detail__add {
-  background: #8a1c12;
+  background: #d0503a;
 }
 
 /* ===== Flèches du tapis : simples chevrons ===== */
