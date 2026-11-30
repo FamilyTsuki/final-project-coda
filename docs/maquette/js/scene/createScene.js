@@ -158,6 +158,16 @@ export function createScene(container) {
     }
   }
 
+  function computeLevelFade(level) {
+    // Les étages sont espacés de 9 m : à mi-chemin (4,5 m), rien n'est visible
+    return 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[level] ?? levelCameraY(level))));
+  }
+
+  function applyAnchorVisibility(el, fade) {
+    el.style.opacity = fade.toFixed(3);
+    el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
+  }
+
   function updateAnchors() {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -177,14 +187,12 @@ export function createScene(container) {
       point.project(camera);
       const sx = (point.x * 0.5 + 0.5) * w;
       const sy = (-point.y * 0.5 + 0.5) * h;
-      // Les étages sont espacés de 9 m : à mi-chemin (4,5 m), rien n'est visible
-      const levelFade = 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[a.level] ?? levelCameraY(a.level))));
+      const levelFade = computeLevelFade(a.level);
       // Catalogue ouvert : les cartes du panneau remplacent les étiquettes du tapis
       const fade = catalogOpen && a.kind !== 'title' ? 0 : levelFade * smoothstep(0.3, 0.9, presence);
       const centered = a.kind === 'title' || a.kind === 'console' || a.kind === 'arrow';
       a.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, ${centered ? '-50%' : '-100%'}) scale(${scale.toFixed(3)})`;
-      a.el.style.opacity = fade.toFixed(3);
-      a.el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
+      applyAnchorVisibility(a.el, fade);
     }
   }
 
@@ -211,13 +219,11 @@ export function createScene(container) {
       top = Math.min(top, sy);
       bottom = Math.max(bottom, sy);
     }
-    const levelFade = 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[a.level] ?? levelCameraY(a.level))));
-    const fade = catalogOpen ? 0 : levelFade;
+    const fade = catalogOpen ? 0 : computeLevelFade(a.level);
     a.el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
     a.el.style.width = `${(right - left).toFixed(1)}px`;
     a.el.style.height = `${(bottom - top).toFixed(1)}px`;
-    a.el.style.opacity = fade.toFixed(3);
-    a.el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
+    applyAnchorVisibility(a.el, fade);
   }
 
   // Clavier : quand le focus entre dans un étage, on fait défiler jusqu'à lui
