@@ -36,3 +36,4 @@ coverage/
 
 # DOC md
 architecture.md
+/generated/prisma
