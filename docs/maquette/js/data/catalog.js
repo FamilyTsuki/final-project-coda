@@ -40,10 +40,7 @@ export const PRODUCTS = [
 
 export const FLOORS = [
   { id: 'niveau-1', short: 'Comptoir', title: 'Le Comptoir', kind: 'shop' },
-  { id: 'niveau-2', short: 'Réserves', title: 'Réserves & dortoir', kind: 'decor' },
-  { id: 'niveau-3', short: 'Armurerie', title: 'Armurerie', kind: 'decor' },
-  { id: 'niveau-4', short: 'Atelier', title: 'Atelier', kind: 'decor' },
-  { id: 'niveau-5', short: 'Machines', title: 'Salle des machines', kind: 'machines' },
+  { id: 'niveau-2', short: 'Machines', title: 'Salle des machines', kind: 'machines' },
 ];
 
 export const SHOP_FLOOR = FLOORS.findIndex((floor) => floor.kind === 'shop');

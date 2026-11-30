@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { html } from '../lib/html.js';
-import { FLOORS, SHOP_FLOOR } from '../data/catalog.js';
+import { BELT_PRODUCTS, FLOORS, SHOP_FLOOR } from '../data/catalog.js';
+import { setOrder } from '../state/shop.js';
 import { useSulfurAlert } from '../hooks/useSulfur.js';
 import SceneCanvas from './SceneCanvas.js';
 import Header from './Header.js';
@@ -29,6 +30,8 @@ export default function App() {
     setCatalogOpen(true);
   }, []);
   const closeCatalog = useCallback(() => {
+    // Hors catalogue, le tapis revient à son ordre de base : les plus likés d'abord
+    setOrder(BELT_PRODUCTS.map((p) => p.id));
     setSceneCatalog(false);
     setCatalogOpen(false);
   }, []);
@@ -37,7 +40,7 @@ export default function App() {
     <a className="skip-link" href="#niveau-1">Aller directement à la boutique</a>
     <${SceneCanvas} />
     <${AlertFrame} active=${alert} />
-    <${Header} floors=${FLOORS} cartCount=${cartCount} onOpenCatalog=${openCatalog} />
+    <${Header} cartCount=${cartCount} onOpenCatalog=${openCatalog} />
     <main className="page">
       <section id="surface" className="surface" data-camera-stop="surface" aria-labelledby="titre-boutique">
         <h1 id="titre-boutique" className="sr-only">Le Comptoir des Cendres, boutique de la zone franche</h1>

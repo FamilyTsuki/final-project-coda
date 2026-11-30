@@ -372,7 +372,7 @@ html[data-alert='rouge'] .tag__add {
 /* ===== Fiche détaillée (objet au centre du tapis) ===== */
 .detail {
   position: relative;
-  width: min(270px, 86vw);
+  width: min(230px, 80vw);
   padding: 10px 14px 14px;
   overflow: hidden;
   border: 1px solid rgba(255, 191, 102, 0.65);
@@ -483,6 +483,45 @@ html[data-alert='rouge'] .tag__add {
 
 html[data-alert='rouge'] .detail__add {
   background: linear-gradient(#ffb3a3, #e0533f 55%, #9c2a1c);
+}
+
+/* ===== Grosses flèches du tapis (à gauche / à droite de l'objet exposé) ===== */
+.belt-arrow {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0 0 2px;
+  border: 3px solid #4a2c0e;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 245, 220, 0.1) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 35% 30%, #f6dc95, #c9a03a 55%, #7a5418);
+  color: #2a1607;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.15s;
+}
+
+.belt-arrow:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.belt-arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.belt-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+html[data-alert='rouge'] .belt-arrow {
+  background: radial-gradient(circle at 35% 30%, #ffb3a3, #e0533f 55%, #7a1a10);
 }
 
 /* ===== Terminal du catalogue : bouton invisible posé sur la borne 3D =====

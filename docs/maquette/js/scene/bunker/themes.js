@@ -4,31 +4,18 @@ import { meshDistance } from '../shapes.js';
 import { SULFUR_THRESHOLD } from '../../state/sulfur.js';
 import {
   at,
-  createBarrel,
   createBoiler,
   createBottle,
-  createBunkBed,
   createCan,
   createChair,
   createConsole,
-  createCrate,
-  createCurtain,
   createFurnace,
   createGear,
-  createGenerator,
-  createHelmet,
-  createLocker,
   createPlaque,
-  createSandbags,
   createShelf,
   createSteam,
   createSulfurGauge,
   createTable,
-  createTarget,
-  createTire,
-  createWaterTank,
-  createWeaponRack,
-  createWorkbench,
 } from './props.js';
 
 // Décor propre à chaque étage (hors comptoir, marchand, lampes : voir index.js).
@@ -93,59 +80,8 @@ export const THEMES = {
     return { object: g, gauge };
   },
 
-  // Eau & vivres : étagères, tonneaux ; dortoir derrière un rideau
-  vivres({ mats, floorY }) {
-    const g = new THREE.Group();
-    g.add(fillShelf(createShelf(2.8, mats), -6.8, BACK, floorY, () => createCan(mats), 0.35));
-    g.add(fillShelf(createShelf(2.8, mats), -3.4, BACK, floorY, () => createBottle(mats), 0.4));
-    g.add(fillShelf(createShelf(2.8, mats), 0, BACK, floorY, () => createCrate(0.35, mats), 0.6));
-    for (const [x, z] of [[-10, -17.2], [-10.2, -18], [-9.2, -17.5]]) g.add(at(createBarrel(mats), x, floorY, z));
 
-    g.add(at(createBunkBed(mats), SIDE_X - 0.4, floorY, Z1 + 0.6));
-    g.add(at(createLocker(mats), BUNKER.side[0] + 0.5, floorY, Z1 + 0.4));
-    g.add(at(createCurtain(2.4, 2.9, mats), BUNKER.side[0] + 1.3, floorY, -18.6));
-    const tank = at(createWaterTank(mats), SIDE_X + 2, floorY, -19.6);
-    tank.scale.setScalar(0.5);
-    g.add(tank);
-    return { object: g };
-  },
 
-  // Armurerie (arc rouge) + stand de tir
-  armes({ mats, floorY }) {
-    const g = new THREE.Group();
-    g.add(at(createWeaponRack(mats), -6.6, floorY + 2.4, Z1 + 0.1));
-    g.add(at(createWeaponRack(mats), 0, floorY + 2.4, Z1 + 0.1));
-    const shelf = createShelf(2.4, mats);
-    g.add(at(shelf.object, -3.5, floorY, BACK));
-    for (const y of shelf.levels) for (const px of [-0.8, 0, 0.8]) g.add(at(createHelmet(mats), -3.5 + px, floorY + y + 0.03, BACK));
-    g.add(at(createSandbags(8, mats), -9.4, floorY, -17.3));
-    g.add(at(createCrate(0.9, mats), -10.2, floorY, -22.8));
-
-    g.add(at(createTarget(mats), SIDE_X - 1.8, floorY, Z1 + 0.5));
-    g.add(at(createTarget(mats), SIDE_X + 0.2, floorY, Z1 + 0.5));
-    g.add(at(createSandbags(8, mats), SIDE_X, floorY, -17.6));
-    return { object: g };
-  },
-
-  // Atelier (vert pâle) + salle du générateur
-  pieces({ mats, floorY }) {
-    const g = new THREE.Group();
-    const train = gearTrain(
-      [
-        { radius: 1.4, x: -6.6, y: floorY + 4.6, z: Z1 + 0.3, mat: 'copper' },
-        { radius: 0.9, angle: -0.5 },
-        { radius: 0.6, angle: 0.8, mat: 'copper' },
-      ],
-      mats,
-    );
-    g.add(train.object);
-    g.add(at(createWorkbench(mats), -2.5, floorY, Z1 + 0.8));
-    for (let i = 0; i < 4; i++) g.add(at(createTire(mats), 1.4, floorY + 0.18 + i * 0.36, -22.8));
-    g.add(at(createCrate(0.8, mats), -10, floorY, -17.6));
-
-    g.add(at(createGenerator(mats.screenGreen, mats), SIDE_X, floorY, -21.5));
-    return { object: g, update: train.update };
-  },
 
   // Salle des machines (grande voûte orange) + fourneau
   machines({ mats, floorY }) {

@@ -129,7 +129,8 @@ export function createScene(container) {
   //  - "console" : bouton sur l'écran du terminal du catalogue (centré)
   //  - "readout" : relevé de soufre au-dessus de la console de la salle des machines
   // Visible seulement quand la caméra est à l'étage (et que l'objet est sur le tapis).
-  const LIFT = { item: 1.05, detail: 1.2 };
+  const LIFT = { item: 1.05, detail: 1.2, arrow: 0.45 };
+  const ARROW_GAP = 1.05; // écart (m) entre l'objet exposé et chaque flèche
   let anchors = [];
   const point = new THREE.Vector3();
 
@@ -143,6 +144,10 @@ export function createScene(container) {
         return 1; // placé à part : il couvre tout le terminal (voir placeConsole)
       case 'readout':
         point.set(BUNKER.belt.focusX, floor + BUNKER.belt.top + 1.2, BUNKER.belt.z);
+        return 1;
+      case 'arrow':
+        // Flèches fixes, de part et d'autre de l'emplacement central du portique
+        point.set(BUNKER.belt.focusX + Number(a.el.dataset.side) * ARROW_GAP, floor + BUNKER.belt.top + LIFT.arrow, BUNKER.belt.z);
         return 1;
       default:
         // data-slot est relu à chaque frame : React le change quand on sélectionne un objet
@@ -173,7 +178,7 @@ export function createScene(container) {
       const levelFade = 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[a.level] ?? levelCameraY(a.level))));
       // Catalogue ouvert : les cartes du panneau remplacent les étiquettes du tapis
       const fade = catalogOpen && a.kind !== 'title' ? 0 : levelFade * smoothstep(0.3, 0.9, presence);
-      const centered = a.kind === 'title' || a.kind === 'console';
+      const centered = a.kind === 'title' || a.kind === 'console' || a.kind === 'arrow';
       a.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, ${centered ? '-50%' : '-100%'}) scale(${scale.toFixed(3)})`;
       a.el.style.opacity = fade.toFixed(3);
       a.el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
@@ -281,8 +286,10 @@ export function createScene(container) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    // Le sol devant la coupe n'est retiré qu'une fois la caméra sous la surface
-    desertClip.constant = y < CAMERA.clipY ? BUNKER.sectionZ : 1e6;
+    // Le sol devant la coupe s'efface progressivement pendant la descente :
+    // le plan de coupe part de derrière la caméra et recule jusqu'à la coupe du bunker
+    const reveal = smoothstep(-2, 5, y);
+    desertClip.constant = lerp(BUNKER.sectionZ, camera.position.z + 3, reveal);
     scene.fog.near = lerp(400, 30, surface);
     scene.fog.far = lerp(3000, 2100, surface);
     hemi.intensity = lerp(0.45, 0.8, surface);

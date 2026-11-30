@@ -1,5 +1,5 @@
 import { html } from '../lib/html.js';
-import { CURRENCY, PRODUCTS } from '../data/catalog.js';
+import { PRODUCTS } from '../data/catalog.js';
 import { usePrices, useShop } from '../hooks/useShop.js';
 import { selectItem } from '../state/shop.js';
 import { setTerminalFocus } from '../state/ui.js';
@@ -7,46 +7,37 @@ import { levelFloorY } from '../scene/config.js';
 import ProductDetail from './ProductDetail.js';
 import SulfurReadout from './SulfurReadout.js';
 
-const NEIGHBORS = 2; // mini-étiquettes de part et d'autre de l'objet sélectionné
 const BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
-// Tapis roulant de la boutique : fiche de l'objet central + mini-étiquettes des voisins
+// Tapis roulant de la boutique : fiche de l'objet exposé + grosses flèches fixes de part et d'autre
 function Belt({ index, onAdd }) {
   const { order, selected } = useShop();
   const prices = usePrices();
-  const products = order.map((id) => BY_ID[id]);
-  const current = products[selected];
+  const current = BY_ID[order[selected]];
+  const arrows = [
+    { side: -1, label: "Objet précédent sur le tapis", symbol: '◀', disabled: selected === 0 },
+    { side: 1, label: 'Objet suivant sur le tapis', symbol: '▶', disabled: selected === order.length - 1 },
+  ];
 
   return html`
-    <ul className="tags" aria-label="Autres objets sur le tapis">
-      ${products.map((product, k) =>
-        k === selected || Math.abs(k - selected) > NEIGHBORS
-          ? null
-          : html`
-              <li key=${product.id} data-anchor="item" data-level=${index} data-slot=${k}>
-                <button
-                  type="button"
-                  className="mini"
-                  onClick=${() => selectItem(k)}
-                  aria-label=${`Amener ${product.name} au centre du tapis, ${prices[product.id].price} ${CURRENCY}`}
-                >
-                  <span className="mini__name">${product.name}</span>
-                  <span className="mini__price">${prices[product.id].price} ${CURRENCY}</span>
-                </button>
-              </li>
-            `,
-      )}
-    </ul>
     <div data-anchor="detail" data-level=${index} data-slot=${selected}>
-      <${ProductDetail}
-        product=${current}
-        price=${prices[current.id]}
-        position=${selected}
-        count=${products.length}
-        onAdd=${onAdd}
-        onMove=${(step) => selectItem(selected + step)}
-      />
+      <${ProductDetail} product=${current} price=${prices[current.id]} onAdd=${onAdd} />
     </div>
+    ${arrows.map(
+      ({ side, label, symbol, disabled }) => html`
+        <div key=${side} data-anchor="arrow" data-level=${index} data-side=${side}>
+          <button
+            type="button"
+            className="belt-arrow"
+            onClick=${() => selectItem(selected + side)}
+            disabled=${disabled}
+            aria-label=${label}
+          >
+            ${symbol}
+          </button>
+        </div>
+      `,
+    )}
   `;
 }
 

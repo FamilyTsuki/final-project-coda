@@ -37,7 +37,7 @@ export const CAMERA = {
   smoothing: 4, // vitesse de rattrapage du scroll
   clipY: 0.5, // sous cette hauteur, le sol devant la coupe est retiré
   // Cadrage serré sur le tapis roulant de chaque étage (x, z fixes ; y = sol + dy)
-  level: { x: -1.9, dy: 2.4, z: -12.2 },
+  level: { x: -3.4, dy: 2.5, z: -9.2 },
   // Catalogue ouvert : la caméra se décale pour garder le tapis visible à gauche du panneau
   catalog: { x: 0.2, z: -9.2 },
   // Vue large des étages de décor (toute la salle et la salle latérale)
