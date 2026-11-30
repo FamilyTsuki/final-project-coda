@@ -8,6 +8,7 @@ import { createSkyline } from './skyline.js';
 import { createFogBands } from './fogBands.js';
 import { createSandWind } from './sandWind.js';
 import { createBunker } from './bunker/index.js';
+import { createSkyTitle } from './skyTitle.js';
 import { getSulfur, subscribeSulfur } from '../state/sulfur.js';
 import { isCatalogOpen } from '../state/ui.js';
 import { SHOP_FLOOR } from '../data/catalog.js';
@@ -58,6 +59,7 @@ export function createScene(container) {
   const fogBands = createFogBands();
   const sand = createSandWind();
   const bunker = createBunker({ reducedMotion });
+  const skyTitle = createSkyTitle();
   scene.add(
     createSky(),
     desert,
@@ -66,6 +68,7 @@ export function createScene(container) {
     fogBands.object,
     sand.object,
     bunker.object,
+    skyTitle.object,
   );
 
   let sulfur = getSulfur();
@@ -293,6 +296,7 @@ export function createScene(container) {
     scene.fog.near = lerp(400, 30, surface);
     scene.fog.far = lerp(3000, 2100, surface);
     hemi.intensity = lerp(0.45, 0.8, surface);
+    skyTitle.setVisibility(surface);
 
     if (surface > 0) {
       fogBands.update(dt);

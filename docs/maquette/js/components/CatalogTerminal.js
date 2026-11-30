@@ -37,6 +37,7 @@ function ProductCard({ product, price, thumb, onAdd, onFocusCard }) {
       data-product=${product.id}
       onFocus=${onFocusCard}
     >
+      ${product.note ? html`<p className="postit">${product.note}</p>` : null}
       <div className="card__inner">
         <h3 id=${nameId} className="card__name">${product.name}</h3>
         <div className="card__media">
@@ -57,7 +58,7 @@ function ProductCard({ product, price, thumb, onAdd, onFocusCard }) {
             onClick=${() => onAdd(product)}
             aria-label=${`Ajouter ${product.name} au panier, ${price.price} ${CURRENCY}`}
           >
-            <${CartIcon} /> Ajouter au panier
+            <${CartIcon} /> Ajouter
           </button>
         </div>
       </div>

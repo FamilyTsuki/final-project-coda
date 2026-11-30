@@ -15,8 +15,8 @@ function Belt({ index, onAdd }) {
   const prices = usePrices();
   const current = BY_ID[order[selected]];
   const arrows = [
-    { side: -1, label: "Objet précédent sur le tapis", symbol: '◀', disabled: selected === 0 },
-    { side: 1, label: 'Objet suivant sur le tapis', symbol: '▶', disabled: selected === order.length - 1 },
+    { side: -1, label: "Objet précédent sur le tapis", path: 'M15 5 L8 12 L15 19', disabled: selected === 0 },
+    { side: 1, label: 'Objet suivant sur le tapis', path: 'M9 5 L16 12 L9 19', disabled: selected === order.length - 1 },
   ];
 
   return html`
@@ -24,7 +24,7 @@ function Belt({ index, onAdd }) {
       <${ProductDetail} product=${current} price=${prices[current.id]} onAdd=${onAdd} />
     </div>
     ${arrows.map(
-      ({ side, label, symbol, disabled }) => html`
+      ({ side, label, path, disabled }) => html`
         <div key=${side} data-anchor="arrow" data-level=${index} data-side=${side}>
           <button
             type="button"
@@ -33,7 +33,7 @@ function Belt({ index, onAdd }) {
             disabled=${disabled}
             aria-label=${label}
           >
-            ${symbol}
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d=${path} /></svg>
           </button>
         </div>
       `,
@@ -58,10 +58,7 @@ export default function LevelSection({ floor, index, onAdd, onOpenCatalog }) {
       data-camera-view=${isShop ? 'zoom' : 'wide'}
       aria-labelledby=${headingId}
     >
-      <header className="plate" data-anchor="title" data-level=${index}>
-        <h2 id=${headingId} className="plate__title">${floor.title}</h2>
-        <p className="plate__depth">Niveau −${index + 1} · ${depth} m</p>
-      </header>
+      <h2 id=${headingId} className="sr-only">${floor.title} (niveau −${index + 1}, ${depth} m sous la surface)</h2>
 
       ${isShop
         ? html`
