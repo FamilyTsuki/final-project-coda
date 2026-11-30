@@ -1,3 +1,4 @@
+import './loader.js';
 import { createRoot } from 'react-dom/client';
 import { html } from './lib/html.js';
 import App from './components/App.js';

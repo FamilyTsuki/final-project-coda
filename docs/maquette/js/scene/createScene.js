@@ -311,6 +311,11 @@ export function createScene(container) {
     camera.updateMatrixWorld();
     updateAnchors();
     renderer.render(scene, camera);
+    // Première image affichée : l'écran de chargement peut se dissiper (js/loader.js)
+    if (!window.sceneReady) {
+      window.sceneReady = true;
+      window.dispatchEvent(new Event('scene:ready'));
+    }
   });
 
   function dispose() {

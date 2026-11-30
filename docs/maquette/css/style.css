@@ -1123,6 +1123,102 @@ html[data-alert='rouge'] .tag {
   }
 }
 
+/* ===== Écran de chargement : brouillard qui se dissipe ===== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #d9a46e;
+  transition: background-color 1.4s ease 0.3s;
+}
+
+/* Trois nappes de brume qui dérivent lentement */
+.loader__fog {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(ellipse 40% 30% at 30% 40%, rgba(246, 221, 182, 0.9), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 70% 60%, rgba(233, 194, 146, 0.85), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 50% 50%, rgba(255, 236, 205, 0.7), transparent 75%);
+  filter: blur(30px);
+  transition:
+    transform 1.8s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 1.6s ease;
+}
+
+.loader__fog--1 {
+  animation: fog-drift 9s ease-in-out infinite alternate;
+}
+
+.loader__fog--2 {
+  transform: rotate(120deg);
+  animation: fog-drift 12s ease-in-out infinite alternate-reverse;
+}
+
+.loader__fog--3 {
+  transform: rotate(240deg) scale(1.2);
+  animation: fog-drift 15s ease-in-out infinite alternate;
+}
+
+@keyframes fog-drift {
+  to {
+    translate: 6% -4%;
+  }
+}
+
+.loader__center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transition: opacity 0.5s ease;
+}
+
+.loader__gear {
+  width: 56px;
+  height: 56px;
+  fill: rgba(94, 44, 24, 0.15);
+  stroke: #5e2c18;
+  stroke-width: 2.5;
+  animation: gear-spin 2.4s linear infinite;
+}
+
+.loader__text {
+  margin: 0;
+  color: #5e2c18;
+  font-family: var(--font-type);
+  letter-spacing: 0.12em;
+}
+
+/* Dissipation : la brume s'écarte et s'efface, le décor apparaît dessous */
+.loader.is-done {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.loader.is-done .loader__center {
+  opacity: 0;
+}
+
+.loader.is-done .loader__fog {
+  opacity: 0;
+}
+
+.loader.is-done .loader__fog--1 {
+  transform: translateX(-40%) scale(1.4);
+}
+
+.loader.is-done .loader__fog--2 {
+  transform: rotate(120deg) translateX(45%) scale(1.5);
+}
+
+.loader.is-done .loader__fog--3 {
+  transform: rotate(240deg) translateY(40%) scale(1.6);
+}
+
 /* ===== Mouvements réduits ===== */
 @media (prefers-reduced-motion: reduce) {
   html {

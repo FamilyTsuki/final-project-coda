@@ -26,6 +26,18 @@
     </script>
   </head>
   <body>
+    <!-- Écran de chargement : brouillard qui se dissipe quand la scène est prête (js/loader.js) -->
+    <div id="loader" class="loader" role="status" aria-live="polite">
+      <div class="loader__fog loader__fog--1"></div>
+      <div class="loader__fog loader__fog--2"></div>
+      <div class="loader__fog loader__fog--3"></div>
+      <div class="loader__center">
+        <svg class="loader__gear" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+          <path d="M34.0,0.0L45.8,4.3L44.2,12.8L31.6,12.5L27.5,20.0L34.5,30.4L28.2,36.3L18.2,28.7L10.5,32.3L10.0,44.9L1.4,46.0L-2.1,33.9L-10.5,32.3L-18.3,42.2L-25.9,38.0L-21.7,26.2L-27.5,20.0L-39.6,23.4L-43.3,15.6L-32.9,8.5L-34.0,0.0L-45.8,-4.3L-44.2,-12.8L-31.6,-12.5L-27.5,-20.0L-34.5,-30.4L-28.2,-36.3L-18.2,-28.7L-10.5,-32.3L-10.0,-44.9L-1.4,-46.0L2.1,-33.9L10.5,-32.3L18.3,-42.2L25.9,-38.0L21.7,-26.2L27.5,-20.0L39.6,-23.4L43.3,-15.6L32.9,-8.5Z M12,0 A12,12 0 1,0 -12,0 A12,12 0 1,0 12,0 Z" fill-rule="evenodd" />
+        </svg>
+        <p class="loader__text">Le brouillard se lève…</p>
+      </div>
+    </div>
     <div id="root"></div>
     <noscript>Cette page nécessite JavaScript.</noscript>
     <script type="module" src="./js/main.js"></script>
