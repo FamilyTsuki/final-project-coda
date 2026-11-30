@@ -1,0 +1,91 @@
+name: Project & Issues Automation
+
+on:
+  issues:
+    types: [assigned, closed]
+
+permissions:
+  issues: write
+
+jobs:
+  move-assigned-to-in-progress:
+    if: github.event.action == 'assigned'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move Project Status from À faire to En cours
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN || github.token }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+        run: |
+          item_data=$(gh api graphql -f query='
+            query($issueId: ID!) {
+              node(id: $issueId) {
+                ... on Issue {
+                  projectItems(first: 10) {
+                    nodes {
+                      id
+                      project { id number }
+                      fieldValueByName(name: "Status") {
+                        ... on ProjectV2ItemFieldSingleSelectValue { name }
+                      }
+                    }
+                  }
+                }
+              }
+            }' -f issueId="$ISSUE_NODE_ID" 2>/dev/null || true)
+
+          if [ -z "$item_data" ]; then
+            echo "Impossible de lire les éléments du Project (vérifier PROJECT_TOKEN)."
+            exit 0
+          fi
+
+          item_id=$(echo "$item_data" | jq -r '.data.node.projectItems.nodes[] | select(.project.number == 6) | .id' | head -n1)
+          current_status=$(echo "$item_data" | jq -r '.data.node.projectItems.nodes[] | select(.project.number == 6) | .fieldValueByName.name' | head -n1)
+
+          if [ -n "$item_id" ] && [ "$current_status" = "À faire" ]; then
+            gh api graphql -f query='
+              mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                updateProjectV2ItemFieldValue(input: {
+                  projectId: $projectId,
+                  itemId: $itemId,
+                  fieldId: $fieldId,
+                  value: { singleSelectOptionId: $optionId }
+                }) { projectV2Item { id } }
+              }' \
+              -f projectId="PVT_kwHODDb0Vs4Bt41f" \
+              -f itemId="$item_id" \
+              -f fieldId="PVTSSF_lAHODDb0Vs4Bt41fzhr_9tQ" \
+              -f optionId="14c8c6d0" || echo "Mise à jour du Project ignorée (secret PROJECT_TOKEN requis)."
+          fi
+
+  close-parent-when-subissues-done:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close parent feature if all sub-issues are closed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+        run: |
+          parent_data=$(gh api graphql -f query='
+            query($issueId: ID!) {
+              node(id: $issueId) {
+                ... on Issue {
+                  parent {
+                    number
+                    state
+                    subIssues(first: 100) {
+                      nodes { state }
+                    }
+                  }
+                }
+              }
+            }' -f issueId="$ISSUE_NODE_ID")
+
+          parent_num=$(echo "$parent_data" | jq -r '.data.node.parent.number // empty')
+          parent_state=$(echo "$parent_data" | jq -r '.data.node.parent.state // empty')
+          open_subs=$(echo "$parent_data" | jq '[.data.node.parent.subIssues.nodes[]? | select(.state != "CLOSED")] | length')
+
+          if [ -n "$parent_num" ] && [ "$parent_state" = "OPEN" ] && [ "$open_subs" = "0" ]; then
+            gh issue close "$parent_num" --repo "${{ github.repository }}" --comment "Toutes les sous-issues sont terminées ; fermeture automatique de la fonctionnalité."
+          fi
