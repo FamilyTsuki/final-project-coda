@@ -32,3 +32,11 @@ Chaque fonctionnalité du projet a sa carte dans l'onglet **Projects** du dépô
 ## CI — GitHub Actions
 
 Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) tourne automatiquement sur chaque push sur `main` et sur chaque Pull Request.
+
+## Versions automatiques
+
+À chaque merge sur `main`, le workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) incrémente la version `vMajeur.mineur.correctif` et publie une Release GitHub :
+
+- **Majeur** : label `major` sur la PR, ou `BREAKING CHANGE` / `!:` dans le titre ou le commit.
+- **Mineur** : label `fonctionnalité` ou `minor` sur la PR, ou titre commençant par `feat:` / `feat(...):`.
+- **Correctif** : tous les autres merges : `fix:`, `docs:`, `refactor:`, `chore:`, etc.
