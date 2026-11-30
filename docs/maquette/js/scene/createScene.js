@@ -1,37 +1,48 @@
 import * as THREE from 'three';
-import { PALETTE, DOOR, CAMERA } from './config.js';
-import { lerp, clamp } from './math.js';
+import { PALETTE, DOOR, CAMERA, BUNKER, levelCameraY, levelCeilingY, levelFloorY } from './config.js';
+import { lerp, smoothstep } from './math.js';
 import { createSky, SUN_DIRECTION } from './sky.js';
 import { createDesert } from './desert.js';
 import { createBunkerDoor } from './bunkerDoor.js';
 import { createSkyline } from './skyline.js';
 import { createFogBands } from './fogBands.js';
 import { createSandWind } from './sandWind.js';
+import { createBunker } from './bunker/index.js';
+import { getSulfur, subscribeSulfur } from '../state/sulfur.js';
+import { isCatalogOpen } from '../state/ui.js';
+import { SHOP_FLOOR } from '../data/catalog.js';
 
 export function createScene(container) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Tampon de profondeur logarithmique : la scène va de 0,3 m à 5 km, sans lui les
+  // surfaces lointaines proches l'une de l'autre scintillent (z-fighting)
+  const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true; // coupe du désert au plan du bunker
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  // Brouillard linéaire : les couches de ruines (1300-1800 m) s'estompent progressivement
+  // Brouillard linéaire : les couches de ruines (1300-1800 m) s'estompent progressivement.
+  // Sous terre, il est repoussé pour ne pas voiler le bunker.
   scene.fog = new THREE.Fog(PALETTE.fog, 30, 2100);
 
   const camera = new THREE.PerspectiveCamera(
-    CAMERA.fov,
+    CAMERA.fovSurface,
     container.clientWidth / container.clientHeight,
-    0.1,
+    0.3,
     5000,
   );
   camera.rotation.set(CAMERA.pitch, 0, 0);
 
   // Lumières de fin de journée
-  scene.add(new THREE.HemisphereLight('#f6c28b', '#6b4a2f', 0.8));
+  const hemi = new THREE.HemisphereLight('#f6c28b', '#6b4a2f', 0.8);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffb46b', 2.4);
   sun.target.position.set(DOOR.x, 0, DOOR.z);
   sun.position.copy(sun.target.position).addScaledVector(SUN_DIRECTION, 120);
@@ -42,47 +53,263 @@ export function createScene(container) {
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
 
+  const desert = createDesert();
+  const desertClip = desert.material.clippingPlanes[0];
   const fogBands = createFogBands();
   const sand = createSandWind();
-  scene.add(createSky(), createDesert(), createBunkerDoor(), createSkyline(), fogBands.object, sand.object);
+  const bunker = createBunker({ reducedMotion });
+  scene.add(
+    createSky(),
+    desert,
+    createBunkerDoor(),
+    createSkyline(),
+    fogBands.object,
+    sand.object,
+    bunker.object,
+  );
 
-  // Scroll : la caméra descend, la perspective crée le parallaxe
-  // (le premier plan bouge plus vite que les ruines lointaines)
-  let targetY = CAMERA.startY;
-  function onScroll() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
-    targetY = lerp(CAMERA.startY, CAMERA.endY, progress);
+  let sulfur = getSulfur();
+  const unsubscribe = subscribeSulfur(() => {
+    sulfur = getSulfur();
+  });
+
+  // Scroll → position caméra. Chaque section HTML marquée data-camera-stop
+  // ("surface" ou un numéro de niveau) fixe la position quand elle remplit l'écran :
+  // surface = vue large du désert ; étage = cadrage serré sur son tapis roulant.
+  let stops = [];
+  const target = new THREE.Vector3(0, CAMERA.startY, 0);
+  // Hauteur caméra de chaque étage (pour faire apparaître ses étiquettes au bon moment)
+  const stopY = {};
+  function stopPosition(key, view) {
+    if (key === 'surface') return new THREE.Vector3(0, CAMERA.startY, 0);
+    const level = Number(key);
+    const frame = view === 'wide' ? CAMERA.wide : CAMERA.level;
+    const position = new THREE.Vector3(frame.x, levelFloorY(level) + frame.dy, frame.z);
+    stopY[level] = position.y;
+    return position;
   }
-  onScroll();
-  camera.position.set(0, targetY, 0);
+
+  function computeStops() {
+    stops = [...document.querySelectorAll('[data-camera-stop]')]
+      .map((el) => {
+        const key = el.dataset.cameraStop;
+        const rect = el.getBoundingClientRect();
+        const scroll = key === 'surface' ? 0 : rect.top + window.scrollY + rect.height / 2 - window.innerHeight / 2;
+        return { scroll, position: stopPosition(key, el.dataset.cameraView) };
+      })
+      .sort((a, b) => a.scroll - b.scroll);
+    onScroll();
+  }
+
+  function onScroll() {
+    if (!stops.length) return;
+    const s = window.scrollY;
+    if (s <= stops[0].scroll) {
+      target.copy(stops[0].position);
+      return;
+    }
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i];
+      const b = stops[i + 1];
+      if (s <= b.scroll) {
+        const t = b.scroll > a.scroll ? (s - a.scroll) / (b.scroll - a.scroll) : 1;
+        target.lerpVectors(a.position, b.position, t);
+        return;
+      }
+    }
+    target.copy(stops[stops.length - 1].position);
+  }
+
+  // ----- Éléments HTML accrochés au décor -----
+  // Chaque élément [data-anchor] est en position fixe. À chaque frame, on projette son point
+  // d'accroche 3D à l'écran et on y cale l'élément :
+  //  - "title"   : plaque sur le mur du fond (centrée)
+  //  - "item"    : mini-étiquette au-dessus de l'objet data-slot du tapis (bas de l'étiquette)
+  //  - "detail"  : fiche détaillée au-dessus de l'objet sélectionné
+  //  - "console" : bouton sur l'écran du terminal du catalogue (centré)
+  //  - "readout" : relevé de soufre au-dessus de la console de la salle des machines
+  // Visible seulement quand la caméra est à l'étage (et que l'objet est sur le tapis).
+  const LIFT = { item: 1.05, detail: 1.2 };
+  let anchors = [];
+  const point = new THREE.Vector3();
+
+  function anchorPoint(a) {
+    const floor = levelFloorY(a.level);
+    switch (a.kind) {
+      case 'title':
+        point.set(BUNKER.title.x, levelCeilingY(a.level) + BUNKER.title.dy, BUNKER.sectionZ - BUNKER.depth + 0.1);
+        return 1;
+      case 'console':
+        return 1; // placé à part : il couvre tout le terminal (voir placeConsole)
+      case 'readout':
+        point.set(BUNKER.belt.focusX, floor + BUNKER.belt.top + 1.2, BUNKER.belt.z);
+        return 1;
+      default:
+        // data-slot est relu à chaque frame : React le change quand on sélectionne un objet
+        return bunker.itemAnchor(a.level, Number(a.el.dataset.slot ?? 0), LIFT[a.kind] ?? 1.05, point);
+    }
+  }
+
+  function updateAnchors() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // Échelle : sur petit écran, les étiquettes rétrécissent pour ne pas se chevaucher
+    const distance = CAMERA.level.z - BUNKER.belt.z;
+    const halfWidth = distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const spacingPx = (BUNKER.belt.spacing / (2 * halfWidth)) * w;
+    const scale = Math.min(1, Math.max(0.6, spacingPx / 300));
+
+    const catalogOpen = isCatalogOpen();
+    for (const a of anchors) {
+      if (a.kind === 'console') {
+        placeConsole(a, w, h, catalogOpen);
+        continue;
+      }
+      const presence = anchorPoint(a);
+      point.project(camera);
+      const sx = (point.x * 0.5 + 0.5) * w;
+      const sy = (-point.y * 0.5 + 0.5) * h;
+      // Les étages sont espacés de 9 m : à mi-chemin (4,5 m), rien n'est visible
+      const levelFade = 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[a.level] ?? levelCameraY(a.level))));
+      // Catalogue ouvert : les cartes du panneau remplacent les étiquettes du tapis
+      const fade = catalogOpen && a.kind !== 'title' ? 0 : levelFade * smoothstep(0.3, 0.9, presence);
+      const centered = a.kind === 'title' || a.kind === 'console';
+      a.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, ${centered ? '-50%' : '-100%'}) scale(${scale.toFixed(3)})`;
+      a.el.style.opacity = fade.toFixed(3);
+      a.el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
+    }
+  }
+
+  // Zone cliquable du terminal : rectangle écran qui englobe toute la borne
+  const corner = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
+  function placeConsole(a, w, h, catalogOpen) {
+    const { x, z, scale } = BUNKER.terminal;
+    const floor = levelFloorY(a.level);
+    const half = 0.65 * scale;
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    // Le terminal est tourné vers la caméra : on tourne les coins de sa boîte de la même façon
+    const angle = Math.atan2(CAMERA.level.x - x, CAMERA.level.z - z);
+    for (const [dx, dy] of [[-half, 0], [half, 0], [-half, 2.7 * scale], [half, 2.7 * scale]]) {
+      corner.set(dx, 0, 0.4 * scale).applyAxisAngle(UP, angle);
+      corner.set(x + corner.x, floor + dy, z + corner.z).project(camera);
+      const sx = (corner.x * 0.5 + 0.5) * w;
+      const sy = (-corner.y * 0.5 + 0.5) * h;
+      left = Math.min(left, sx);
+      right = Math.max(right, sx);
+      top = Math.min(top, sy);
+      bottom = Math.max(bottom, sy);
+    }
+    const levelFade = 1 - smoothstep(1.5, 3.5, Math.abs(camera.position.y - (stopY[a.level] ?? levelCameraY(a.level))));
+    const fade = catalogOpen ? 0 : levelFade;
+    a.el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+    a.el.style.width = `${(right - left).toFixed(1)}px`;
+    a.el.style.height = `${(bottom - top).toFixed(1)}px`;
+    a.el.style.opacity = fade.toFixed(3);
+    a.el.style.pointerEvents = fade > 0.5 ? 'auto' : 'none';
+  }
+
+  // Clavier : quand le focus entre dans un étage, on fait défiler jusqu'à lui
+  function onFocusIn(event) {
+    const section = event.target.closest?.('[data-camera-stop]');
+    if (!section) return;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    if (Math.abs(window.scrollY - top) > 2) {
+      window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  function refreshAnchors() {
+    anchors = [...document.querySelectorAll('[data-anchor]')].map((el) => ({
+      el,
+      kind: el.dataset.anchor,
+      level: Number(el.dataset.level),
+    }));
+  }
+
+  function refreshLayout() {
+    refreshAnchors();
+    computeStops();
+  }
+
+  // Les étiquettes voisines changent quand le tapis défile : on relit la liste
+  const mutationObserver = new MutationObserver(refreshAnchors);
+  mutationObserver.observe(document.body, { childList: true, subtree: true });
 
   function onResize() {
     const { clientWidth: w, clientHeight: h } = container;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    refreshLayout();
   }
 
+  // La hauteur de la page change quand le contenu se charge : on recalcule les étapes
+  const resizeObserver = new ResizeObserver(refreshLayout);
+  resizeObserver.observe(document.body);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
+  document.addEventListener('focusin', onFocusIn);
+  refreshLayout();
+  camera.position.copy(target);
 
+  const catalogTarget = new THREE.Vector3();
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1);
     const elapsed = clock.elapsedTime;
 
-    camera.position.y += (targetY - camera.position.y) * (1 - Math.exp(-dt * CAMERA.smoothing));
-    fogBands.update(dt);
-    sand.update(dt, elapsed);
+    const follow = reducedMotion ? 1 : 1 - Math.exp(-dt * CAMERA.smoothing);
+    // Catalogue ouvert : cadrage du comptoir, décalé pour voir le tapis à gauche du panneau
+    if (isCatalogOpen()) {
+      catalogTarget.set(CAMERA.catalog.x, levelFloorY(SHOP_FLOOR) + CAMERA.level.dy, CAMERA.catalog.z);
+      camera.position.lerp(catalogTarget, follow);
+    } else {
+      camera.position.lerp(target, follow);
+    }
+    const y = camera.position.y;
 
+    // 1 à la surface, 0 sous terre
+    const surface = smoothstep(-8, 0, y);
+    camera.rotation.x = CAMERA.pitch * smoothstep(-6, CAMERA.startY, y);
+    // Champ de vue : grand angle en surface, plus serré dans le bunker (peu de déformation)
+    const fov = lerp(CAMERA.fovBunker, CAMERA.fovSurface, surface);
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    // Le sol devant la coupe n'est retiré qu'une fois la caméra sous la surface
+    desertClip.constant = y < CAMERA.clipY ? BUNKER.sectionZ : 1e6;
+    scene.fog.near = lerp(400, 30, surface);
+    scene.fog.far = lerp(3000, 2100, surface);
+    hemi.intensity = lerp(0.45, 0.8, surface);
+
+    if (surface > 0) {
+      fogBands.update(dt);
+      sand.update(dt, elapsed);
+    }
+    bunker.update(dt, elapsed, {
+      cameraY: y,
+      sulfur: sulfur.value / 100,
+      alert: sulfur.alert,
+    });
+
+    camera.updateMatrixWorld();
+    updateAnchors();
     renderer.render(scene, camera);
   });
 
   function dispose() {
     renderer.setAnimationLoop(null);
+    unsubscribe();
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onResize);
+    document.removeEventListener('focusin', onFocusIn);
     scene.traverse((object) => {
       object.geometry?.dispose();
       const materials = Array.isArray(object.material) ? object.material : [object.material];

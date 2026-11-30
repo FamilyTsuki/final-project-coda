@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PALETTE, DOOR } from './config.js';
 import { groundHeight, sandColor } from './desert.js';
 import { lerp, mulberry32, rand, smoothstep, valueNoise } from './math.js';
+import { gearShape } from './shapes.js';
 
 const RING_HEIGHT = 1.2;
 const RING_TOP = 0.35; // hauteur du cadre au-dessus du sol
@@ -10,33 +11,6 @@ const ROOT_RADIUS = DOOR.radius * 0.88;
 const HOLE_RADIUS = DOOR.radius * 0.74;
 // Bord gauche du sable : il recouvre le 1/7 droit du diamètre de la porte
 const COVER_START = DOOR.radius - (2 * DOOR.radius) / 7;
-
-// Contour d'engrenage avec un trou central
-function gearShape(teeth, outerRadius, rootRadius, holeRadius) {
-  const shape = new THREE.Shape();
-  const step = (Math.PI * 2) / teeth;
-  for (let i = 0; i < teeth; i++) {
-    const a = i * step;
-    const points = [
-      [rootRadius, a],
-      [outerRadius, a + step * 0.15],
-      [outerRadius, a + step * 0.45],
-      [rootRadius, a + step * 0.6],
-    ];
-    points.forEach(([r, angle], j) => {
-      const x = Math.cos(angle) * r;
-      const y = Math.sin(angle) * r;
-      if (i === 0 && j === 0) shape.moveTo(x, y);
-      else shape.lineTo(x, y);
-    });
-  }
-  shape.closePath();
-
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, holeRadius, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-  return shape;
-}
 
 // Une lame de diaphragme : secteur dont les deux bords sont des spirales.
 // Les N lames se juxtaposent et ferment exactement le cercle.

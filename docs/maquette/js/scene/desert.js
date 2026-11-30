@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE, DOOR } from './config.js';
+import { PALETTE, DOOR, BUNKER } from './config.js';
 import { fbm, lerp, smoothstep } from './math.js';
 
 const DOOR_SLOPE = Math.tan(DOOR.tilt);
@@ -67,6 +67,10 @@ export function createDesert() {
     flatShading: true,
     roughness: 1,
     metalness: 0,
+    side: THREE.DoubleSide,
+    // Coupe du bunker : tout le sol devant le plan de coupe (z > sectionZ) est retiré.
+    // Depuis la surface, ce morceau est hors champ ; en descendant, on voit la tranche.
+    clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, 0, -1), BUNKER.sectionZ)],
   });
 
   const desert = new THREE.Mesh(geometry, material);

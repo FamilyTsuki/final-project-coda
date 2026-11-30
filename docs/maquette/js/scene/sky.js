@@ -15,13 +15,17 @@ export function createSky() {
       sunDirection: { value: SUN_DIRECTION },
     },
     vertexShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec3 vDirection;
       void main() {
         vDirection = position;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
       }
     `,
     fragmentShader: /* glsl */ `
+      #include <logdepthbuf_pars_fragment>
       uniform vec3 topColor;
       uniform vec3 horizonColor;
       uniform vec3 sunColor;
@@ -29,6 +33,7 @@ export function createSky() {
       varying vec3 vDirection;
 
       void main() {
+        #include <logdepthbuf_fragment>
         vec3 dir = normalize(vDirection);
         float h = dir.y;
         vec3 color = mix(horizonColor, topColor, smoothstep(0.0, 0.5, h));

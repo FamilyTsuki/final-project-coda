@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { PALETTE } from './config.js';
+import { PALETTE, BUNKER } from './config.js';
 
 const COUNT = 5000;
-const BOUNDS = { x: 70, yMax: 14, zMin: -90, zMax: -3 };
+// Le sable s'arrête au plan de coupe du bunker
+const BOUNDS = { x: 70, yMax: 14, zMin: -90, zMax: BUNKER.sectionZ - 0.5 };
 
 function dotTexture() {
   const size = 32;
