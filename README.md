@@ -20,6 +20,15 @@ Pour garder une branche `main` propre et stable :
    - **Au moins 1 approbation** d'un coéquipier est requise.
    - Utiliser **Squash and merge** de préférence ; la branche est supprimée automatiquement après merge.
 
+## Suivi des tâches — GitHub Project
+
+Chaque fonctionnalité du projet a sa carte dans l'onglet **Projects** du dépôt.
+
+1. **Trouver une tâche** : ouvre le Project, filtre par ton pôle si besoin (`pôle:"Front"`, `pôle:"Back"`, etc.) et prends une carte dans **À faire** sans personne dessus.
+2. **La prendre** : ouvre la carte, clique sur **Assign yourself** à droite, et passe son statut sur **En cours**.
+3. **Avancer** : coche les cases dans la description de la carte au fur et à mesure.
+4. **Terminer** : quand ta Pull Request est prête, écris `closes #<numéro>` dans la description de la PR (par exemple `closes #19`) et passe la carte en **En revue**. Une fois la PR mergée, la carte se ferme toute seule.
+
 ## CI — GitHub Actions
 
 Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) tourne automatiquement sur chaque push sur `main` et sur chaque Pull Request.
