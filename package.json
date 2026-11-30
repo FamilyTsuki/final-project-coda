@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Projet Fullstack Cendres et Vapeur",
   "scripts": {
-    "dev": "nodemon backend/src/index.ts",
-    "start": "node backend/src/index.ts"
+    "dev": "nodemon backend/src/server.ts",
+    "start": "node backend/src/server.ts"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
@@ -15,6 +15,9 @@
     "jsonwebtoken": "^9.0.3"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1"
   }
