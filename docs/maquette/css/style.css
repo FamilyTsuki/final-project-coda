@@ -228,13 +228,11 @@ body {
   padding: 0.75rem 1rem;
   border: 0;
   border-radius: 6px;
-  background: linear-gradient(#f2d27e, #e0b84a 60%, #b8902e);
+  background: #c9a03a;
   color: #1a1006;
   font-family: inherit;
   font-size: 1.1rem;
-  font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 3px 0 #6e4a14;
 }
 
 .menu__cart {
@@ -276,8 +274,8 @@ body {
   will-change: transform, opacity;
 }
 
-[data-anchor='title'],
-[data-anchor='console'] {
+[data-anchor='console'],
+[data-anchor='arrow'] {
   transform-origin: 50% 50%;
 }
 
@@ -286,276 +284,63 @@ body {
   opacity: 1 !important;
 }
 
-.tags {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* ===== Plaque de titre en laiton brossé (mur du fond) ===== */
-.plate {
-  position: fixed;
-  padding: 0.3rem 1.1rem 0.35rem;
-  border: 2px solid #4a2c0e;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 245, 220, 0.08) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #f0d48a, #c9a03a 50%, #8f6a22);
-  color: #24150a;
-  text-align: center;
-  white-space: nowrap;
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-/* Rivets */
-.plate::before,
-.plate::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff3c8, #6b4a14);
-}
-
-.plate::before {
-  left: 6px;
-}
-
-.plate::after {
-  right: 6px;
-}
-
-.plate__title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: normal;
-  letter-spacing: 0.05em;
-}
-
-.plate__depth {
-  margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-}
-
-html[data-alert='rouge'] .plate {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 245, 220, 0.08) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #ffb09a, #d0503a 50%, #8a2216);
-}
-
-/* ===== Étiquette holographique (au-dessus d'un projecteur) ===== */
+/* ===== Étiquette de prix en carton (objet exposé sur le tapis, relevé de soufre) =====
+   Papier écru, encre sombre, trou de ficelle : un objet du monde, pas un écran. */
+.detail,
 .tag {
   position: relative;
-  width: 150px;
-  padding: 7px 9px 11px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 191, 102, 0.6);
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, rgba(24, 13, 4, 0.86), rgba(40, 22, 6, 0.78));
-  color: #ffe4b8;
-  font-size: 0.78rem;
-  text-align: center;
-  text-shadow: 0 0 5px rgba(255, 191, 102, 0.35);
-  box-shadow: 0 0 18px rgba(255, 170, 60, 0.22);
+  width: 210px;
+  padding: 22px 14px 12px;
+  border-radius: 2px;
+  background: #e6dbc2;
+  color: #2a1b10;
+  font-size: 0.85rem;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.35);
 }
 
-/* Lignes de balayage (seul ce calque scintille, le texte reste stable) */
-.tag::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 191, 102, 0.07) 0 1px, transparent 1px 3px);
-  animation: holo-flicker 6s steps(1) infinite;
-}
-
-/* Socle en cuivre brossé : là où le faisceau arrive */
+/* Trou renforcé + ficelle */
+.detail::before,
 .tag::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 5px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 235, 210, 0.12) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, var(--copper-1), var(--copper-3), var(--copper-2), var(--copper-1));
+  top: 7px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border: 2px solid #8a6a3a;
+  border-radius: 50%;
+  background: #3a2a1c;
 }
 
-@keyframes holo-flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  47% {
-    opacity: 0.5;
-  }
-  48% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 0.75;
-  }
-  83% {
-    opacity: 1;
-  }
-}
-
+.detail__name,
 .tag__name {
   margin: 0 0 4px;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: normal;
   line-height: 1.2;
 }
 
+.detail__price,
 .tag__price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px 6px;
-  min-height: 1.4rem;
-  margin: 0 0 6px;
-  color: var(--brass);
-  font-size: 0.85rem;
-}
-
-.tag__add {
-  padding: 0.2rem 0.7rem;
-  border: 1px solid var(--copper-1);
-  border-radius: 2px;
-  background: linear-gradient(#f2d27e, #c9a03a 55%, #9c7425);
-  color: #1a1006;
-  font-family: inherit;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.tag__add:hover {
-  filter: brightness(1.12);
-}
-
-html[data-alert='rouge'] .tag__add {
-  background: linear-gradient(#ffb3a3, #e0533f 55%, #9c2a1c);
-}
-
-.tag__meter {
-  width: 100%;
-  height: 0.9rem;
-}
-
-/* ===== Mini-étiquette (objets voisins sur le tapis) ===== */
-.mini {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 140px;
-  padding: 5px 9px 7px;
-  border: 1px solid rgba(255, 191, 102, 0.45);
-  border-bottom: 3px solid var(--copper-2);
-  border-radius: 3px 3px 0 0;
-  background: rgba(24, 13, 4, 0.78);
-  color: #ffe4b8;
-  font-family: inherit;
-  font-size: 0.72rem;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-
-.mini:hover {
-  background: rgba(60, 32, 8, 0.85);
-}
-
-.mini__price {
-  color: var(--brass);
-}
-
-/* ===== Fiche détaillée (objet au centre du tapis) ===== */
-.detail {
-  position: relative;
-  width: min(230px, 80vw);
-  padding: 10px 14px 14px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 191, 102, 0.65);
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(22, 12, 4, 0.9), rgba(40, 22, 6, 0.84));
-  color: #ffe4b8;
-  font-size: 0.82rem;
-  text-shadow: 0 0 5px rgba(255, 191, 102, 0.3);
-  box-shadow: 0 0 24px rgba(255, 170, 60, 0.25);
-}
-
-/* Lignes de balayage + socle cuivre, comme les autres hologrammes */
-.detail::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 191, 102, 0.06) 0 1px, transparent 1px 3px);
-}
-
-.detail::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 5px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 235, 210, 0.12) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, var(--copper-1), var(--copper-3), var(--copper-2), var(--copper-1));
-}
-
-.detail__rank {
-  margin: 0;
-  color: var(--holo);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-}
-
-.detail__name {
-  margin: 2px 0 4px;
-  font-size: 1.05rem;
-  font-weight: normal;
-  line-height: 1.2;
-}
-
-.detail__desc {
-  margin: 0 0 8px;
-  color: #e8cfa4;
-}
-
-.detail__price {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 1.5rem;
-  margin: 0;
-  color: var(--brass);
-  font-size: 1.05rem;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(42, 27, 16, 0.4);
+  font-size: 1.25rem;
 }
 
-.detail__likes {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 2px 0 10px;
-  color: #f0c9a0;
-  font-size: 0.75rem;
+.detail .trend,
+.tag .trend {
+  color: #5a3f28;
 }
 
-.detail__heart {
-  width: 12px;
-  height: 12px;
-  fill: #d0603a;
+.detail .gear-spinner svg {
+  fill: #5a3f28;
 }
 
 .detail__actions {
@@ -563,38 +348,58 @@ html[data-alert='rouge'] .tag__add {
   gap: 6px;
 }
 
-.detail__add,
-.detail__nav {
-  border: 1px solid var(--copper-1);
+.detail__add {
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 0;
   border-radius: 2px;
+  background: #2a1b10;
+  color: #e6dbc2;
   font-family: inherit;
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
-.detail__add {
-  flex: 1;
-  padding: 0.35rem 0.6rem;
-  background: linear-gradient(#f2d27e, #c9a03a 55%, #9c7425);
-  color: #1a1006;
-  font-size: 0.85rem;
+.detail__add:hover {
+  background: #4a3020;
 }
 
-.detail__nav {
-  width: 2.2rem;
-  background: linear-gradient(#6e4424, #3e2410);
-  color: #ffe4b8;
+.detail__like {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 0.55rem;
+  border: 1px solid #2a1b10;
+  border-radius: 2px;
+  background: transparent;
+  color: #2a1b10;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 
-.detail__nav:disabled {
-  opacity: 0.35;
-  cursor: default;
+.detail__like svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.detail__like.is-liked svg {
+  fill: currentColor;
+}
+
+.tag__meter {
+  width: 100%;
+  height: 0.9rem;
 }
 
 html[data-alert='rouge'] .detail__add {
-  background: linear-gradient(#ffb3a3, #e0533f 55%, #9c2a1c);
+  background: #8a1c12;
 }
 
-/* ===== Flèches du tapis (fixes, de part et d'autre de l'objet exposé) : simples chevrons ===== */
+/* ===== Flèches du tapis : simples chevrons ===== */
 .belt-arrow {
   display: grid;
   place-items: center;
@@ -648,44 +453,14 @@ html[data-alert='rouge'] .belt-arrow {
   outline: none;
 }
 
-.header-catalog {
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--copper-2);
-  border-radius: 2px;
-  background: linear-gradient(#3e2410, #2a170a);
-  color: var(--ink);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.header-catalog:hover {
-  background: linear-gradient(#5a3418, #3e2410);
-}
-
-/* ===== Cadre en cuivre brossé (avec rivets) ===== */
+/* ===== Bordure en cuivre brossé ===== */
 .copper-frame {
   position: relative;
-  padding: 7px;
-  border-radius: 8px;
+  padding: 3px;
+  border-radius: 2px;
   background:
-    repeating-linear-gradient(100deg, rgba(255, 235, 210, 0.08) 0 1px, transparent 1px 4px),
-    linear-gradient(135deg, var(--copper-1) 0%, var(--copper-3) 30%, var(--copper-2) 55%, #e6c56a 75%, var(--copper-1) 100%);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 220, 180, 0.25);
-}
-
-.copper-frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  --rivet: #f6dc95 0 2.4px, #4a2a10 3.2px, transparent 3.8px;
-  background:
-    radial-gradient(circle at 7px 7px, var(--rivet)),
-    radial-gradient(circle at calc(100% - 7px) 7px, var(--rivet)),
-    radial-gradient(circle at 7px calc(100% - 7px), var(--rivet)),
-    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--rivet));
+    repeating-linear-gradient(90deg, rgba(255, 235, 210, 0.1) 0 1px, transparent 1px 3px),
+    #9a5e2e;
 }
 
 /* ===== Catalogue : panneau latéral, le tapis reste visible à gauche ===== */
@@ -699,17 +474,16 @@ html[data-alert='rouge'] .belt-arrow {
   padding: 0;
   overflow-y: auto;
   border: 0;
-  border-left: 6px solid;
-  border-image: linear-gradient(180deg, var(--copper-1), var(--copper-3), var(--copper-2), var(--copper-1)) 1;
-  background: rgba(16, 11, 7, 0.96);
+  border-left: 3px solid #9a5e2e;
+  background: #140e09;
   color: var(--ink);
   font-family: var(--font-type);
-  scrollbar-color: var(--copper-2) transparent;
+  scrollbar-color: #9a5e2e transparent;
 }
 
 /* Pas de voile sur la gauche : on voit le tapis défiler derrière */
 .shop::backdrop {
-  background: linear-gradient(90deg, transparent 40%, rgba(8, 5, 2, 0.5));
+  background: transparent;
 }
 
 .shop__head {
@@ -719,15 +493,14 @@ html[data-alert='rouge'] .belt-arrow {
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  padding: 18px 22px 10px;
-  background: rgba(16, 11, 7, 0.98);
+  padding: 20px 22px 8px;
+  background: #140e09;
 }
 
 .shop__head h2 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: normal;
-  letter-spacing: 0.08em;
 }
 
 .shop__count {
@@ -737,66 +510,70 @@ html[data-alert='rouge'] .belt-arrow {
 
 .shop__close {
   margin-left: auto;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 2px solid var(--copper-2);
-  border-radius: 50%;
-  background: #2a170a;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--ink-dim);
+  border-radius: 2px;
+  background: transparent;
   color: var(--ink);
-  font-size: 1rem;
+  font-family: inherit;
   cursor: pointer;
 }
 
 .shop__tools {
   position: sticky;
-  top: 62px;
+  top: 58px;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 22px 14px;
-  border-bottom: 1px solid rgba(184, 115, 58, 0.5);
-  background: rgba(16, 11, 7, 0.98);
+  gap: 10px 20px;
+  padding: 0 22px;
+  border-bottom: 1px solid rgba(154, 94, 46, 0.6);
+  background: #140e09;
 }
 
+/* Filtres : simples onglets soulignés */
 .shop__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0 18px;
 }
 
 .chip {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--copper-2);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
+  padding: 0.6rem 0 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-dim);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   cursor: pointer;
 }
 
+.chip:hover {
+  color: var(--ink);
+}
+
 .chip[aria-pressed='true'] {
-  background: linear-gradient(#f2d27e, #c9a03a);
-  border-color: #c9a03a;
-  color: #1a1006;
+  border-bottom-color: #c9a03a;
+  color: var(--ink);
 }
 
 .shop__sort {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-bottom: 8px;
   color: var(--ink-dim);
   font-size: 0.85rem;
 }
 
 .shop__sort select {
-  padding: 0.35rem 0.5rem;
-  border: 1px solid var(--copper-2);
-  border-radius: 4px;
-  background: #1f150d;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid rgba(154, 94, 46, 0.8);
+  border-radius: 2px;
+  background: #140e09;
   color: var(--ink);
   font: inherit;
 }
@@ -804,14 +581,14 @@ html[data-alert='rouge'] .belt-arrow {
 .shop__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px 16px;
+  gap: 22px 14px;
   margin: 0;
-  /* Marges haute et basse : la première et la dernière carte peuvent passer au centre */
-  padding: 20px 22px 45vh;
+  /* Marges haute et basse : la première et la dernière rangée peuvent passer au centre */
+  padding: 22px 22px 45vh;
   list-style: none;
 }
 
-/* ===== Carte produit (cuivre brossé, fond sombre) ===== */
+/* ===== Carte produit : fiche sombre à liseré cuivre ===== */
 /* Toutes les cartes d'une rangée ont la même hauteur */
 .shop__grid > li {
   display: flex;
@@ -824,76 +601,27 @@ html[data-alert='rouge'] .belt-arrow {
 
 .card__inner {
   flex: 1;
-}
-
-/* Post-it collé sur certaines cartes (typo steampunk) */
-.postit {
-  position: absolute;
-  top: 64px; /* collé sur le coin de l'image, sous le nom */
-  right: 10px;
-  z-index: 1;
-  max-width: 58%;
-  margin: 0;
-  padding: 13px 10px 8px;
-  background: linear-gradient(170deg, #f3e2a0, #e2c773);
-  color: #3a1d0a;
-  font-family: 'Rye', Georgia, serif;
-  font-size: 0.82rem;
-  line-height: 1.15;
-  text-align: center;
-  transform: rotate(4deg);
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
-}
-
-.shop__grid > li:nth-child(even) .postit {
-  transform: rotate(-3deg);
-}
-
-/* Punaise en laiton */
-.postit::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff3c8, #b8862e 60%, #5a3b10);
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
-}
-
-.card__inner {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: 100%;
-  padding: 0 12px 12px;
-  border-radius: 4px;
-  background: #1c1510;
+  padding: 12px;
+  background: #1d1510;
 }
 
 .card__name {
-  margin: 0 -12px;
-  padding: 10px 12px;
-  min-height: 3.2em;
-  border-bottom: 1px solid rgba(184, 115, 58, 0.6);
-  background: #120c08;
+  margin: 0;
+  min-height: 2.6em;
   font-size: 0.98rem;
   font-weight: normal;
+  line-height: 1.3;
 }
 
 .card__media {
   display: grid;
   place-items: center;
   height: 130px;
-  border: 1px solid rgba(184, 115, 58, 0.7);
-  border-radius: 6px;
-  background: radial-gradient(circle at 50% 55%, #2c2018, #120c08 75%);
-}
-
-.card__media {
   overflow: hidden;
+  background: #120c08;
 }
 
 .card__media img {
@@ -905,7 +633,7 @@ html[data-alert='rouge'] .belt-arrow {
 .card__desc {
   flex: 1;
   margin: 0;
-  color: #e9dcc4;
+  color: #d8c8ab;
   font-size: 0.82rem;
   line-height: 1.45;
 }
@@ -917,7 +645,7 @@ html[data-alert='rouge'] .belt-arrow {
   justify-content: space-between;
   gap: 4px 10px;
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
 }
 
 .card__price .trend {
@@ -925,11 +653,11 @@ html[data-alert='rouge'] .belt-arrow {
 }
 
 .card__price .trend--up {
-  color: #9be08a;
+  color: #a9d79a;
 }
 
 .card__price .trend--down {
-  color: #ffb39a;
+  color: #f0a890;
 }
 
 .card__actions {
@@ -937,40 +665,30 @@ html[data-alert='rouge'] .belt-arrow {
   gap: 8px;
 }
 
-.card__like,
-.detail__like {
+.card__like {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid rgba(201, 160, 58, 0.7);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
   font-family: inherit;
+  font-size: 0.9rem;
   cursor: pointer;
 }
 
-.card__like {
-  padding: 0.45rem 0.55rem;
-  border: 2px solid var(--copper-2);
-  border-radius: 6px;
-  background: #120c08;
-  color: var(--ink);
-  font-size: 1rem;
+.card__like svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: #c9a03a;
+  stroke-width: 1.8;
 }
 
-.card__like svg,
-.detail__like svg {
-  width: 18px;
-  height: 18px;
-  fill: #e6c56a;
-}
-
-.card__like.is-liked {
-  border-color: #e6c56a;
-  background: #3a2610;
-}
-
-.card__like.is-liked svg,
-.detail__like.is-liked svg {
-  fill: #ffdf7a;
-  filter: drop-shadow(0 0 4px rgba(255, 210, 100, 0.7));
+.card__like.is-liked svg {
+  fill: #c9a03a;
 }
 
 .card__add {
@@ -979,51 +697,56 @@ html[data-alert='rouge'] .belt-arrow {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0.45rem 0.5rem;
+  padding: 0.4rem 0.5rem;
   border: 0;
-  border-radius: 6px;
-  background: linear-gradient(#f2d27e, #e0b84a 60%, #b8902e);
+  border-radius: 2px;
+  background: #c9a03a;
   color: #1a1006;
   font-family: inherit;
   font-size: 0.9rem;
-  font-weight: bold;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 3px 0 #6e4a14;
+}
+
+.card__add:hover {
+  background: #ddb54c;
 }
 
 .card__add svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
-.card__add:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #6e4a14;
-}
-
 html[data-alert='rouge'] .card__add {
-  background: linear-gradient(#ffb3a3, #e0533f 60%, #9c2a1c);
+  background: #d0503a;
 }
 
 html[data-alert='rouge'] .shop {
-  border-image: linear-gradient(180deg, #5a0c06, var(--danger), #5a0c06) 1;
+  border-left-color: var(--danger);
 }
 
-/* Like dans la fiche du tapis (style holo) */
-.detail__like {
-  padding: 0 0.5rem;
-  border: 1px solid var(--copper-1);
-  border-radius: 2px;
-  background: linear-gradient(#6e4424, #3e2410);
-  color: #ffe4b8;
-  font-size: 0.75rem;
+/* Post-it collé sur certaines cartes (typo steampunk) */
+.postit {
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  z-index: 1;
+  max-width: 58%;
+  margin: 0;
+  padding: 7px 10px;
+  background: #e9d68a;
+  color: #3a1d0a;
+  font-family: 'Rye', Georgia, serif;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(4deg);
+  box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.35);
 }
 
-.detail__like svg {
-  width: 13px;
-  height: 13px;
+.shop__grid > li:nth-child(even) .postit {
+  transform: rotate(-3deg);
 }
 
 /* ===== Flèches de prix en laiton ===== */
