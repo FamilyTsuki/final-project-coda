@@ -15,7 +15,7 @@ export type RegisterResponse = {
 }
 
 export type ApiError = {
-    error: String;
+    error: string;
 }
 
 export async function register(data: RegisterData): Promise<RegisterResponse> {
