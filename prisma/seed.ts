@@ -192,7 +192,6 @@ async function main() {
 
   console.log(`Seed produits OK : ${CATEGORIES.length} catégories, ${PRODUCTS.length} produits.`);
 
-  // Comptes de test par rôle (mot de passe commun de démo : Pourpre2026!)
   const demoHash = await bcrypt.hash("Pourpre2026!", 10);
   const demoUsers = [
     { pseudo: "citoyen_test", email: "utilisateur@colonie07.local", role: ROLES.UTILISATEUR },
@@ -208,7 +207,6 @@ async function main() {
     });
   }
 
-  // Codes promo de démonstration
   const demoPromos = [
     { code: "VAPEUR10", pourcentage: 10, actif: true },
     { code: "POURPRE20", pourcentage: 20, actif: true },
