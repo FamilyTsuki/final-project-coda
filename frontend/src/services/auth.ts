@@ -1,3 +1,5 @@
+export const AUTH_URL = import.meta.env.VITE_AUTH_URL || 'http://localhost:5000/api/auth';
+
 export type RegisterData = {
     pseudo: String;
     email: String;
@@ -19,7 +21,7 @@ export type ApiError = {
 }
 
 export async function register(data: RegisterData): Promise<RegisterResponse> {
-    const response = await fetch("http://localhost:3000/api/auth/register", {
+    const response = await fetch(`${AUTH_URL}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -39,8 +41,6 @@ export async function register(data: RegisterData): Promise<RegisterResponse> {
 type LoginResponse = {
     message: string;
 }
-
-const AUTH_URL = import.meta.env.VITE_AUTH_URL || 'http://localhost:5000/api/auth';
 
 export async function login(email: string, password: string):Promise<LoginResponse> {
     const response = await fetch(`${AUTH_URL}/login`, {
