@@ -75,6 +75,10 @@ export function logout(_req: Request, res: Response) {
 // fonction /me
 export async function me(_req: Request, res: Response) {
   try {
+    if (!res.locals.user) {
+      return res.status(401).json({ error: "Non connecté" });
+    }
+
     const user = await prisma.comptes__users.findUnique({
       where: { id: res.locals.user.id },
       select: { id: true, pseudo: true, email: true, role: true },
