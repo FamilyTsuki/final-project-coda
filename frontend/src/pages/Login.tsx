@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { login } from '../services/auth.ts'
+import type { PageRoute } from '../components/Navbar.tsx'
 
 // Rajouter ici le chemin d'envoi (ex: 'http://localhost:5000/api/login')
 
-export function Login() {
+export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -13,7 +14,7 @@ export function Login() {
 
     try {
       await login(email, password)
-      console.log("connecté")
+      onNavigate("/")
     } catch (error){
       setMessage((error as Error).message)
       console.error("Erreur lors du login")
