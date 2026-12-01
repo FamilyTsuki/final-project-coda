@@ -18,7 +18,14 @@ export function Login() {
       body: JSON.stringify({ email, password }),
     })
 
-    setMessage(response.ok ? 'Connecté' : 'Erreur de connexion')
+    if (!response.ok) {
+      setMessage('Erreur de connexion')
+      return
+    }
+
+    const { token } = await response.json()
+    localStorage.setItem('token', token)
+    setMessage('Connecté')
   }
 
   return (
