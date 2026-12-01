@@ -7,7 +7,7 @@ import {
   deleteProduct,
   toggleLikeProduct,
   getProductPriceHistory,
-} from '../controllers/product';
+} from '../controllers/product.js';
 
 const router = Router();
 

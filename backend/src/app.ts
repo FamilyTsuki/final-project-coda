@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import authRouter from "./routes/auth.js";
-import cors from 'cors';
 
 const app = express();
 
