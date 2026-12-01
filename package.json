@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "description": "Projet Fullstack Cendres et Vapeur",
   "scripts": {
-    "dev": "nodemon backend/src/server.ts",
-    "start": "node backend/src/server.ts"
+    "dev": "concurrently -n back,front -c cyan,magenta \"npm run dev:back\" \"npm run dev:front\"",
+    "dev:back": "nodemon --exec tsx backend/src/server.ts",
+    "dev:front": "npm --prefix frontend run dev",
+    "build:front": "npm --prefix frontend run build",
+    "install:all": "npm ci && npm --prefix frontend ci",
+    "start": "tsx backend/src/server.ts"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
@@ -18,7 +22,9 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "concurrently": "^10.0.7",
     "nodemon": "^3.1.14",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15"
   }
 }
