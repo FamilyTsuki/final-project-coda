@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Projet Fullstack Cendres et Vapeur",
   "scripts": {
-    "dev": "nodemon backend/src/index.ts",
-    "start": "node backend/src/index.ts"
+    "dev": "nodemon backend/src/server.ts",
+    "start": "node backend/src/server.ts"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
