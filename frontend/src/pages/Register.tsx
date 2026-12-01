@@ -1,8 +1,13 @@
 import { useState } from 'react'
+import type { PageRoute } from '../components/Navbar'
 
 const REGISTER_URL = ''
 
-export function Register() {
+interface RegisterProps {
+  onNavigate: (path: PageRoute) => void
+}
+
+export function Register({ onNavigate }: RegisterProps) {
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -77,6 +82,9 @@ export function Register() {
           />
         </div>
         <button type="submit">S&apos;inscrire</button>
+        <button type="button" onClick={() => onNavigate('/login')}>
+          Login
+        </button>
       </form>
       {message && <p>{message}</p>}
     </div>

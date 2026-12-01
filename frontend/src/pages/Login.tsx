@@ -1,9 +1,14 @@
 import { useState } from 'react'
+import type { PageRoute } from '../components/Navbar'
 
 // Rajouter ici le chemin d'envoi (ex: 'http://localhost:5000/api/login')
 const LOGIN_URL = ''
 
-export function Login() {
+interface LoginProps {
+  onNavigate: (path: PageRoute) => void
+}
+
+export function Login({ onNavigate }: LoginProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -48,6 +53,9 @@ export function Login() {
           />
         </div>
         <button type="submit">Se connecter</button>
+        <button type="button" onClick={() => onNavigate('/register')}>
+          Register
+        </button>
       </form>
       {message && <p>{message}</p>}
     </div>
