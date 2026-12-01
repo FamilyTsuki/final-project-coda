@@ -1,5 +1,7 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { prisma } from "../backend/src/lib/prisma.js";
+import { ROLES } from "../backend/src/config/roles.js";
 
 interface SeedProduct {
   nom: string;
@@ -188,7 +190,40 @@ async function main() {
     }
   }
 
-  console.log(`Seed OK : ${CATEGORIES.length} catégories, ${PRODUCTS.length} produits.`);
+  console.log(`Seed produits OK : ${CATEGORIES.length} catégories, ${PRODUCTS.length} produits.`);
+
+  // Comptes de test par rôle (mot de passe commun de démo : Pourpre2026!)
+  const demoHash = await bcrypt.hash("Pourpre2026!", 10);
+  const demoUsers = [
+    { pseudo: "citoyen_test", email: "utilisateur@colonie07.local", role: ROLES.UTILISATEUR },
+    { pseudo: "intendant_test", email: "editeur@colonie07.local", role: ROLES.EDITEUR },
+    { pseudo: "conseil_admin", email: "admin@colonie07.local", role: ROLES.ADMIN },
+  ];
+
+  for (const u of demoUsers) {
+    await prisma.comptes__users.upsert({
+      where: { email: u.email },
+      update: { role: u.role },
+      create: { pseudo: u.pseudo, email: u.email, mdp_hash: demoHash, role: u.role },
+    });
+  }
+
+  // Codes promo de démonstration
+  const demoPromos = [
+    { code: "VAPEUR10", pourcentage: 10, actif: true },
+    { code: "POURPRE20", pourcentage: 20, actif: true },
+    { code: "EXPIRE50", pourcentage: 50, actif: false },
+  ];
+
+  for (const promo of demoPromos) {
+    await prisma.boutique__code_promos.upsert({
+      where: { code: promo.code },
+      update: { pourcentage: promo.pourcentage, actif: promo.actif },
+      create: promo,
+    });
+  }
+
+  console.log(`Seed démo OK : ${demoUsers.length} comptes de test, ${demoPromos.length} codes promo.`);
 }
 
 main()
