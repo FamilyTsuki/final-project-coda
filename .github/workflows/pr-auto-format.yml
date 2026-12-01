@@ -1,0 +1,142 @@
+name: Auto Format PR
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+  issues: read
+
+jobs:
+  format-pr:
+    name: Format PR title and description
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-format PR title and empty template body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          repo = os.environ["REPO"]
+          pr_num = os.environ["PR_NUM"]
+          title = os.environ["PR_TITLE"].strip()
+          body = os.environ["PR_BODY"] or ""
+          head = os.environ["HEAD_REF"]
+
+          def gh_json(endpoint):
+              out = subprocess.check_output(["gh", "api", endpoint], text=True)
+              return json.loads(out)
+
+          files = [f["filename"] for f in gh_json(f"repos/{repo}/pulls/{pr_num}/files?per_page=100")]
+          commits = [c["commit"]["message"].splitlines()[0] for c in gh_json(f"repos/{repo}/pulls/{pr_num}/commits?per_page=50")]
+
+          # 1. Déduire la portée depuis les fichiers touchés
+          scopes = set()
+          for fn in files:
+              if fn.startswith("frontend/"):
+                  scopes.add("front")
+              elif fn.startswith("backend/"):
+                  scopes.add("back")
+              elif fn.startswith("prisma/") or fn == "database.sql":
+                  scopes.add("db")
+              elif fn.startswith(".github/"):
+                  scopes.add("ci")
+          scope = sorted(scopes)[0] if len(scopes) == 1 else (",".join(sorted(scopes)[:2]) if scopes else "")
+
+          # 2. Normaliser le titre au format Conventional Commits si besoin
+          conv_re = re.compile(r"^(feat|fix|style|docs|refactor|test|chore)(\([^)]+\))?!?:\s+.+", re.I)
+          new_title = title
+
+          # Nettoie les espaces avant ":" (ex. "feat : ...")
+          cleaned = re.sub(r"^(feat|fix|style|docs|refactor|test|chore)\s*:\s*", lambda m: f"{m.group(1).lower()}: ", title, flags=re.I)
+          if conv_re.match(cleaned):
+              new_title = cleaned
+          else:
+              low_head = head.lower()
+              low_title = title.lower()
+              if low_head.startswith("fix/") or "fix" in low_title or "bug" in low_title:
+                  ptype = "fix"
+              elif low_head.startswith("docs/") or all(f.endswith(".md") for f in files):
+                  ptype = "docs"
+              elif low_head.startswith("refactor/") or "refactor" in low_title:
+                  ptype = "refactor"
+              elif low_head.startswith("chore/") or all(f.startswith((".github/", ".agent", ".claude")) or f in ("package.json", "package-lock.json", ".gitignore", ".gitattributes") for f in files):
+                  ptype = "chore"
+              else:
+                  ptype = "feat"
+              prefix = f"{ptype}({scope}): " if scope else f"{ptype}: "
+              new_title = prefix + title[0].lower() + title[1:] if len(title) > 1 else prefix + title
+
+          # 3. Vérifier si le corps est vide ou resté sur le template non rempli
+          is_template_untouched = (
+              not body.strip()
+              or "<!-- Description brève des changements et de leur objectif. -->" in body
+          ) and "- [x]" not in body.lower()
+
+          new_body = body
+          if is_template_untouched:
+              ptype_match = re.match(r"^(feat|fix|style|docs|refactor|test|chore)", new_title, re.I)
+              ptype = ptype_match.group(1).lower() if ptype_match else "feat"
+
+              visible_files = [f for f in files if not f.startswith((".agent/", ".agents/", ".claude/", ".windsurf/", ".cursor/"))][:10]
+              files_md = "\n".join(f"- `{f}`" for f in visible_files)
+              if len(files) > len(visible_files):
+                  files_md += f"\n- *...et {len(files) - len(visible_files)} autre(s) fichier(s)*"
+
+              commits_md = "\n".join(f"- {c}" for c in commits[:8] if not c.startswith("Merge "))
+
+              # Cherche un numéro d'issue (#123) dans la branche ou les commits
+              issue_match = re.search(r"#(\d+)", head + " " + " ".join(commits))
+              closes_line = f"\n\nCloses #{issue_match.group(1)}" if issue_match else ""
+
+              c_feat = "x" if ptype == "feat" else " "
+              c_fix = "x" if ptype == "fix" else " "
+              c_ref = "x" if ptype in ("refactor", "chore", "style", "test") else " "
+              c_docs = "x" if ptype == "docs" else " "
+
+              desc_parts = []
+              if commits_md:
+                  desc_parts.append("**Commits :**\n" + commits_md)
+              if files_md:
+                  desc_parts.append("**Fichiers modifiés :**\n" + files_md)
+
+              new_body = (
+                  "## Description\n\n"
+                  + ("\n\n".join(desc_parts) if desc_parts else new_title)
+                  + closes_line
+                  + "\n\n## Type de changement\n\n"
+                  + f"- [{c_feat}] `feat` — Nouvelle fonctionnalité\n"
+                  + f"- [{c_fix}] `fix` — Correction de bug\n"
+                  + f"- [{c_ref}] `refactor` / `chore` — Refactoring / nettoyage\n"
+                  + f"- [{c_docs}] `docs` — Documentation\n\n"
+                  + "## Checklist avant review\n\n"
+                  + "- [ ] J'ai testé mes changements en local\n"
+                  + "- [x] Aucun secret / fichier `.env` ou fichier temporaire n'est inclus\n"
+                  + "- [ ] La branche est à jour avec `main` et la CI passe\n"
+              )
+
+          patch = {}
+          if new_title != title:
+              patch["title"] = new_title
+          if new_body != body:
+              patch["body"] = new_body
+
+          if patch:
+              subprocess.run(
+                  ["gh", "api", "--method", "PATCH", f"repos/{repo}/pulls/{pr_num}", "--input", "-"],
+                  input=json.dumps(patch),
+                  text=True,
+                  check=True,
+              )
+              print("PR mise à jour :", list(patch.keys()))
+          else:
+              print("PR déjà conforme.")
+          PY
