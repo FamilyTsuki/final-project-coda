@@ -1,0 +1,7 @@
+# Masque par défaut les fichiers de configuration/skills IA dans les diffs de Pull Request GitHub
+.agent/** linguist-generated=true
+.agents/** linguist-generated=true
+.claude/** linguist-generated=true
+.windsurf/** linguist-generated=true
+.cursor/** linguist-generated=true
+skills-lock.json linguist-generated=true
