@@ -1,0 +1,88 @@
+/* Police large type "titre" de la maquette (à charger dans index.html ou index.css) :
+   @import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap'); */
+
+.home {
+  /* la page défile naturellement : chaque section prend au moins l'écran */
+  scroll-behavior: smooth;
+  color: #ffe2b0;
+  font-family: 'Michroma', 'Segoe UI', sans-serif;
+}
+
+.home__section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Fond temporaire (dégradé de la maquette), remplacé par les décors */
+.home__hero {
+  background: linear-gradient(to bottom, #433b66 0%, #8a6a66 45%, #e0a068 70%, #c9955c 100%);
+}
+
+.home__next {
+  background: #b67e4e;
+}
+
+/* Calque réservé à la personne qui fait les décors */
+.home__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home__decor-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Texte toujours au-dessus des décors */
+.home__content {
+  position: relative;
+  z-index: 1;
+  margin-top: 8vh;
+  text-align: center;
+}
+
+.home__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  letter-spacing: 0.08em;
+  font-weight: 400;
+}
+
+.home__subtitle {
+  margin: 1.5rem 0 0;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  letter-spacing: 0.15em;
+}
+
+.home__heading {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 400;
+}
+
+/* Indication de scroll, collée en bas de l'écran */
+.home__scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  background: none;
+  border: none;
+  color: #4a2a1a;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.home__scroll-hint:hover {
+  text-decoration: underline;
+}
