@@ -32,3 +32,8 @@ venv/
 vendor/
 target/
 coverage/
+
+
+# DOC md
+architecture.md
+/generated/prisma

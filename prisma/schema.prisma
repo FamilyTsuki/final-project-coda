@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model boutique__categories {
+  id                 Int                  @id @default(autoincrement())
+  nom                String               @unique(map: "uq_categories_nom") @db.VarChar(100)
+  boutique__produits boutique__produits[]
+}
+
+model boutique__code_promos {
+  id                  Int                   @id @default(autoincrement())
+  code                String                @unique(map: "uq_code_promos_code") @db.VarChar(50)
+  pourcentage         Int
+  actif               Boolean               @default(true)
+  boutique__commandes boutique__commandes[]
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model boutique__commandes {
+  id                        Int                         @id @default(autoincrement())
+  user_id                   Int
+  code_promo_id             Int?
+  statut                    String                      @default("en_attente") @db.VarChar(50)
+  total                     Int                         @db.UnsignedInt
+  id_facture                Int?                        @unique(map: "uq_commandes_facture")
+  date_commande             DateTime                    @default(now()) @db.Timestamp(0)
+  boutique__code_promos     boutique__code_promos?      @relation(fields: [code_promo_id], references: [id], onDelete: Restrict, map: "fk_commandes_code_promo")
+  comptes__users            comptes__users              @relation(fields: [user_id], references: [id], map: "fk_commandes_user")
+  boutique__lignes_commande boutique__lignes_commande[]
+
+  @@index([code_promo_id], map: "fk_commandes_code_promo")
+  @@index([user_id], map: "fk_commandes_user")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model boutique__historique_prix {
+  id                 Int                @id @default(autoincrement())
+  user_id            Int?
+  produit_id         Int
+  ancien_prix        Int                @db.UnsignedInt
+  nouveau_prix       Int                @db.UnsignedInt
+  date_changement    DateTime           @default(now()) @db.Timestamp(0)
+  boutique__produits boutique__produits @relation(fields: [produit_id], references: [id], onDelete: Cascade, map: "fk_historique_produit")
+  comptes__users     comptes__users?    @relation(fields: [user_id], references: [id], map: "fk_historique_user")
+
+  @@index([user_id], map: "fk_historique_user")
+  @@index([produit_id, date_changement], map: "idx_historique_produit_date")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model boutique__lignes_commande {
+  commande_id         Int
+  produit_id          Int
+  quantite            Int
+  prix_unitaire       Int                 @db.UnsignedInt
+  boutique__commandes boutique__commandes @relation(fields: [commande_id], references: [id], onDelete: Cascade, map: "fk_lignes_commande")
+  boutique__produits  boutique__produits  @relation(fields: [produit_id], references: [id], map: "fk_lignes_produit")
+
+  @@id([commande_id, produit_id])
+  @@index([produit_id], map: "fk_lignes_produit")
+}
+
+model boutique__like {
+  user_id            Int
+  produit_id         Int
+  boutique__produits boutique__produits @relation(fields: [produit_id], references: [id], onDelete: Cascade, map: "fk_like_produit")
+  comptes__users     comptes__users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_like_user")
+
+  @@id([user_id, produit_id])
+  @@index([produit_id], map: "fk_like_produit")
+}
+
+model boutique__panier {
+  user_id            Int
+  produit_id         Int
+  quantite           Int
+  boutique__produits boutique__produits @relation(fields: [produit_id], references: [id], onDelete: Cascade, map: "fk_panier_produit")
+  comptes__users     comptes__users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_panier_user")
+
+  @@id([user_id, produit_id])
+  @@index([produit_id], map: "fk_panier_produit")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model boutique__produits {
+  id                        Int                         @id @default(autoincrement())
+  id_categorie              Int?
+  nom                       String                      @db.VarChar(100)
+  description               String?                     @db.Text
+  prix                      Int                         @db.UnsignedInt
+  stock                     Int                         @default(0)
+  boutique__historique_prix boutique__historique_prix[]
+  boutique__lignes_commande boutique__lignes_commande[]
+  boutique__like            boutique__like[]
+  boutique__panier          boutique__panier[]
+  boutique__categories      boutique__categories?       @relation(fields: [id_categorie], references: [id], map: "fk_produits_categorie")
+
+  @@index([id_categorie], map: "fk_produits_categorie")
+}
+
+model colonie__evenements {
+  id             Int             @id @default(autoincrement())
+  createur_id    Int?
+  titre          String          @db.VarChar(100)
+  type_evenement String          @db.VarChar(50)
+  date_debut     DateTime        @db.Timestamp(0)
+  date_fin       DateTime?       @db.Timestamp(0)
+  comptes__users comptes__users? @relation(fields: [createur_id], references: [id], map: "fk_evenements_createur")
+
+  @@index([createur_id], map: "fk_evenements_createur")
+  @@index([date_debut], map: "idx_evenements_debut")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model colonie__journal {
+  id             Int             @id @default(autoincrement())
+  user_id        Int?
+  message        String          @db.VarChar(255)
+  date_action    DateTime        @default(now()) @db.Timestamp(0)
+  comptes__users comptes__users? @relation(fields: [user_id], references: [id], map: "fk_journal_user")
+
+  @@index([user_id], map: "fk_journal_user")
+  @@index([date_action], map: "idx_journal_date")
+}
+
+model colonie__messages_chat {
+  id             Int             @id @default(autoincrement())
+  auteur_id      Int?
+  contenu        String          @db.VarChar(255)
+  date_envoie    DateTime        @default(now()) @db.Timestamp(0)
+  comptes__users comptes__users? @relation(fields: [auteur_id], references: [id], map: "fk_chat_auteur")
+
+  @@index([auteur_id], map: "fk_chat_auteur")
+  @@index([date_envoie], map: "idx_chat_date")
+}
+
+model colonie__messages_contact {
+  id         Int      @id @default(autoincrement())
+  nom        String   @db.VarChar(50)
+  email      String   @db.VarChar(100)
+  sujet      String   @db.VarChar(50)
+  contenu    String   @db.Text
+  date_envoi DateTime @default(now()) @db.Timestamp(0)
+}
+
+model colonie__notes_quart {
+  id             Int            @id @default(autoincrement())
+  user_id        Int
+  jour           DateTime       @db.Date
+  quart          String         @db.VarChar(100)
+  contenu        String         @db.Text
+  comptes__users comptes__users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_notes_user")
+
+  @@unique([user_id, jour, quart], map: "uq_notes_user_jour_quart")
+}
+
+model comptes__code_2fa {
+  id             Int            @id @default(autoincrement())
+  user_id        Int
+  code           String         @db.VarChar(100)
+  date_envoie    DateTime       @default(now()) @db.Timestamp(0)
+  utilise        Boolean        @default(false)
+  comptes__users comptes__users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_code_2fa_user")
+
+  @@index([user_id], map: "fk_code_2fa_user")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model comptes__logs_acces {
+  id             Int             @id @default(autoincrement())
+  user_id        Int?
+  action         String          @db.VarChar(100)
+  adress_ip      String          @db.VarChar(255)
+  date_action    DateTime        @default(now()) @db.Timestamp(0)
+  comptes__users comptes__users? @relation(fields: [user_id], references: [id], map: "fk_logs_acces_user")
+
+  @@index([user_id], map: "fk_logs_acces_user")
+}
+
+model comptes__users {
+  id                        Int                         @id @default(autoincrement())
+  role                      String                      @default("utilisateur") @db.VarChar(20)
+  pseudo                    String                      @unique(map: "uq_users_pseudo") @db.VarChar(50)
+  email                     String                      @unique(map: "uq_users_email") @db.VarChar(100)
+  mdp_hash                  String                      @db.VarChar(255)
+  date_creation             DateTime                    @default(dbgenerated("(curdate())")) @db.Date
+  boutique__commandes       boutique__commandes[]
+  boutique__historique_prix boutique__historique_prix[]
+  boutique__like            boutique__like[]
+  boutique__panier          boutique__panier[]
+  colonie__evenements       colonie__evenements[]
+  colonie__journal          colonie__journal[]
+  colonie__messages_chat    colonie__messages_chat[]
+  colonie__notes_quart      colonie__notes_quart[]
+  comptes__code_2fa         comptes__code_2fa[]
+  comptes__logs_acces       comptes__logs_acces[]
+}
