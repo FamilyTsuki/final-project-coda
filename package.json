@@ -9,6 +9,7 @@
     "dev:front": "npm --prefix frontend run dev",
     "build:front": "npm --prefix frontend run build",
     "install:all": "npm ci && npm --prefix frontend ci",
+    "seed": "tsx prisma/seed.ts",
     "start": "tsx backend/src/server.ts"
   },
   "dependencies": {
