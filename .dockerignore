@@ -1,0 +1,13 @@
+node_modules
+frontend
+generated
+dist
+.git
+.github
+.agent
+.agents
+.claude
+.windsurf
+.env
+.env.*
+*.log
