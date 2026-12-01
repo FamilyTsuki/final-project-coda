@@ -27,6 +27,16 @@ const PRODUCTS: SeedProduct[] = [
   { nom: "Monocle d'horloger ×10", categorie: "Horlogerie & Bidules", prix: 7800, stock: 8 },
   { nom: "Automate oiseau chanteur", categorie: "Horlogerie & Bidules", prix: 24000, stock: 2 },
   { nom: "Tampon dateur « APPROUVÉ (PEUT-ÊTRE) »", categorie: "Horlogerie & Bidules", prix: 3100, stock: 15 },
+  { nom: "Café torréfié aux racines de chicorée", categorie: "Denrées & Remèdes suspects", prix: 3200, stock: 19 },
+  { nom: "Bocal de miel d'avant-effondrement", categorie: "Denrées & Remèdes suspects", prix: 9500, stock: 3 },
+  { nom: "Elixir tonique « Nuka-Gingembre »", categorie: "Denrées & Remèdes suspects", prix: 1800, stock: 24 },
+  { nom: "Sirop pectoral au soufre-menthe", categorie: "Denrées & Remèdes suspects", prix: 3800, stock: 16 },
+  { nom: "Tablette de chocolat noir 85 %", categorie: "Denrées & Remèdes suspects", prix: 4500, stock: 10 },
+  { nom: "Dés pipés en laiton massif (paire)", categorie: "Curiosités & Contrebande", prix: 2800, stock: 12 },
+  { nom: "Jeu de cartes en acier brossé", categorie: "Curiosités & Contrebande", prix: 3600, stock: 13 },
+  { nom: "Disque vinyle « Jazz de la Surface »", categorie: "Curiosités & Contrebande", prix: 13500, stock: 4 },
+  { nom: "Manuel « Réparer son Diesel sans pleurer »", categorie: "Curiosités & Contrebande", prix: 11000, stock: 4 },
+  { nom: "Briquet tempête gravé « Colonie 07 »", categorie: "Curiosités & Contrebande", prix: 4900, stock: 15 },
 ];
 
 async function main() {
