@@ -5,6 +5,12 @@ interface NavbarProps {
 }
 
 export function Navbar({ onNavigate }: NavbarProps) {
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    onNavigate('/login');
+  }
+
   return (
     <nav>
       <a
@@ -34,6 +40,9 @@ export function Navbar({ onNavigate }: NavbarProps) {
       >
         Register
       </a>
+      <button type="button" onClick={handleLogout}>
+        Déconnexion
+      </button>
     </nav>
   )
 }
