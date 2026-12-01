@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import prisma from '../config/prisma';
+import type { Request, Response } from 'express';
+import { prisma } from '../lib/prisma.js';
 
 interface ProductBody {
     nom: string;
