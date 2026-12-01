@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router } from "express";
 import {
   getProducts,
   getProduct,
@@ -7,9 +7,9 @@ import {
   deleteProduct,
   toggleLikeProduct,
   getProductPriceHistory,
-} from '../controllers/product.js';
-import { authenticate } from '../middlewares/auth.js';
-import { requirePermission } from "../middlewares/authorize.js"
+} from "../controllers/product.js";
+import { authenticate } from "../middlewares/auth.js";
+import { requirePermission } from "../middlewares/authorize.js";
 
 const router = Router();
 
@@ -19,13 +19,31 @@ router.get("/:productID", getProduct);
 router.get("/:productID/price-history", getProductPriceHistory);
 
 //Utilisateur
-router.post("/:productID/like", authenticate, requirePermission("products:like"), toggleLikeProduct);
+router.post(
+  "/:productID/like",
+  authenticate,
+  requirePermission("products:like"),
+  toggleLikeProduct,
+);
 
 //Éditeur & Admin
-router.post("/", authenticate, requirePermission("products:manage"), createProduct);
-router.put("/:productID", authenticate, requirePermission("products:manage"), updateProduct);
-router.delete("/:productID", authenticate, requirePermission("products:manage"), deleteProduct);
-
-export default router;
+router.post(
+  "/",
+  authenticate,
+  requirePermission("products:manage"),
+  createProduct,
+);
+router.put(
+  "/:productID",
+  authenticate,
+  requirePermission("products:manage"),
+  updateProduct,
+);
+router.delete(
+  "/:productID",
+  authenticate,
+  requirePermission("products:manage"),
+  deleteProduct,
+);
 
 export default router;
