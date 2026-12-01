@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import { login } from '../services/auth.ts'
 
 // Rajouter ici le chemin d'envoi (ex: 'http://localhost:5000/api/login')
-const LOGIN_URL = ''
 
 export function Login() {
   const [email, setEmail] = useState('')
@@ -10,15 +10,15 @@ export function Login() {
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!LOGIN_URL) return
 
-    const response = await fetch(LOGIN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
+    try {
+      await login(email, password)
+      console.log("connecté")
+    } catch (error){
+      setMessage((error as Error).message)
+      console.error("Erreur lors du login")
+    }
 
-    setMessage(response.ok ? 'Connecté' : 'Erreur de connexion')
   }
 
   return (
