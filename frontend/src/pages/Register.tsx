@@ -20,8 +20,11 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
     try {
       await register({ pseudo, email, password })
       onNavigate('/login')
+      console.log('Utilisateur enregistré avec succès')
+
     } catch (err) {
       setMessage((err as Error).message)
+      console.error('Erreur lors de l\'enregistrement de l\'utilisateur', err)
     }
   }
 
