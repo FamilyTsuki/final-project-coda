@@ -42,3 +42,8 @@ architecture.md
 
 package-lock.json
 package.json
+
+# AI installed skills cache
+.agents/
+.windsurf/
+skills-lock.json
