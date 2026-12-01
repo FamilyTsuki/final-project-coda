@@ -1,0 +1,64 @@
+name: Auto Version & Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  release:
+    name: Bump version and create GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next semantic version and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          # Évite de recréer un tag si ce commit est déjà tagué
+          existing_tag=$(git tag --points-at "$COMMIT_SHA" 'v*.*.*' | head -n1)
+          if [ -n "$existing_tag" ]; then
+            echo "Commit déjà tagué ($existing_tag), rien à faire."
+            exit 0
+          fi
+
+          latest_tag=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          if [ -z "$latest_tag" ]; then
+            next_tag="v0.1.0"
+          else
+            version="${latest_tag#v}"
+            IFS='.' read -r major minor patch <<< "$version"
+
+            # Récupère le titre et les labels de la PR associée (si mergée via PR)
+            pr_json=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/pulls" 2>/dev/null || echo "[]")
+            pr_title=$(echo "$pr_json" | jq -r '.[0].title // empty')
+            pr_labels=$(echo "$pr_json" | jq -r '[.[0].labels[]?.name] | join(",")')
+            commit_msg=$(git log -1 --format=%B "$COMMIT_SHA")
+            subject="${pr_title:-$(git log -1 --format=%s "$COMMIT_SHA")}"
+
+            if echo "$pr_labels" | grep -qiE '(^|,)major(,|$)' \
+              || echo "$commit_msg" | grep -q "BREAKING CHANGE" \
+              || echo "$subject" | grep -qE '^[a-z]+(\([^)]+\))?!:'; then
+              next_tag="v$((major + 1)).0.0"
+            elif echo "$pr_labels" | grep -qiE '(^|,)(minor|fonctionnalité)(,|$)' \
+              || echo "$subject" | grep -qiE '^feat(\([^)]+\))?:'; then
+              next_tag="v${major}.$((minor + 1)).0"
+            else
+              next_tag="v${major}.${minor}.$((patch + 1))"
+            fi
+          fi
+
+          echo "Création de la release $next_tag..."
+          gh release create "$next_tag" \
+            --repo "${{ github.repository }}" \
+            --target "$COMMIT_SHA" \
+            --title "$next_tag" \
+            --generate-notes
