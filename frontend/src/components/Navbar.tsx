@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Navbar.css'
+import { AUTH_URL } from '../services/auth'
 
 export type PageRoute = '/' | '/login' | '/register'
 
@@ -40,7 +41,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/logout', {
+      const response = await fetch(`${AUTH_URL}/logout`, {
         method: 'POST',
         credentials: 'include',
       })

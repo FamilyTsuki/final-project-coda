@@ -1,8 +1,8 @@
 import { useState } from 'react'
+import { register } from '../services/auth'
+import type { PageRoute } from '../components/Navbar'
 
-const REGISTER_URL = ''
-
-export function Register() {
+export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,16 +16,16 @@ export function Register() {
       setMessage('Les mots de passe ne correspondent pas')
       return
     }
+//test
+    try {
+      await register({ pseudo, email, password })
+      onNavigate('/login')
+      console.log('Utilisateur enregistré avec succès')
 
-    if (!REGISTER_URL) return
-
-    const response = await fetch(REGISTER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pseudo, email, password }),
-    })
-
-    setMessage(response.ok ? 'Compte créé' : "Erreur lors de l'inscription")
+    } catch (err) {
+      setMessage((err as Error).message)
+      console.error('Erreur lors de l\'enregistrement de l\'utilisateur', err)
+    }
   }
 
   return (

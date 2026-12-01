@@ -1,31 +1,22 @@
 import { useState } from 'react'
+import { login } from '../services/auth.ts'
+import type { PageRoute } from '../components/Navbar.tsx'
 
-// Rajouter ici le chemin d'envoi (ex: 'http://localhost:5000/api/login')
-const LOGIN_URL = 'http://localhost:5000/api/auth/login'
-
-export function Login() {
+export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!LOGIN_URL) return
 
-    const response = await fetch(LOGIN_URL, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-
-    if (!response.ok) {
-      setMessage('Erreur de connexion')
-      return
+    try {
+      await login(email, password)
+      onNavigate("/")
+    } catch (error){
+      setMessage((error as Error).message)
+      console.error("Erreur lors du login")
     }
-
-    setMessage('Connexion réussie')
-
   }
 
   return (

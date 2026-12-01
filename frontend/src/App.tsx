@@ -34,8 +34,8 @@ function App() {
     <div>
       <Navbar onNavigate={navigate} />
       {currentPath === '/' && <Home />}
-      {currentPath === '/login' && <Login />}
-      {currentPath === '/register' && <Register />}
+      {currentPath === '/login' && <Login onNavigate={navigate}/>}
+      {currentPath === '/register' && <Register onNavigate={navigate} />}
     </div>
   )
 }
