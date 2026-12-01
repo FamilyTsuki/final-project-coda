@@ -13,6 +13,7 @@ Thumbs.db
 .env.local
 .env.*.local
 !.env.example
+docker.env
 
 # Logs
 *.log
@@ -37,3 +38,7 @@ coverage/
 # DOC md
 architecture.md
 /generated/prisma
+
+
+package-lock.json
+package.json

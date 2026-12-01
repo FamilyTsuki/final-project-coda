@@ -35,13 +35,17 @@ export async function register(data: RegisterData): Promise<RegisterResponse> {
 }
 
 
+// Le token est posé par le backend dans un cookie httpOnly
 type LoginResponse = {
-    token: string;
+    message: string;
 }
 
+const AUTH_URL = import.meta.env.VITE_AUTH_URL || 'http://localhost:5000/api/auth';
+
 export async function login(email: string, password: string):Promise<LoginResponse> {
-    const response = await fetch(`${import.meta.env.VITE_AUTH_URL}/login`, {
+    const response = await fetch(`${AUTH_URL}/login`, {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },
