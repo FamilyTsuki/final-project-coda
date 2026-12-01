@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import '../assets/css/Home.css'
+import { Comptoir } from '../components/Comptoir'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -30,17 +31,13 @@ export function Home() {
         </button>
       </section>
 
-      {/* ===== SECTION 2 : à compléter (la page défile jusqu'ici) ===== */}
+      {/* ===== SECTION 2 : LE COMPTOIR ===== */}
       <section
-        className="home__section home__next"
-        id="section-2"
+        className="home__section home__comptoir"
+        id="comptoir"
         ref={nextSectionRef}
       >
-        <div className="home__decor" aria-hidden="true" />
-        <div className="home__content">
-          <h2 className="home__heading">Section suivante</h2>
-          <p>Contenu à venir.</p>
-        </div>
+        <Comptoir />
       </section>
     </div>
   )

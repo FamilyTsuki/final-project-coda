@@ -26,6 +26,12 @@
   background: #b67e4e;
 }
 
+/* Fond temporaire de la section Comptoir */
+.home__comptoir {
+  align-items: stretch;
+  background: #130d09;
+}
+
 /* Calque réservé à la personne qui fait les décors */
 .home__decor {
   position: absolute;
