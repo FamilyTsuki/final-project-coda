@@ -2,6 +2,7 @@
   "name": "final-project-coda",
   "version": "1.0.0",
   "description": "Projet Fullstack Cendres et Vapeur",
+  "type": "module",
   "scripts": {
     "dev": "concurrently -n back,front -c cyan,magenta \"npm run dev:back\" \"npm run dev:front\"",
     "dev:back": "nodemon --exec tsx backend/src/server.ts",
@@ -11,16 +12,19 @@
     "start": "tsx backend/src/server.ts"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.5"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
     "concurrently": "^10.0.7",
     "nodemon": "^3.1.14",
