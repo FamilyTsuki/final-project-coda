@@ -38,6 +38,18 @@ export function Navbar({ onNavigate }: NavbarProps) {
     }
   }, [open])
 
+  const handleLogout = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      })
+      if (response.ok) onNavigate('/login')
+    } catch (error) {
+      console.error('Échec de la déconnexion', error)
+    }
+  }
+
   return (
     <nav className="navbar" ref={navRef}>
       <button
@@ -84,6 +96,17 @@ export function Navbar({ onNavigate }: NavbarProps) {
             </a>
           </li>
         ))}
+        <li>
+          <button
+            type="button"
+            onClick={() => {
+              handleLogout()
+              setOpen(false)
+            }}
+          >
+            Déconnexion
+          </button>
+        </li>
       </ul>
     </nav>
   )
