@@ -16,7 +16,7 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
       setMessage('Les mots de passe ne correspondent pas')
       return
     }
-
+//test
     try {
       await register({ pseudo, email, password })
       onNavigate('/login')
