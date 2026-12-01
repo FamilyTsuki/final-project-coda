@@ -5,6 +5,19 @@ interface NavbarProps {
 }
 
 export function Navbar({ onNavigate }: NavbarProps) {
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      })
+      if (response.ok) onNavigate('/login')
+    } catch (error) {
+      console.error('Échec de la déconnexion', error)
+    }
+  }
+
   return (
     <nav>
       <a
@@ -34,6 +47,9 @@ export function Navbar({ onNavigate }: NavbarProps) {
       >
         Register
       </a>
+      <button type="button" onClick={handleLogout}>
+        Déconnexion
+      </button>
     </nav>
   )
 }
