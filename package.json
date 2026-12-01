@@ -9,13 +9,21 @@
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
+  "scripts": {
+    "dev": "concurrently -n back,front -c cyan,magenta \"npm run dev:back\" \"npm run dev:front\"",
+    "dev:back": "nodemon --exec tsx backend/src/server.ts",
+    "dev:front": "npm --prefix frontend run dev",
+    "build:front": "npm --prefix frontend run build",
+    "install:all": "npm ci && npm --prefix frontend ci",
+    "start": "tsx backend/src/server.ts"
+  },
+  "dependencies": {
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "mariadb": "^3.5.5"
+    "jsonwebtoken": "^9.0.3"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -24,5 +32,10 @@
     "@types/node": "^26.6.11",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1"
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.0.7",
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15"
   }
 }
