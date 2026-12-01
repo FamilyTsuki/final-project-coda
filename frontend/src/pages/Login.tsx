@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 // Rajouter ici le chemin d'envoi (ex: 'http://localhost:5000/api/login')
-const LOGIN_URL = ''
+const LOGIN_URL = 'http://localhost:5000/api/auth/login'
 
 export function Login() {
   const [email, setEmail] = useState('')
@@ -14,6 +14,7 @@ export function Login() {
 
     const response = await fetch(LOGIN_URL, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     })
@@ -23,9 +24,8 @@ export function Login() {
       return
     }
 
-    const { token } = await response.json()
-    localStorage.setItem('token', token)
-    setMessage('Connecté')
+    setMessage('Connexion réussie')
+
   }
 
   return (

@@ -5,6 +5,14 @@ import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 
 
+const cookieOptions = {
+  httpOnly: true,                                
+  secure: process.env.NODE_ENV === "production", 
+  sameSite: "lax" as const,
+  path: "/",
+};
+
+
 // fonction login
 export async function login(req: Request, res: Response) {
   try {
@@ -21,7 +29,8 @@ export async function login(req: Request, res: Response) {
     }
 
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, { expiresIn: "1h" });
-    return res.status(200).json({ token });
+    res.cookie("token", token, { ...cookieOptions, maxAge: 60 * 60 * 1000 }); // 1h, comme le JWT
+    return res.status(200).json({ message: "Connecté" });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Erreur interne du serveur" });
@@ -58,7 +67,26 @@ export async function register(req: Request, res: Response) {
 }
 
 // fonction logout
-export async function logout(req: Request, res: Response) {
+export function logout(_req: Request, res: Response) {
+  res.clearCookie("token", cookieOptions);
   return res.status(200).json({ message: "Déconnexion réussie" });
-  // manque la redirection vers login, mais a faire côté front
+}
+
+// fonction /me
+export async function me(_req: Request, res: Response) {
+  try {
+    const user = await prisma.comptes__users.findUnique({
+      where: { id: res.locals.user.id },
+      select: { id: true, pseudo: true, email: true, role: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: "Non connecté" });
+    }
+
+    return res.status(200).json({ user });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Erreur interne du serveur" });
+  }
 }
