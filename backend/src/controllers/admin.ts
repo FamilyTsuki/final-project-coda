@@ -34,4 +34,14 @@ export const updateUserRole = async (req: Request, res: Response): Promise<void>
         select: { id: true, pseudo: true, email: true, role: true },
     });
     res.json(updated);
+};
+
+//Consulte les logs
+export const getAccessLogs = async (_req: Request, res: Response): Promise<void> => {
+    const logs = await prisma.comptes__logs_acces.findMany({
+        include: { comptes__users: { select: { id: true, pseudo: true, email: true } } },
+        orderBy: { date_action: "desc" },
+        take: 100,
+    });
+    res.json(logs);
 }
