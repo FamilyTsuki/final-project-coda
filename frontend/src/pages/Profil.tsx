@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import { AUTH_URL } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
+import { BackButton } from '../components/BackButton'
 import '../assets/css/Profil.css'
 
 // Nom affiché et description de chaque rôle (repris de backend/src/config/roles.ts)
@@ -21,15 +22,6 @@ const ROLES: Record<string, { label: string; description: string }> = {
     label: 'Grand Conseil',
     description: 'Contrôle total de la colonie.',
   },
-}
-
-// Petit bouton rond en haut à gauche pour revenir à l'accueil
-function BackButton() {
-  return (
-    <Link to="/" className="profil__back" aria-label="Retour à l'accueil">
-      <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    </Link>
-  )
 }
 
 export function Profil() {

@@ -1,0 +1,80 @@
+/* Pied de page : même thème que le reste (fond sombre, laiton, machine à écrire) */
+
+/* ===== MOBILE FIRST ===== */
+.footer {
+  position: relative;
+  padding: 2rem 1rem;
+  background: #0e0906;
+  /* double filet laiton en haut */
+  border-top: 1px solid #8a6a2a;
+  box-shadow: inset 0 3px 0 #130d09, inset 0 4px 0 #4a3520;
+  color: #c8b693;
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 70rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.footer__brand {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #d4a83a;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lien souligné en doré, comme sur Login */
+.footer__link {
+  display: inline-block;
+  padding: 0.5rem 0.25rem 0.2rem; /* zone de clic confortable */
+  border-bottom: 1px solid #8a6a2a;
+  color: #e8c36a;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.footer__link:hover {
+  color: #f6e7c8;
+  border-bottom-color: #d4a83a;
+}
+
+.footer__link:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 3px;
+}
+
+.footer__copy {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #8a7a60;
+}
+
+/* ===== PC : marque à gauche, liens au centre, copyright à droite ===== */
+@media (min-width: 900px) {
+  .footer {
+    padding: 1.5rem 2rem;
+  }
+
+  .footer__inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
