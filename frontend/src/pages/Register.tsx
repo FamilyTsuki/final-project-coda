@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { register } from '../services/auth'
+import '../assets/css/Login.css' // carte, champs, boutons (partagés avec Login)
+import '../assets/css/Register.css'
 
 export function Register() {
   const navigate = useNavigate()
@@ -29,58 +31,92 @@ export function Register() {
   }
 
   return (
-    <div>
-      <h1>Inscription</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="register-pseudo">Pseudo : </label>
-          <input
-            id="register-pseudo"
-            type="text"
-            name="pseudo"
-            value={pseudo}
-            onChange={(e) => setPseudo(e.target.value)}
-            required
-          />
+    <main className="login">
+      {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
+      <div className="login__decor" aria-hidden="true" />
+
+      <section className="login__card">
+        <h1 className="login__title">Inscription</h1>
+
+        <form className="login__form" onSubmit={handleSubmit}>
+          <div className="login__field">
+            <label htmlFor="register-pseudo">Pseudo</label>
+            <input
+              id="register-pseudo"
+              type="text"
+              name="pseudo"
+              autoComplete="username"
+              value={pseudo}
+              onChange={(e) => setPseudo(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-email">Email</label>
+            <input
+              id="register-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-password">Mot de passe</label>
+            <input
+              id="register-password"
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-confirm-password">Confirmer le mot de passe</label>
+            <input
+              id="register-confirm-password"
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" className="login__submit">
+            S&apos;inscrire
+          </button>
+
+          {message && (
+            <p className="login__message login__message--error" role="alert">
+              {message}
+            </p>
+          )}
+        </form>
+
+        <div className="login__divider">
+          <span>ou</span>
         </div>
-        <div>
-          <label htmlFor="register-email">Email : </label>
-          <input
-            id="register-email"
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="register-password">Mot de passe : </label>
-          <input
-            id="register-password"
-            type="password"
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="register-confirm-password">Confirmer le mot de passe : </label>
-          <input
-            id="register-confirm-password"
-            type="password"
-            name="confirmPassword"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit">S&apos;inscrire</button>
-      </form>
-      {message && <p role="alert">{message}</p>}
-      <Link to="/login">Déjà un compte ? Connectez-vous !</Link>
-      <Link to="/">← Retour à l'accueil</Link>
-    </div>
+
+        <Link to="/" className="login__guest">
+          ← Retour à l'accueil
+        </Link>
+
+        <p className="login__footer">
+          Déjà un compte ?{' '}
+          <Link to="/login" className="login__link">
+            Connectez-vous !
+          </Link>
+        </p>
+      </section>
+    </main>
   )
 }
