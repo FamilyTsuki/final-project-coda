@@ -12,3 +12,12 @@ function extractCookieToken(cookieHeader?: string): string | undefined {
     const tokenCookie = cookies.find((c) => c.startsWith("token="));
     return tokenCookie ? decodeURIComponent(tokenCookie.slice("token=".length)) : undefined;
 }
+
+export function initChatSocket(httpServer: HttpServer): Server {
+    const io = new Server(httpServer, {
+        cors: {
+            origin: process.env.FRONT_URL || "http://localhost:5173",
+            credentials: true,
+        },
+    });
+}
