@@ -19,31 +19,89 @@
   gap: 0.5rem;
 }
 
-/* Bouton rond du panier, séparé du menu */
-.navbar__cart {
+/* ===== PANIER : pièce de laiton ronde =====
+   Dégradé laiton + reflet en haut + double cerclage sombre/doré */
+.navbar__cart,
+.navbar__menu .navbar__profile {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border: 2px solid #d4a83a;
+  border: 1px solid #5a3a14;
   border-radius: 50%;
-  background: #130d09;
-  color: #d4a83a;
-  font-size: 1.2rem;
+  background: radial-gradient(circle at 35% 30%, #f6dc8c 0%, #d4a83a 38%, #9a6c20 75%, #6b4512 100%);
+  color: #2a1a0a;
+  font-size: 1.15rem;
   text-decoration: none;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 240, 200, 0.55), /* reflet */
+    inset 0 -3px 4px rgba(60, 30, 5, 0.45), /* ombre du bas */
+    0 0 0 3px #130d09, /* cerclage sombre */
+    0 0 0 4px #8a6a2a, /* cerclage doré */
+    0 4px 10px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 235, 180, 0.4); /* icône gravée */
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
 }
 
-.navbar__cart:hover {
-  background: #2a1c10;
+.navbar__cart:hover,
+.navbar__menu .navbar__profile:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 240, 200, 0.6),
+    inset 0 -3px 4px rgba(60, 30, 5, 0.45),
+    0 0 0 3px #130d09,
+    0 0 0 4px #d4a83a,
+    0 0 16px rgba(232, 180, 80, 0.45), /* lueur */
+    0 6px 14px rgba(0, 0, 0, 0.6);
 }
 
-.navbar__cart:focus-visible {
+/* Appui : la pièce s'enfonce */
+.navbar__cart:active,
+.navbar__menu .navbar__profile:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 6px rgba(60, 30, 5, 0.6),
+    0 0 0 3px #130d09,
+    0 0 0 4px #8a6a2a,
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.navbar__cart:focus-visible,
+.navbar__menu .navbar__profile:focus-visible {
   outline: 2px solid #f1dfc0;
-  outline-offset: 2px;
+  outline-offset: 6px; /* au-delà du cerclage */
 }
 
-/* Bouton rond (engrenage) */
+/* ===== PROFIL : même pièce que le panier, mais dans le menu =====
+   On annule les styles des liens du menu (largeur 100%, fond au survol...) */
+.navbar__menu .navbar__profile {
+  padding: 0;
+  margin: 0.35rem;
+  font-size: 1.35rem;
+}
+
+.navbar__menu .navbar__profile:hover,
+.navbar__menu .navbar__profile:focus-visible {
+  background: radial-gradient(circle at 35% 30%, #f6dc8c 0%, #d4a83a 38%, #9a6c20 75%, #6b4512 100%);
+  color: #2a1a0a;
+}
+
+/* Menu qui ne contient que la pièce profil : pas de panneau,
+   la pièce apparaît seule sous l'engrenage */
+.navbar__menu:has(.navbar__profile) {
+  left: auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+/* ===== ENGRENAGE : même pièce de laiton que le panier ===== */
 .navbar__toggle {
   display: flex;
   align-items: center;
@@ -51,14 +109,26 @@
   width: 3rem;
   height: 3rem;
   margin-left: auto;
-  border: 2px solid #d4a83a;
+  border: 1px solid #5a3a14;
   border-radius: 50%;
-  background: #130d09;
-  color: #d4a83a;
+  background: radial-gradient(circle at 35% 30%, #f6dc8c 0%, #d4a83a 38%, #9a6c20 75%, #6b4512 100%);
+  color: #2a1a0a;
   cursor: pointer;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 240, 200, 0.55), /* reflet */
+    inset 0 -3px 4px rgba(60, 30, 5, 0.45), /* ombre du bas */
+    0 0 0 3px #130d09, /* cerclage sombre */
+    0 0 0 4px #8a6a2a, /* cerclage doré */
+    0 4px 10px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
 }
 
 .navbar__toggle svg {
+  /* engrenage gravé dans le métal */
+  filter: drop-shadow(0 1px 0 rgba(255, 235, 180, 0.45));
   transition: transform 0.3s ease;
 }
 
@@ -68,12 +138,31 @@
 }
 
 .navbar__toggle:hover {
-  background: #2a1c10;
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 240, 200, 0.6),
+    inset 0 -3px 4px rgba(60, 30, 5, 0.45),
+    0 0 0 3px #130d09,
+    0 0 0 4px #d4a83a,
+    0 0 16px rgba(232, 180, 80, 0.45), /* lueur */
+    0 6px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* Menu ouvert ou appui : le bouton reste enfoncé */
+.navbar__toggle:active,
+.navbar__toggle--open {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 6px rgba(60, 30, 5, 0.6),
+    0 0 0 3px #130d09,
+    0 0 0 4px #d4a83a,
+    0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .navbar__toggle:focus-visible {
   outline: 2px solid #f1dfc0;
-  outline-offset: 2px;
+  outline-offset: 6px; /* au-delà du cerclage */
 }
 
 /* Menu : panneau sous l'engrenage, sur toute la largeur de l'écran */
@@ -135,6 +224,82 @@
   outline-offset: -2px;
 }
 
+/* ===== CONNEXION : plaque de cuivre gravée =====
+   ".navbar__menu" devant pour passer au-dessus des styles des liens du menu */
+.navbar__menu .navbar__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid #5a3a14;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #f0d27e 0%, #d4a83a 45%, #b07f26 55%, #8c5f1a 100%);
+  color: #2a1a0a;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 235, 180, 0.45); /* texte gravé */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 210, 0.7), /* reflet du haut */
+    inset 0 -2px 3px rgba(60, 30, 5, 0.35),
+    0 0 0 2px #130d09, /* liseré sombre */
+    0 0 0 3px #8a6a2a, /* liseré doré */
+    0 4px 10px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+/* Rivets aux deux extrémités */
+.navbar__menu .navbar__login::before,
+.navbar__menu .navbar__login::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff0c0, #8c5f1a 70%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.navbar__menu .navbar__login::before {
+  margin-right: auto;
+}
+
+.navbar__menu .navbar__login::after {
+  margin-left: auto;
+}
+
+.navbar__menu .navbar__login:hover,
+.navbar__menu .navbar__login:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  background: linear-gradient(to bottom, #f0d27e 0%, #d4a83a 45%, #b07f26 55%, #8c5f1a 100%);
+  color: #2a1a0a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 210, 0.8),
+    inset 0 -2px 3px rgba(60, 30, 5, 0.35),
+    0 0 0 2px #130d09,
+    0 0 0 3px #d4a83a,
+    0 0 16px rgba(232, 180, 80, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.navbar__menu .navbar__login:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 6px rgba(60, 30, 5, 0.55),
+    0 0 0 2px #130d09,
+    0 0 0 3px #8a6a2a;
+}
+
+.navbar__menu .navbar__login:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 5px;
+}
+
 /* ===== TABLETTE (600px à 899px) =====
    Engrenage conservé, menu déroulant compact sous le bouton */
 @media (min-width: 600px) {
@@ -181,12 +346,42 @@
     font-size: 0.9rem;
     white-space: nowrap;
   }
+
+  /* Sur PC, le bouton Connexion se suffit à lui-même : pas de panneau autour */
+  .navbar__menu:has(.navbar__login),
+  .navbar__menu:has(.navbar__profile) {
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  .navbar__menu .navbar__login {
+    padding: 0.7rem 1.1rem;
+    font-size: 0.85rem;
+  }
 }
 
 /* Accessibilité : pas d'animation si l'utilisateur les a désactivées */
 @media (prefers-reduced-motion: reduce) {
+  .navbar__toggle,
   .navbar__toggle svg,
-  .navbar__menu {
+  .navbar__menu,
+  .navbar__cart,
+  .navbar__menu .navbar__profile,
+  .navbar__menu .navbar__login {
     transition: none;
+  }
+
+  .navbar__cart:hover,
+  .navbar__cart:active,
+  .navbar__menu .navbar__profile:hover,
+  .navbar__menu .navbar__profile:active,
+  .navbar__toggle:hover,
+  .navbar__toggle:active,
+  .navbar__toggle--open,
+  .navbar__menu .navbar__login:hover,
+  .navbar__menu .navbar__login:focus-visible,
+  .navbar__menu .navbar__login:active {
+    transform: none;
   }
 }

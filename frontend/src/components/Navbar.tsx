@@ -73,7 +73,14 @@ export function Navbar() {
         {/* !user = pas connecté : on affiche aussi les liens 'guest' */}
         {LINKS.filter((link) => link.show === 'always' || !user).map(({ path, label }) => (
           <li key={path}>
-            <Link to={path} onClick={() => setOpen(false)}>
+            <Link
+              to={path}
+              onClick={() => setOpen(false)}
+              className={path === '/login' ? 'navbar__login' : undefined}
+            >
+              {path === '/login' && (
+                <i className="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+              )}
               {label}
             </Link>
           </li>
@@ -81,7 +88,12 @@ export function Navbar() {
         {/* Connecté : lien vers la page profil (la déconnexion y sera) */}
         {user && (
           <li>
-            <Link to="/profil" onClick={() => setOpen(false)} aria-label="Profil">
+            <Link
+              to="/profil"
+              className="navbar__profile"
+              onClick={() => setOpen(false)}
+              aria-label="Profil"
+            >
               <i className="fa-regular fa-circle-user" aria-hidden="true"></i>
             </Link>
           </li>
