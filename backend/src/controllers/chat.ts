@@ -14,4 +14,33 @@ export const getMessages = async (_req: Request, res: Response): Promise<void> =
         take: 100,
     });
     res.json(messages);
-}
+};
+
+//envoyer un message 
+export const sendMessage = async (req: Request, res: Response): Promise<void> => {
+    const { contenu } = (req.body ?? {}) as { contenu?: string };
+
+    if (typeof contenu !== "string" || contenu.trim().length === 0) {
+        res.status(400).json({ error: "Le message ne peut pas être vide" });
+        return;
+    }
+
+    if (contenu.trim().length > 255) {
+        res.status(400).json({ error: "Le message ne doit pas dépasser 255 caractères" });
+        return;
+    }
+
+    const message = await prisma.colonie__messages_chat.create({
+        data: {
+            auteur_id: req.user!.id,
+            contenu: contenu.trim(),
+        },
+        include: {
+            comptes__users: {
+                select: { id: true, pseudo: true, role: true },
+            },
+        },
+    }),
+        res.status(201).json(message);
+};
+
