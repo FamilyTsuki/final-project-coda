@@ -1,10 +1,46 @@
 /* Conteneur fixe en haut à droite, au-dessus de tout le contenu */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== MOBILE (par défaut, moins de 600px) =====
+   Engrenage en haut à droite, menu en panneau sur toute la largeur */
 .navbar {
   position: fixed;
   top: 0.75rem;
   right: 0.75rem;
   z-index: 100;
   font-family: 'Special Elite', 'Courier New', monospace;
+  /* panier + engrenage (ou menu sur PC) côte à côte */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Bouton rond du panier, séparé du menu */
+.navbar__cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid #d4a83a;
+  border-radius: 50%;
+  background: #130d09;
+  color: #d4a83a;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.navbar__cart:hover {
+  background: #2a1c10;
+}
+
+.navbar__cart:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 2px;
 }
 
 /* Bouton rond (engrenage) */
@@ -35,13 +71,17 @@
   background: #2a1c10;
 }
 
-/* Menu déroulant sous le bouton */
+.navbar__toggle:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 2px;
+}
+
+/* Menu : panneau sous l'engrenage, sur toute la largeur de l'écran */
 .navbar__menu {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  min-width: 10rem;
-  margin: 0;
+  position: fixed;
+  top: 4.25rem; /* 0.75rem (marge) + 3rem (engrenage) + 0.5rem (espace) */
+  left: 0.75rem;
+  right: 0.75rem;
   padding: 0.5rem;
   list-style: none;
   background: #130d09;
@@ -64,16 +104,89 @@
   transform: translateY(0);
 }
 
-.navbar__menu a {
+/* Liens et bouton Déconnexion : même apparence, grandes zones tactiles */
+.navbar__menu a,
+.navbar__menu button {
   display: block;
-  padding: 0.6rem 0.9rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: none;
   border-radius: 4px;
+  background: none;
   color: #f1dfc0;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .navbar__menu a:hover,
-.navbar__menu a:focus-visible {
+.navbar__menu a:focus-visible,
+.navbar__menu button:hover,
+.navbar__menu button:focus-visible {
   background: rgba(212, 168, 58, 0.15);
   color: #d4a83a;
+}
+
+.navbar__menu a:focus-visible,
+.navbar__menu button:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: -2px;
+}
+
+/* ===== TABLETTE (600px à 899px) =====
+   Engrenage conservé, menu déroulant compact sous le bouton */
+@media (min-width: 600px) {
+  .navbar__menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: auto;
+    right: 0;
+    min-width: 13rem;
+  }
+
+  .navbar__menu a,
+  .navbar__menu button {
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* ===== PC (900px et plus) =====
+   Plus d'engrenage : les liens sont toujours visibles, en ligne */
+@media (min-width: 900px) {
+  .navbar__toggle {
+    display: none;
+  }
+
+  .navbar__menu,
+  .navbar__menu--open {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.35rem;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .navbar__menu a,
+  .navbar__menu button {
+    width: auto;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
+
+/* Accessibilité : pas d'animation si l'utilisateur les a désactivées */
+@media (prefers-reduced-motion: reduce) {
+  .navbar__toggle svg,
+  .navbar__menu {
+    transition: none;
+  }
 }

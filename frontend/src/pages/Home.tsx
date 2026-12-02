@@ -1,9 +1,31 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
-import { Comptoir } from '../components/Comptoir'
+import { Comptoir, type CatalogItem } from '../components/Comptoir'
+import { getProducts } from '../services/products'
+import { Navbar } from '../components/Navbar'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
+  const [items, setItems] = useState<CatalogItem[]>([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    getProducts()
+      .then((products) =>
+        // On traduit le format de la BDD vers celui du Comptoir
+        setItems(
+          products.map((p) => ({
+            id: p.id,
+            name: p.nom,
+            description: p.description ?? '',
+            price: p.prix,
+            trend: 0, // pas encore dans l'API
+            likes: 0, // pas encore dans l'API
+          })),
+        ),
+      )
+      .catch((err: Error) => setError(err.message))
+  }, [])
 
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -11,6 +33,7 @@ export function Home() {
 
   return (
     <div className="home">
+      <Navbar />
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
@@ -37,7 +60,8 @@ export function Home() {
         id="comptoir"
         ref={nextSectionRef}
       >
-        <Comptoir />
+        {error && <p role="alert">{error}</p>}
+        {items.length > 0 && <Comptoir items={items} />}
       </section>
     </div>
   )
