@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import '../assets/css/Navbar.css'
-import { AUTH_URL } from '../services/auth'
+import { useAuth } from '../context/AuthContext'
 
-export type PageRoute = '/' | '/login' | '/register'
-
-interface NavbarProps {
-  onNavigate: (path: PageRoute) => void
-}
-
-const LINKS: { path: PageRoute; label: string }[] = [
-  { path: '/', label: 'Home' },
-  { path: '/login', label: 'Login' },
-  { path: '/register', label: 'Register' },
+const LINKS: { path: string; label: string; show: 'always' | 'guest' }[] = [
+  { path: '/login', label: 'Connexion', show: 'guest' },
 ]
 
-export function Navbar({ onNavigate }: NavbarProps) {
+export function Navbar() {
+  const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
 
@@ -39,20 +33,13 @@ export function Navbar({ onNavigate }: NavbarProps) {
     }
   }, [open])
 
-  const handleLogout = async () => {
-    try {
-      const response = await fetch(`${AUTH_URL}/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      })
-      if (response.ok) onNavigate('/login')
-    } catch (error) {
-      console.error('Échec de la déconnexion', error)
-    }
-  }
-
   return (
     <nav className="navbar" ref={navRef}>
+      {/* Panier : bouton à part, en dehors du menu */}
+      <Link to="/panier" className="navbar__cart" aria-label="Panier">
+        <i className="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+      </Link>
+
       <button
         type="button"
         className={`navbar__toggle${open ? ' navbar__toggle--open' : ''}`}
@@ -83,31 +70,22 @@ export function Navbar({ onNavigate }: NavbarProps) {
         id="navbar-menu"
         className={`navbar__menu${open ? ' navbar__menu--open' : ''}`}
       >
-        {LINKS.map(({ path, label }) => (
+        {/* !user = pas connecté : on affiche aussi les liens 'guest' */}
+        {LINKS.filter((link) => link.show === 'always' || !user).map(({ path, label }) => (
           <li key={path}>
-            <a
-              href={path}
-              onClick={(e) => {
-                e.preventDefault()
-                onNavigate(path)
-                setOpen(false)
-              }}
-            >
+            <Link to={path} onClick={() => setOpen(false)}>
               {label}
-            </a>
+            </Link>
           </li>
         ))}
-        <li>
-          <button
-            type="button"
-            onClick={() => {
-              handleLogout()
-              setOpen(false)
-            }}
-          >
-            Déconnexion
-          </button>
-        </li>
+        {/* Connecté : lien vers la page profil (la déconnexion y sera) */}
+        {user && (
+          <li>
+            <Link to="/profil" onClick={() => setOpen(false)} aria-label="Profil">
+              <i className="fa-regular fa-circle-user" aria-hidden="true"></i>
+            </Link>
+          </li>
+        )}
       </ul>
     </nav>
   )

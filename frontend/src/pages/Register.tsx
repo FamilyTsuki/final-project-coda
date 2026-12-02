@@ -1,77 +1,33 @@
 import { useState } from 'react'
-import type { PageRoute } from '../components/Navbar'
+import { useNavigate, Link } from 'react-router'
 import { register } from '../services/auth'
-import '../assets/css/Login.css' // styles communs (carte, champs, boutons)
-import '../assets/css/Register.css' // styles propres à l'inscription
+import '../assets/css/Login.css' // carte, champs, boutons (partagés avec Login)
+import '../assets/css/Register.css'
 
-interface RegisterProps {
-  onNavigate?: (path: PageRoute) => void
-}
-
-const LEVEL_LABELS = ['Trop court', 'Faible', 'Moyenne', 'Robuste', 'Très robuste']
-
-function getStrength(password: string) {
-  const hasDigit = /\d/.test(password)
-  const hasSymbol = /[^A-Za-z0-9]/.test(password)
-  const level = [
-    password.length >= 8,
-    password.length >= 12,
-    hasDigit,
-    hasSymbol,
-  ].filter(Boolean).length
-
-  const parts = [`${password.length} caractères`]
-  if (hasDigit) parts.push('chiffres')
-  if (hasSymbol) parts.push('symboles')
-
-  return { level, label: LEVEL_LABELS[level], detail: parts.join(', ') }
-}
-
-export function Register({ onNavigate }: RegisterProps) {
+export function Register() {
+  const navigate = useNavigate()
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [acceptCharter, setAcceptCharter] = useState(false)
-  const [newsletter, setNewsletter] = useState(false) // pas encore envoyé au back
   const [message, setMessage] = useState('')
-  const [isError, setIsError] = useState(false)
-  const [loading, setLoading] = useState(false)
-
-  const strength = getStrength(password)
-
-  const showMessage = (text: string, error: boolean) => {
-    setMessage(text)
-    setIsError(error)
-  }
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (password !== confirmPassword) {
-      showMessage('Les mots de passe ne correspondent pas', true)
+      setMessage('Les mots de passe ne correspondent pas')
       return
     }
-//test
-    setLoading(true)
-    setIsError(false)
+
     setMessage('')
     try {
       await register({ pseudo, email, password })
-      // L'utilisateur est déjà connecté (cookie posé par le backend)
-      onNavigate?.('/')
-      console.log('Utilisateur enregistré et connecté avec succès')
-
+      navigate('/login')
+      console.log('Utilisateur enregistré avec succès')
     } catch (err) {
-      showMessage((err as Error).message || "Erreur lors de l'inscription", true)
-    } finally {
-      setLoading(false)
+      setMessage((err as Error).message || "Erreur lors de l'inscription")
     }
-  }
-
-  const go = (e: React.MouseEvent, path: PageRoute) => {
-    e.preventDefault()
-    onNavigate?.(path)
   }
 
   return (
@@ -80,8 +36,7 @@ export function Register({ onNavigate }: RegisterProps) {
       <div className="login__decor" aria-hidden="true" />
 
       <section className="login__card">
-        <p className="login__eyebrow">REJOINDRE LA COLONIE</p>
-        <h1 className="login__title">Créer un compte</h1>
+        <h1 className="login__title">Inscription</h1>
 
         <form className="login__form" onSubmit={handleSubmit}>
           <div className="login__field">
@@ -98,7 +53,7 @@ export function Register({ onNavigate }: RegisterProps) {
           </div>
 
           <div className="login__field">
-            <label htmlFor="register-email">Adresse de télégraphe (email)</label>
+            <label htmlFor="register-email">Email</label>
             <input
               id="register-email"
               type="email"
@@ -121,31 +76,10 @@ export function Register({ onNavigate }: RegisterProps) {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            {password && (
-              <div
-                className={`register__strength register__strength--l${strength.level}`}
-              >
-                <div className="register__meter" aria-hidden="true">
-                  {[1, 2, 3, 4].map((bar) => (
-                    <span
-                      key={bar}
-                      className={`register__bar${
-                        bar <= strength.level ? ' register__bar--on' : ''
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="register__strength-text" aria-live="polite">
-                  {strength.label} — {strength.detail}
-                </p>
-              </div>
-            )}
           </div>
 
           <div className="login__field">
-            <label htmlFor="register-confirm-password">
-              Confirmer le mot de passe
-            </label>
+            <label htmlFor="register-confirm-password">Confirmer le mot de passe</label>
             <input
               id="register-confirm-password"
               type="password"
@@ -157,49 +91,30 @@ export function Register({ onNavigate }: RegisterProps) {
             />
           </div>
 
-          <div className="register__checks">
-            <label className="login__remember">
-              <input
-                type="checkbox"
-                checked={acceptCharter}
-                onChange={(e) => setAcceptCharter(e.target.checked)}
-                required
-              />
-              J&apos;accepte la charte de la zone franche
-            </label>
-            <label className="login__remember">
-              <input
-                type="checkbox"
-                checked={newsletter}
-                onChange={(e) => setNewsletter(e.target.checked)}
-              />
-              Recevoir le bulletin du ravitaillement
-            </label>
-          </div>
-
-          <button type="submit" className="login__submit" disabled={loading}>
-            {loading ? 'Création…' : 'Créer mon compte'}
+          <button type="submit" className="login__submit">
+            S&apos;inscrire
           </button>
 
           {message && (
-            <p
-              className={`login__message${isError ? ' login__message--error' : ''}`}
-              role="status"
-            >
+            <p className="login__message login__message--error" role="alert">
               {message}
             </p>
           )}
         </form>
 
+        <div className="login__divider">
+          <span>ou</span>
+        </div>
+
+        <Link to="/" className="login__guest">
+          ← Retour à l'accueil
+        </Link>
+
         <p className="login__footer">
-          Déjà citoyen ?{' '}
-          <a
-            href="/login"
-            className="login__link"
-            onClick={(e) => go(e, '/login')}
-          >
-            Se connecter
-          </a>
+          Déjà un compte ?{' '}
+          <Link to="/login" className="login__link">
+            Connectez-vous !
+          </Link>
         </p>
       </section>
     </main>
