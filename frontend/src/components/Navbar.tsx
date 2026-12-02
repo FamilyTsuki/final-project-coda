@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Navbar.css'
 import { AUTH_URL } from '../services/auth'
 
-export type PageRoute = '/' | '/login' | '/register'
+export type PageRoute = '/' | '/login' | '/register' | '/verify'
 
 interface NavbarProps {
   onNavigate: (path: PageRoute) => void

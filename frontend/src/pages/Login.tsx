@@ -11,8 +11,8 @@ export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void })
     e.preventDefault()
 
     try {
-      await login(email, password)
-      onNavigate("/")
+      const result = await login(email, password)
+      onNavigate(result.twoFactorRequired ? '/verify' : '/')
     } catch (error){
       setMessage((error as Error).message)
       console.error("Erreur lors du login")
