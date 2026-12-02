@@ -59,7 +59,7 @@ export function Register({ onNavigate }: RegisterProps) {
     try {
       await register({ pseudo, email, password })
       // L'utilisateur est déjà connecté (cookie posé par le backend)
-      onNavigate('/')
+      onNavigate?.('/')
       console.log('Utilisateur enregistré et connecté avec succès')
 
     } catch (err) {
