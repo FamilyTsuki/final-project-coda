@@ -20,4 +20,33 @@ export function initChatSocket(httpServer: HttpServer): Server {
             credentials: true,
         },
     });
+
+    //Middleware websocket
+    io.use((socket, next) => {
+        const cookieToken = extractCookieToken(socket.handshake.headers.cookie);
+        const authToken = socket.handshake.auth?.token as string | undefined;
+        const token = cookieToken ?? authToken;
+
+        if (!token) {
+            next(new Error("401: Authentification requise pour acéder au télégraphe"));
+            return;
+        }
+
+        try {
+            const user = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser;
+
+            //vérification du rôle [editeur ou admin]
+            if (!hasPermission(user.role, "chat:access")) {
+                next(new Error("403: Messagerie réservée aux administrateur et éditeurs"));
+                return;
+            }
+
+            socket.data.user = user;
+            next();
+        } catch {
+            next(new Error("401: Session invalide ou expirée"));
+        }
+    });
+
+
 }
