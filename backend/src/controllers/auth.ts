@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { sendWelcomeEmail } from "../emails/index.js";
 
 
 const cookieOptions = {
@@ -54,6 +55,12 @@ export async function register(req: Request, res: Response) {
     const user = await prisma.comptes__users.create({
       data: { pseudo, email, mdp_hash: hashedPassword },
       select: { id: true, pseudo: true, email: true, role: true },
+    });
+
+    void sendWelcomeEmail(user.pseudo, user.email).then((result) => {
+      if (!result.ok) {
+        console.error("[register] email de bienvenue non envoyé :", result.error);
+      }
     });
 
     return res.status(201).json({ message: "Compte créé", user });
