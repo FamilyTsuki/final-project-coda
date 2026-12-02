@@ -1,43 +1,13 @@
-import { useState } from 'react'
 import '../assets/css/Comptoir.css'
 
 export interface CatalogItem {
   id: number
   name: string
   description: string
-  price: number // en jetons
-  trend: number // variation du prix en % (>0 hausse, <0 baisse, 0 stable)
-  likes: number
-  image?: string // affichée en haut de la carte si renseignée
+  price: number
+  trend: number
+  image?: string
 }
-
-// Données de test : utilisées seulement si aucune liste n'est passée en props
-const ITEMS: CatalogItem[] = [
-  {
-    id: 1,
-    name: 'Arbalète à poulies',
-    description: 'Silencieuse, carreaux récupérables.',
-    price: 120,
-    trend: 4,
-    likes: 150,
-  },
-  {
-    id: 2,
-    name: 'Masque filtrant',
-    description: 'Filtre à charbon, tient la poussière à distance.',
-    price: 45,
-    trend: -2,
-    likes: 87,
-  },
-  {
-    id: 3,
-    name: 'Boussole de dune',
-    description: 'Aiguille aimantée, résiste au sable fin.',
-    price: 80,
-    trend: 0,
-    likes: 64,
-  },
-]
 
 interface ComptoirProps {
   items?: CatalogItem[]
@@ -50,25 +20,11 @@ function trendLabel(trend: number) {
   return { icon: '■', text: 'stable', cls: 'flat' }
 }
 
-export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
-  // Likes gardés à l'écran seulement (pas encore enregistrés en BDD)
-  const [likedIds, setLikedIds] = useState<Set<number>>(new Set())
-
-  const toggleLike = (id: number) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
+export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
   return (
     <div className="comptoir">
       {/*
-        ZONE DÉCOR : à remplir par la personne en charge des visuels
-        (enseigne "LE COMPTOIR DES CENDRES", lampes, étagère...).
-        Calque placé derrière la grille.
+        ZONE DÉCOR
       */}
       <div className="comptoir__decor" aria-hidden="true" />
 
@@ -77,9 +33,7 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
       {/* Une carte par produit */}
       <ul className="comptoir__grid">
         {items.map((item) => {
-          const liked = likedIds.has(item.id)
           const trend = trendLabel(item.trend)
-
           return (
             <li key={item.id} className="comptoir__card">
               {item.image && (
@@ -102,14 +56,8 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
               </div>
 
               <div className="comptoir__actions">
-                <button
-                  type="button"
-                  className={`comptoir__like${liked ? ' comptoir__like--on' : ''}`}
-                  onClick={() => toggleLike(item.id)}
-                  aria-pressed={liked}
-                  aria-label={`J'aime ${item.name}`}
-                >
-                  <span aria-hidden="true">👍</span> {item.likes + (liked ? 1 : 0)}
+                <button type="button" className="comptoir__like">
+                  <span aria-hidden="true">👍</span>
                 </button>
                 <button
                   type="button"
