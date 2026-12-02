@@ -167,6 +167,7 @@ model comptes__code_2fa {
   date_envoie    DateTime       @default(now()) @db.Timestamp(0)
   utilise        Boolean        @default(false)
   comptes__users comptes__users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_code_2fa_user")
+  tentatives     Int            @default(0)
 
   @@index([user_id], map: "fk_code_2fa_user")
 }
