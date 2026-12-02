@@ -81,10 +81,9 @@ export function Comptoir({
       {/* ===== SCÈNE ===== */}
       <div className="comptoir__scene">
         {/*
-          ZONE DÉCOR : à remplir par la personne en charge des visuels
-          (enseigne "LE COMPTOIR DES CENDRES", lampes, étagère, tapis roulant,
-          borne "CATALOGUE", fenêtre...).
-        */}
+          ZONE DÉCOR 
+          */
+        }
         <div className="comptoir__decor" aria-hidden="true" />
 
         {/* Objet présenté sur la scène (change avec le carrousel) */}

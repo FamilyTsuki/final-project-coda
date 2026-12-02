@@ -27,6 +27,7 @@ function App() {
     if (path !== currentPath) {
       window.history.pushState({}, '', path)
       setCurrentPath(path)
+      window.scrollTo(0, 0) // la nouvelle page s'affiche en haut
     }
   }
 
@@ -34,8 +35,8 @@ function App() {
     <div>
       <Navbar onNavigate={navigate} />
       {currentPath === '/' && <Home />}
-      {currentPath === '/login' && <Login />}
-      {currentPath === '/register' && <Register />}
+      {currentPath === '/login' && <Login onNavigate={navigate} />}
+      {currentPath === '/register' && <Register onNavigate={navigate} />}
     </div>
   )
 }

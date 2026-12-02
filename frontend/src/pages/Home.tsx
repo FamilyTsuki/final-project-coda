@@ -14,10 +14,7 @@ export function Home() {
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
-          ZONE DÉCOR : à remplir par la personne en charge des visuels
-          (ciel, soleil, immeubles, dunes, engrenage...).
-          Ce conteneur est en position absolue derrière le texte (z-index 0).
-          Ex : <img className="home__decor-layer" src="..." alt="" />
+          ZONE DÉCOR >
         */}
         <div className="home__decor" aria-hidden="true" />
 
@@ -31,7 +28,7 @@ export function Home() {
         </button>
       </section>
 
-      {/* ===== SECTION 2 : LE COMPTOIR ===== */}
+      {/* ===== COMPTOIR ===== */}
       <section
         className="home__section home__comptoir"
         id="comptoir"

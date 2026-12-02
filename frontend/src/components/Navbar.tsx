@@ -17,7 +17,6 @@ export function Navbar({ onNavigate }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
 
-  // Ferme le menu au clic en dehors ou avec la touche Échap
   useEffect(() => {
     if (!open) return
 
@@ -60,7 +59,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
         aria-controls="navbar-menu"
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
       >
-        {/* Engrenage simple : à remplacer par celui du décor si besoin */}
+        {/* Engrenage a remplacer */}
         <svg
           viewBox="0 0 24 24"
           width="28"
