@@ -73,8 +73,16 @@ export function initChatSocket(httpServer: HttpServer): Server {
                     },
                 });
 
-
+                //diffusion instant
+                io.emit("chat: new_message", savedMessage);
+            } catch (error) {
+                console.error("[Télégraphe] Erreur sauvegarde message :", error);
+                socket.emit("chat:error", "impossible d'envoyer le message");
             }
+        });
+
+        socket.on("disconnect", () => {
+            console.log(`[Télégraphe] Déconnecté : user #${user.id}`);
         })
     })
 
