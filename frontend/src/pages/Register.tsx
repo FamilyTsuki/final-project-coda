@@ -58,8 +58,10 @@ export function Register({ onNavigate }: RegisterProps) {
     setMessage('')
     try {
       await register({ pseudo, email, password })
-      showMessage('Compte créé', false)
-      onNavigate?.('/login')
+      // L'utilisateur est déjà connecté (cookie posé par le backend)
+      onNavigate?.('/')
+      console.log('Utilisateur enregistré et connecté avec succès')
+
     } catch (err) {
       showMessage((err as Error).message || "Erreur lors de l'inscription", true)
     } finally {
