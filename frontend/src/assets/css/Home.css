@@ -1,6 +1,12 @@
 /* Police large type "titre" de la maquette (à charger dans index.html ou index.css) :
    @import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap'); */
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 .home {
   /* la page défile naturellement : chaque section prend au moins l'écran */
   scroll-behavior: smooth;
