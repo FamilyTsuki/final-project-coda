@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { PageRoute } from '../components/Navbar'
+import { login } from '../services/auth'
 import '../assets/css/Login.css'
-
-const LOGIN_URL = 'http://localhost:5000/api/auth/login'
 
 interface LoginProps {
   onNavigate?: (path: PageRoute) => void
@@ -19,28 +18,17 @@ export function Login({ onNavigate }: LoginProps) {
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!LOGIN_URL) return
 
     setLoading(true)
+    setIsError(false)
+    setMessage('')
     try {
-      const response = await fetch(LOGIN_URL, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-
-      if (!response.ok) {
-        setIsError(true)
-        setMessage('Erreur de connexion')
-        return
-      }
-
-      setIsError(false)
+      await login(email, password)
       setMessage('Connexion réussie')
-    } catch {
+      onNavigate?.('/')
+    } catch (error) {
       setIsError(true)
-      setMessage('Erreur de connexion')
+      setMessage((error as Error).message || 'Erreur de connexion')
     } finally {
       setLoading(false)
     }

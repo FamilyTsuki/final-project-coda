@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import type { PageRoute } from '../components/Navbar'
+import { register } from '../services/auth'
 import '../assets/css/Login.css' // styles communs (carte, champs, boutons)
 import '../assets/css/Register.css' // styles propres à l'inscription
-
-// Exemple : 'http://localhost:5000/api/auth/register'
-const REGISTER_URL = ''
 
 interface RegisterProps {
   onNavigate?: (path: PageRoute) => void
@@ -30,8 +28,7 @@ function getStrength(password: string) {
 }
 
 export function Register({ onNavigate }: RegisterProps) {
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
+  const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -55,27 +52,16 @@ export function Register({ onNavigate }: RegisterProps) {
       showMessage('Les mots de passe ne correspondent pas', true)
       return
     }
-
-    if (!REGISTER_URL) return
-
+//test
     setLoading(true)
+    setIsError(false)
+    setMessage('')
     try {
-      const response = await fetch(REGISTER_URL, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        // À adapter aux noms de champs attendus par le back
-        body: JSON.stringify({ firstName, lastName, email, password }),
-      })
-
-      if (!response.ok) {
-        showMessage("Erreur lors de l'inscription", true)
-        return
-      }
-
+      await register({ pseudo, email, password })
       showMessage('Compte créé', false)
-    } catch {
-      showMessage("Erreur lors de l'inscription", true)
+      onNavigate?.('/login')
+    } catch (err) {
+      showMessage((err as Error).message || "Erreur lors de l'inscription", true)
     } finally {
       setLoading(false)
     }
@@ -96,31 +82,17 @@ export function Register({ onNavigate }: RegisterProps) {
         <h1 className="login__title">Créer un compte</h1>
 
         <form className="login__form" onSubmit={handleSubmit}>
-          <div className="register__row">
-            <div className="login__field">
-              <label htmlFor="register-firstname">Prénom</label>
-              <input
-                id="register-firstname"
-                type="text"
-                name="firstName"
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="login__field">
-              <label htmlFor="register-lastname">Nom</label>
-              <input
-                id="register-lastname"
-                type="text"
-                name="lastName"
-                autoComplete="family-name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required
-              />
-            </div>
+          <div className="login__field">
+            <label htmlFor="register-pseudo">Pseudo</label>
+            <input
+              id="register-pseudo"
+              type="text"
+              name="pseudo"
+              autoComplete="username"
+              value={pseudo}
+              onChange={(e) => setPseudo(e.target.value)}
+              required
+            />
           </div>
 
           <div className="login__field">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Navbar.css'
+import { AUTH_URL } from '../services/auth'
 
 export type PageRoute = '/' | '/login' | '/register'
 
@@ -17,6 +18,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
 
+  // Ferme le menu au clic en dehors ou avec la touche Échap
   useEffect(() => {
     if (!open) return
 
@@ -39,7 +41,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/logout', {
+      const response = await fetch(`${AUTH_URL}/logout`, {
         method: 'POST',
         credentials: 'include',
       })
@@ -59,7 +61,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
         aria-controls="navbar-menu"
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
       >
-        {/* Engrenage a remplacer */}
+        {/* Engrenage simple : à remplacer par celui du décor si besoin */}
         <svg
           viewBox="0 0 24 24"
           width="28"

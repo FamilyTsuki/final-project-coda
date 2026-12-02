@@ -1,4 +1,10 @@
 /* Conteneur fixe en haut à droite, au-dessus de tout le contenu */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 .navbar {
   position: fixed;
   top: 0.75rem;
@@ -9,8 +15,6 @@
 
 /* Bouton rond (engrenage) */
 .navbar__toggle {
-  position: relative;
-  z-index: 2; /* reste cliquable au-dessus du panneau sur PC */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,17 +54,20 @@
   border: 1px solid #8a6a2a;
   border-radius: 6px;
 
-  /* fermé par défaut : hors écran à droite (visibility retire aussi les liens de la tabulation) */
+  /* fermé par défaut (visibility retire aussi les liens de la tabulation) */
+  opacity: 0;
   visibility: hidden;
-  transform: translateX(calc(100% + 1rem));
+  transform: translateY(-0.5rem);
   transition:
-    transform 0.35s ease-out,
-    visibility 0.35s;
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
 }
 
 .navbar__menu--open {
+  opacity: 1;
   visibility: visible;
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
 .navbar__menu a {
@@ -75,31 +82,4 @@
 .navbar__menu a:focus-visible {
   background: rgba(212, 168, 58, 0.15);
   color: #d4a83a;
-}
-
-/* ===== PC : le menu occupe toute la partie droite de l'écran ===== */
-@media (min-width: 900px) {
-  .navbar__menu {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 1;
-    width: clamp(260px, 24vw, 380px);
-    height: 100vh;
-    min-width: 0;
-    padding: 6rem 2rem 2rem; /* laisse la place au bouton en haut */
-    border: none;
-    border-left: 2px solid #b8651e;
-    border-radius: 0;
-    transform: translateX(100%);
-  }
-
-  .navbar__menu--open {
-    transform: translateX(0);
-  }
-
-  .navbar__menu a {
-    padding: 1rem 1.25rem;
-    font-size: 1.4rem;
-  }
 }
