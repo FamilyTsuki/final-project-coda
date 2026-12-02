@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useNavigate, Link } from 'react-router'
 import { login } from '../services/auth.ts'
-import type { PageRoute } from '../components/Navbar.tsx'
+import { useAuth } from '../context/AuthContext.tsx'
 
-export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
+export function Login() {
+  const navigate = useNavigate()
+  const { refreshUser } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -12,16 +15,17 @@ export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void })
 
     try {
       await login(email, password)
-      onNavigate("/")
-    } catch (error){
+      await refreshUser() // met à jour l'utilisateur connecté (pour la Navbar)
+      navigate('/')
+    } catch (error) {
       setMessage((error as Error).message)
-      console.error("Erreur lors du login")
+      console.error('Erreur lors du login')
     }
   }
 
   return (
     <div>
-      <h1>Login</h1>
+      <h1>Connexion</h1>
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="login-email">Email : </label>
@@ -47,7 +51,9 @@ export function Login({ onNavigate }: { onNavigate: (path: PageRoute) => void })
         </div>
         <button type="submit">Se connecter</button>
       </form>
-      {message && <p>{message}</p>}
+      {message && <p role="alert">{message}</p>}
+      <Link to="/register">Pas encore de compte ? Inscrivez-vous !</Link>
+      <Link to="/">← Retour à l'accueil</Link>
     </div>
   )
 }

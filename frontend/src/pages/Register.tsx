@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { useNavigate, Link } from 'react-router'
 import { register } from '../services/auth'
-import type { PageRoute } from '../components/Navbar'
 
-export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
+export function Register() {
+  const navigate = useNavigate()
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,7 +20,7 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
 //test
     try {
       await register({ pseudo, email, password })
-      onNavigate('/login')
+      navigate('/login')
       console.log('Utilisateur enregistré avec succès')
 
     } catch (err) {
@@ -30,7 +31,7 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
 
   return (
     <div>
-      <h1>Register</h1>
+      <h1>Inscription</h1>
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="register-pseudo">Pseudo : </label>
@@ -78,7 +79,9 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
         </div>
         <button type="submit">S&apos;inscrire</button>
       </form>
-      {message && <p>{message}</p>}
+      {message && <p role="alert">{message}</p>}
+      <Link to="/login">Déjà un compte ? Connectez-vous !</Link>
+      <Link to="/">← Retour à l'accueil</Link>
     </div>
   )
 }

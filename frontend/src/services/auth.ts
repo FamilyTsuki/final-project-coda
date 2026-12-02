@@ -59,3 +59,20 @@ export async function login(email: string, password: string):Promise<LoginRespon
     }
     return data as LoginResponse;
 }
+
+
+// Utilisateur connecté, renvoyé par GET /me
+export type User = {
+    id: number;
+    pseudo: string;
+    email: string;
+    role: string;
+}
+
+// Demande au backend qui est connecté (le cookie httpOnly est envoyé automatiquement)
+export async function fetchMe(): Promise<User | null> {
+    const response = await fetch(`${AUTH_URL}/me`, { credentials: "include" });
+    if (!response.ok) return null; // 401 = pas connecté
+    const data: { user: User } = await response.json();
+    return data.user;
+}
