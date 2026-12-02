@@ -19,8 +19,9 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
 //test
     try {
       await register({ pseudo, email, password })
-      onNavigate('/login')
-      console.log('Utilisateur enregistré avec succès')
+      // L'utilisateur est déjà connecté (cookie posé par le backend)
+      onNavigate('/')
+      console.log('Utilisateur enregistré et connecté avec succès')
 
     } catch (err) {
       setMessage((err as Error).message)
