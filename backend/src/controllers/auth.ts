@@ -4,22 +4,27 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 
-
 const cookieOptions = {
-  httpOnly: true,                                
-  secure: process.env.NODE_ENV === "production", 
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
   path: "/",
 };
-
 
 // fonction login
 export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body ?? {};
 
-    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
-      return res.status(400).json({ error: "Veuillez remplir tous les champs !" });
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email ||
+      !password
+    ) {
+      return res
+        .status(400)
+        .json({ error: "Veuillez remplir tous les champs !" });
     }
 
     const user = await prisma.comptes__users.findUnique({ where: { email } });
@@ -28,8 +33,24 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ error: "Identifiants incorrects." });
     }
 
-    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, { expiresIn: "1h" });
+    const token = jwt.sign(
+      { id: user.id, role: user.role },
+      process.env.JWT_SECRET!,
+      { expiresIn: "1h" },
+    );
     res.cookie("token", token, { ...cookieOptions, maxAge: 60 * 60 * 1000 }); // 1h, comme le JWT
+    const ip =
+      (req.headers["x-forwarded-for"] as string)?.split(",")[0] ||
+      req.socket.remoteAddress ||
+      null;
+    const connectedUser = await prisma.comptes__logs_acces.create({
+      data: {
+        user_id: user.id,
+        action: "connexion à l'application",
+        adress_ip: ip || "inconnue",
+        date_action: new Date(),
+      },
+    });
     return res.status(200).json({ message: "Connecté" });
   } catch (error) {
     console.error(error);
@@ -43,9 +64,15 @@ export async function register(req: Request, res: Response) {
     const { pseudo, email, password } = req.body ?? {};
 
     if (!pseudo || !email || !password) {
-      return res.status(400).json({ error: "Veuillez remplir tous les champs !" });
+      return res
+        .status(400)
+        .json({ error: "Veuillez remplir tous les champs !" });
     }
-    if (typeof pseudo !== "string" || typeof email !== "string" || typeof password !== "string") {
+    if (
+      typeof pseudo !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
       return res.status(400).json({ error: "Format invalide." });
     }
 
@@ -58,7 +85,10 @@ export async function register(req: Request, res: Response) {
 
     return res.status(201).json({ message: "Compte créé", user });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
       return res.status(409).json({ error: "Email ou pseudo déjà utilisé." });
     }
     console.error(error);
