@@ -1,0 +1,67 @@
+/* Styles propres à la page Register.
+   Le reste (carte, champs, boutons, liens) vient de Login.css. */
+
+/* Prénom / Nom : empilés sur mobile, côte à côte dès 30rem */
+.register__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+@media (min-width: 30rem) {
+  .register__row {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Jauge de robustesse du mot de passe */
+.register__strength {
+  --strength-color: #e0705c; /* faible / trop court */
+  margin-top: 0.6rem;
+}
+
+.register__strength--l2 {
+  --strength-color: #e0a050;
+}
+
+.register__strength--l3,
+.register__strength--l4 {
+  --strength-color: #7fc47f;
+}
+
+.register__meter {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.register__bar {
+  flex: 1;
+  height: 4px;
+  background: #3a2a1a;
+}
+
+.register__bar--on {
+  background: var(--strength-color);
+}
+
+.register__strength-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.7rem;
+  color: var(--strength-color);
+}
+
+/* Cases à cocher */
+.register__checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+/* Carte plus large sur PC (formulaire plus long) */
+@media (min-width: 900px) {
+  .login__card:has(.register__row) {
+    max-width: 30rem;
+  }
+}

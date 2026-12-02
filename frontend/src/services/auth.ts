@@ -1,4 +1,4 @@
-export const AUTH_URL = import.meta.env.VITE_AUTH_URL || 'http://localhost:5000/api/auth';
+export const AUTH_URL = import.meta.env.VITE_AUTH_URL || '/api/auth';
 
 export type RegisterData = {
     pseudo: String;
@@ -20,9 +20,11 @@ export type ApiError = {
     error: string;
 }
 
+// Le backend connecte directement l'utilisateur (cookie httpOnly) après l'inscription
 export async function register(data: RegisterData): Promise<RegisterResponse> {
     const response = await fetch(`${AUTH_URL}/register`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
@@ -36,8 +38,6 @@ export async function register(data: RegisterData): Promise<RegisterResponse> {
     return result;
 }
 
-
-// Le token est posé par le backend dans un cookie httpOnly
 type LoginResponse = {
     message: string;
 }

@@ -8,25 +8,45 @@ export function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [acceptCharter, setAcceptCharter] = useState(false)
+  const [newsletter, setNewsletter] = useState(false) // pas encore envoyé au back
   const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const strength = getStrength(password)
+
+  const showMessage = (text: string, error: boolean) => {
+    setMessage(text)
+    setIsError(error)
+  }
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (password !== confirmPassword) {
-      setMessage('Les mots de passe ne correspondent pas')
+      showMessage('Les mots de passe ne correspondent pas', true)
       return
     }
 //test
+    setLoading(true)
+    setIsError(false)
+    setMessage('')
     try {
       await register({ pseudo, email, password })
       navigate('/login')
       console.log('Utilisateur enregistré avec succès')
 
     } catch (err) {
-      setMessage((err as Error).message)
-      console.error('Erreur lors de l\'enregistrement de l\'utilisateur', err)
+      showMessage((err as Error).message || "Erreur lors de l'inscription", true)
+    } finally {
+      setLoading(false)
     }
+  }
+
+  const go = (e: React.MouseEvent, path: PageRoute) => {
+    e.preventDefault()
+    onNavigate?.(path)
   }
 
   return (

@@ -8,11 +8,18 @@ export function Login() {
   const { refreshUser } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(true) // pas encore envoyé au back
   const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
+    setLoading(true)
+    setIsError(false)
+    setMessage('')
     try {
       await login(email, password)
       await refreshUser() // met à jour l'utilisateur connecté (pour la Navbar)
@@ -21,6 +28,11 @@ export function Login() {
       setMessage((error as Error).message)
       console.error('Erreur lors du login')
     }
+  }
+
+  const go = (e: React.MouseEvent, path: PageRoute) => {
+    e.preventDefault()
+    onNavigate?.(path)
   }
 
   return (
