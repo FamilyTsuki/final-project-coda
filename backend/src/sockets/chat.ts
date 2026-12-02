@@ -8,7 +8,7 @@ import type { AuthUser } from "../middlewares/auth.js";
 //lecture cookie depuis header
 function extractCookieToken(cookieHeader?: string): string | undefined {
     if (!cookieHeader) return undefined;
-    const cookies = cookieHeader.split(";").map((c) => cookieHeader.trim());
+    const cookies = cookieHeader.split(";").map((c) => c.trim());
     const tokenCookie = cookies.find((c) => c.startsWith("token="));
     return tokenCookie ? decodeURIComponent(tokenCookie.slice("token=".length)) : undefined;
 }
@@ -48,5 +48,18 @@ export function initChatSocket(httpServer: HttpServer): Server {
         }
     });
 
+    //temps réel
+    io.on("connection", (socket) => {
+        const user = socket.data.user as AuthUser;
+        console.log(`[Télégraphe] Connecté : user #${user.id} (${user.role})`);
 
+        socket.on("chat:send", async (contenu: unknown) => {
+            if (typeof contenu !== "string" || contenu.trim().length === 0 || contenu.trim().length > 255) {
+                socket.emit("chat:error", "Le message doit contenir entre 1 et 255 caractères");
+                return;
+            }
+        })
+    })
+
+    return io;
 }
