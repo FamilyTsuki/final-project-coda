@@ -1,14 +1,12 @@
-import { useState } from 'react'
 import '../assets/css/Comptoir.css'
 
 export interface CatalogItem {
   id: number
   name: string
   description: string
-  price: number 
-  trend: number 
-  likes: number
-  image?: string 
+  price: number
+  trend: number
+  image?: string
 }
 
 interface ComptoirProps {
@@ -23,18 +21,6 @@ function trendLabel(trend: number) {
 }
 
 export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
-  // Likes gardés à l'écran seulement (pas encore enregistrés en BDD)
-  const [likedIds, setLikedIds] = useState<Set<number>>(new Set())
-
-  const toggleLike = (id: number) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
   return (
     <div className="comptoir">
       {/*
@@ -47,7 +33,6 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
       {/* Une carte par produit */}
       <ul className="comptoir__grid">
         {items.map((item) => {
-          const liked = likedIds.has(item.id)
           const trend = trendLabel(item.trend)
           return (
             <li key={item.id} className="comptoir__card">
@@ -71,10 +56,7 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
               </div>
 
               <div className="comptoir__actions">
-                <button
-                  type="button"
-                  className={`comptoir__like`}
-                >
+                <button type="button" className="comptoir__like">
                   <span aria-hidden="true">👍</span>
                 </button>
                 <button
