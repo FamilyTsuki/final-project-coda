@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
-import { ROLES } from "../config/roles.js";
 
 //récupérer les messages
 export const getMessages = async (_req: Request, res: Response): Promise<void> => {
