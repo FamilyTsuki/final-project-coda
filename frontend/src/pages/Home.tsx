@@ -3,6 +3,7 @@ import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts } from '../services/products'
 import { Navbar } from '../components/Navbar'
+import { Footer } from '../components/Footer'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -63,6 +64,8 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {items.length > 0 && <Comptoir items={items} />}
       </section>
+
+      <Footer />
     </div>
   )
 }
