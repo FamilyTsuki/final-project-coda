@@ -40,7 +40,21 @@ export const sendMessage = async (req: Request, res: Response): Promise<void> =>
                 select: { id: true, pseudo: true, role: true },
             },
         },
-    }),
-        res.status(201).json(message);
+    });
+    res.status(201).json(message);
 };
 
+//Supprimer un message 
+export const deleteMessage = async (req: Request, res: Response): Promise<void> => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: "ID de message invalide" });
+        return;
+    }
+
+    const existing = await prisma.colonie__messages_chat.findUnique({ where: { id } });
+    if (!existing) {
+        res.status(404).json({ error: "Message introuvable" });
+        return;
+    }
+}
