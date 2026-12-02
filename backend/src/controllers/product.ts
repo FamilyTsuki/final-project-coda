@@ -1,5 +1,12 @@
 import type { Request, Response } from 'express';
 import { prisma } from '../lib/prisma.js';
+import {
+    logAdminAction,
+    logJournal,
+    logPriceChange,
+    ADMIN_ACTIONS,
+    LOG_ENTITIES,
+} from '../lib/logger.js';
 
 interface ProductBody {
     nom: string;
@@ -40,6 +47,15 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
     }
 
     const product = await prisma.boutique__produits.create({ data: { nom, description, prix, stock, id_categorie } });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.CREATION,
+        entite: LOG_ENTITIES.PRODUIT,
+        entiteId: product.id,
+        details: { nom, prix, stock, id_categorie },
+    });
+    await logJournal(`Nouvel arrivage au comptoir : « ${product.nom} ».`, req.user?.id);
+
     res.status(201).json(product);
 };
 
@@ -48,7 +64,32 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     const id = parseId(req.params.productID);
     if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
 
+    const before = await prisma.boutique__produits.findUnique({ where: { id } });
+    if (!before) { res.status(404).json({ message: 'Produit introuvable' }); return; }
+
     const product = await prisma.boutique__produits.update({ where: { id }, data: req.body });
+
+    // Liste uniquement les champs réellement modifiés
+    const changes: Record<string, { avant: unknown; apres: unknown }> = {};
+    for (const key of Object.keys(product) as (keyof typeof product)[]) {
+        if (before[key] !== product[key]) changes[key] = { avant: before[key], apres: product[key] };
+    }
+
+    if (Object.keys(changes).length > 0) {
+        await logAdminAction(req, {
+            action: ADMIN_ACTIONS.MODIFICATION,
+            entite: LOG_ENTITIES.PRODUIT,
+            entiteId: id,
+            details: changes,
+        });
+    }
+    await logPriceChange({
+        produitId: id,
+        ancienPrix: before.prix,
+        nouveauPrix: product.prix,
+        userId: req.user?.id,
+    });
+
     res.json(product);
 };
 
@@ -57,7 +98,18 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
     const id = parseId(req.params.productID);
     if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
 
+    const product = await prisma.boutique__produits.findUnique({ where: { id } });
+    if (!product) { res.status(404).json({ message: 'Produit introuvable' }); return; }
+
     await prisma.boutique__produits.delete({ where: { id } });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.SUPPRESSION,
+        entite: LOG_ENTITIES.PRODUIT,
+        entiteId: id,
+        details: { nom: product.nom, prix: product.prix, stock: product.stock },
+    });
+
     res.status(204).send();
 };
 

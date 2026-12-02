@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts } from '../services/products'
+import { Navbar } from '../components/Navbar'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -32,6 +33,7 @@ export function Home() {
 
   return (
     <div className="home">
+      <Navbar />
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
