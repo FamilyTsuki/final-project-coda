@@ -1,4 +1,10 @@
 /* Conteneur fixe en haut à droite, au-dessus de tout le contenu */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 .navbar {
   position: fixed;
   top: 0.75rem;

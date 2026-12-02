@@ -1,22 +1,61 @@
 import { useState } from 'react'
-import { register } from '../services/auth'
 import type { PageRoute } from '../components/Navbar'
+import { register } from '../services/auth'
+import '../assets/css/Login.css' // styles communs (carte, champs, boutons)
+import '../assets/css/Register.css' // styles propres à l'inscription
 
-export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void }) {
+interface RegisterProps {
+  onNavigate?: (path: PageRoute) => void
+}
+
+const LEVEL_LABELS = ['Trop court', 'Faible', 'Moyenne', 'Robuste', 'Très robuste']
+
+function getStrength(password: string) {
+  const hasDigit = /\d/.test(password)
+  const hasSymbol = /[^A-Za-z0-9]/.test(password)
+  const level = [
+    password.length >= 8,
+    password.length >= 12,
+    hasDigit,
+    hasSymbol,
+  ].filter(Boolean).length
+
+  const parts = [`${password.length} caractères`]
+  if (hasDigit) parts.push('chiffres')
+  if (hasSymbol) parts.push('symboles')
+
+  return { level, label: LEVEL_LABELS[level], detail: parts.join(', ') }
+}
+
+export function Register({ onNavigate }: RegisterProps) {
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [acceptCharter, setAcceptCharter] = useState(false)
+  const [newsletter, setNewsletter] = useState(false) // pas encore envoyé au back
   const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const strength = getStrength(password)
+
+  const showMessage = (text: string, error: boolean) => {
+    setMessage(text)
+    setIsError(error)
+  }
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (password !== confirmPassword) {
-      setMessage('Les mots de passe ne correspondent pas')
+      showMessage('Les mots de passe ne correspondent pas', true)
       return
     }
 //test
+    setLoading(true)
+    setIsError(false)
+    setMessage('')
     try {
       await register({ pseudo, email, password })
       // L'utilisateur est déjà connecté (cookie posé par le backend)
@@ -24,62 +63,145 @@ export function Register({ onNavigate }: { onNavigate: (path: PageRoute) => void
       console.log('Utilisateur enregistré et connecté avec succès')
 
     } catch (err) {
-      setMessage((err as Error).message)
-      console.error('Erreur lors de l\'enregistrement de l\'utilisateur', err)
+      showMessage((err as Error).message || "Erreur lors de l'inscription", true)
+    } finally {
+      setLoading(false)
     }
   }
 
+  const go = (e: React.MouseEvent, path: PageRoute) => {
+    e.preventDefault()
+    onNavigate?.(path)
+  }
+
   return (
-    <div>
-      <h1>Register</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="register-pseudo">Pseudo : </label>
-          <input
-            id="register-pseudo"
-            type="text"
-            name="pseudo"
-            value={pseudo}
-            onChange={(e) => setPseudo(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="register-email">Email : </label>
-          <input
-            id="register-email"
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="register-password">Mot de passe : </label>
-          <input
-            id="register-password"
-            type="password"
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="register-confirm-password">Confirmer le mot de passe : </label>
-          <input
-            id="register-confirm-password"
-            type="password"
-            name="confirmPassword"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit">S&apos;inscrire</button>
-      </form>
-      {message && <p>{message}</p>}
-    </div>
+    <main className="login">
+      {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
+      <div className="login__decor" aria-hidden="true" />
+
+      <section className="login__card">
+        <p className="login__eyebrow">REJOINDRE LA COLONIE</p>
+        <h1 className="login__title">Créer un compte</h1>
+
+        <form className="login__form" onSubmit={handleSubmit}>
+          <div className="login__field">
+            <label htmlFor="register-pseudo">Pseudo</label>
+            <input
+              id="register-pseudo"
+              type="text"
+              name="pseudo"
+              autoComplete="username"
+              value={pseudo}
+              onChange={(e) => setPseudo(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-email">Adresse de télégraphe (email)</label>
+            <input
+              id="register-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-password">Mot de passe</label>
+            <input
+              id="register-password"
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {password && (
+              <div
+                className={`register__strength register__strength--l${strength.level}`}
+              >
+                <div className="register__meter" aria-hidden="true">
+                  {[1, 2, 3, 4].map((bar) => (
+                    <span
+                      key={bar}
+                      className={`register__bar${
+                        bar <= strength.level ? ' register__bar--on' : ''
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="register__strength-text" aria-live="polite">
+                  {strength.label} — {strength.detail}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="login__field">
+            <label htmlFor="register-confirm-password">
+              Confirmer le mot de passe
+            </label>
+            <input
+              id="register-confirm-password"
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="register__checks">
+            <label className="login__remember">
+              <input
+                type="checkbox"
+                checked={acceptCharter}
+                onChange={(e) => setAcceptCharter(e.target.checked)}
+                required
+              />
+              J&apos;accepte la charte de la zone franche
+            </label>
+            <label className="login__remember">
+              <input
+                type="checkbox"
+                checked={newsletter}
+                onChange={(e) => setNewsletter(e.target.checked)}
+              />
+              Recevoir le bulletin du ravitaillement
+            </label>
+          </div>
+
+          <button type="submit" className="login__submit" disabled={loading}>
+            {loading ? 'Création…' : 'Créer mon compte'}
+          </button>
+
+          {message && (
+            <p
+              className={`login__message${isError ? ' login__message--error' : ''}`}
+              role="status"
+            >
+              {message}
+            </p>
+          )}
+        </form>
+
+        <p className="login__footer">
+          Déjà citoyen ?{' '}
+          <a
+            href="/login"
+            className="login__link"
+            onClick={(e) => go(e, '/login')}
+          >
+            Se connecter
+          </a>
+        </p>
+      </section>
+    </main>
   )
 }
