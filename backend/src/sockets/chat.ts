@@ -58,6 +58,23 @@ export function initChatSocket(httpServer: HttpServer): Server {
                 socket.emit("chat:error", "Le message doit contenir entre 1 et 255 caractères");
                 return;
             }
+
+            try {
+                //Save SQL
+                const savedMessage = await prisma.colonie__messages_chat.create({
+                    data: {
+                        auteur_id: user.id,
+                        contenu: contenu.trim(),
+                    },
+                    include: {
+                        comptes__users: {
+                            select: { id: true, pseudo: true, role: true },
+                        },
+                    },
+                });
+
+
+            }
         })
     })
 
