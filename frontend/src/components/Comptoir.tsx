@@ -20,7 +20,7 @@ function trendLabel(trend: number) {
   return { icon: '■', text: 'stable', cls: 'flat' }
 }
 
-export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
+export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
   return (
     <div className="comptoir">
       {/*
