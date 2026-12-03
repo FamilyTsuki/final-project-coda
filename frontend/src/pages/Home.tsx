@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
-import { getProducts } from '../services/products'
+import { getProducts, toggleProductLike } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
-  const { addItem } = useCart()
+  const { addItem, canUseCart } = useCart()
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
   useEffect(() => {
     getProducts()
@@ -23,12 +27,40 @@ export function Home() {
             description: p.description ?? '',
             price: p.prix,
             trend: 0, // pas encore dans l'API
-            likes: 0, // pas encore dans l'API
+            likes: p.likesCount ?? 0,
+            liked: p.likedByMe ?? false,
           })),
         ),
       )
       .catch((err: Error) => setError(err.message))
-  }, [])
+  }, [user])
+
+  //redirection login (invité)
+  const handleLike = async (item: CatalogItem) => {
+    if (!user || user.role === 'invite') {
+      navigate('/login')
+      return
+    }
+
+    try {
+      const result = await toggleProductLike(item.id)
+      setItems((prev) =>
+        prev
+          .map((p) =>
+            p.id === result.produit_id
+              ? { ...p, likes: result.likesCount, liked: result.liked }
+              : p,
+          )
+          .sort((a, b) => b.likes - a.likes),
+      )
+    } catch (err) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
+        navigate('/login')
+        return
+      }
+      setError("Impossible de liker ce produit pour le moment")
+    }
+  }
 
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
@@ -72,7 +104,7 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={handleAddToCart} />
+          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} onLike={handleLike} />
         )}
       </section>
 
