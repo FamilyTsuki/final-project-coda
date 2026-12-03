@@ -32,7 +32,9 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     }
 
     try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser;
+        const payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser & { purpose?: string };
+        // Un jeton temporaire 2FA (purpose) ne vaut pas une session
+        if (payload.purpose) throw new Error("jeton 2FA temporaire");
         const user: AuthUser = { id: payload.id, role: payload.role };
 
         res.locals.user = user;
@@ -53,7 +55,8 @@ export function optionalAuth(req: Request, res: Response, next: NextFunction): v
 
     if (token) {
         try {
-            const payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser;
+            const payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser & { purpose?: string };
+            if (payload.purpose) throw new Error("jeton 2FA temporaire");
             const user: AuthUser = { id: payload.id, role: payload.role };
             res.locals.user = user;
             req.user = user;

@@ -6,9 +6,11 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { logAccess, logJournal, ACCESS_ACTIONS } from "../lib/logger.js";
 import type { AuthUser } from "../middlewares/auth.js";
 import type { Role } from "../config/roles.js";
-import { sendWelcomeEmail } from "../emails/index.js";
+import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
+import { createCode, verifyCode } from "../services/twofa.js";
 
-const SESSION_DURATION_MS = 60 * 60 * 1000; // 1h, comme le JWT
+const SESSION_DURATION_MS = 60 * 60 * 1000;
+const PENDING_2FA_DURATION_MS = 10 * 60 * 1000;
 
 const cookieOptions = {
   httpOnly: true,
@@ -17,7 +19,6 @@ const cookieOptions = {
   path: "/",
 };
 
-// Crée le JWT et le dépose dans un cookie httpOnly (utilisé par login ET register)
 function openSession(res: Response, user: { id: number; role: string }) {
   const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, {
     expiresIn: "1h",
@@ -25,7 +26,13 @@ function openSession(res: Response, user: { id: number; role: string }) {
   res.cookie("token", token, { ...cookieOptions, maxAge: SESSION_DURATION_MS });
 }
 
-// Lit le token du cookie sans bloquer la requête (utile pour la déconnexion)
+function pending_2FA(res: Response, user: { id: number }) {
+  const token = jwt.sign({id: user.id, purpose: "2fa"}, process.env.JWT_SECRET!, {
+    expiresIn: "10m",
+  });
+  res.cookie("pending_2fa", token, { ...cookieOptions, maxAge: PENDING_2FA_DURATION_MS });
+}
+
 function readSessionUser(req: Request): AuthUser | null {
   const token = (req.cookies as Record<string, string> | undefined)?.token;
   if (!token) return null;
@@ -37,7 +44,18 @@ function readSessionUser(req: Request): AuthUser | null {
   }
 }
 
-// fonction login
+function readPending2FA(req: Request): number | null {
+  const token = (req.cookies as Record<string, string> | undefined)?.pending_2fa;
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET!) as { id: number; purpose?: string };
+    if (payload.purpose !== "2fa") return null;
+    return payload.id;
+  } catch {
+    return null;
+  }
+}
+
 export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body ?? {};
@@ -64,20 +82,119 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ error: "Identifiants incorrects." });
     }
 
-    openSession(res, user);
-    await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id);
+    const result = await createCode(user.id);
+    if (result.status === "ok") {
+      const mail = await send2FACodeEmail(user.email, result.code);
+      if (!mail.ok) {
+        console.error("[login] code 2FA non envoyé :", mail.error);
+        return res.status(500).json({ error: "Impossible d'envoyer le code." });
+      }
+      await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
+    }
 
-    return res.status(200).json({
-      message: "Connecté",
-      user: { id: user.id, pseudo: user.pseudo, email: user.email, role: user.role },
-    });
+    pending_2FA(res, user);
+
+    return res.status(200).json({ twoFactorRequired: true });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Erreur interne du serveur" });
   }
 }
 
-// fonction register : crée le compte puis connecte directement l'utilisateur
+export async function verify2FA(req: Request, res: Response) {
+  try {
+    const userId = readPending2FA(req);
+    if (userId === null) {
+      return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
+    }
+
+    const { code } = req.body ?? {};
+    if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: "Le code doit contenir 6 chiffres." });
+    }
+
+    const status = await verifyCode(userId, code);
+
+    if (status === "tooManyRequest") {
+      res.clearCookie("pending_2fa", cookieOptions);
+      await logAccess(req, ACCESS_ACTIONS.CODE_2FA_INVALIDE, userId, {
+        succes: false,
+        details: "trop de tentatives",
+      });
+      return res.status(429).json({ error: "Trop de tentatives. Reconnectez-vous." });
+    }
+
+    if (status === "expired") {
+      return res.status(401).json({ error: "Code expiré, demandez-en un nouveau." });
+    }
+
+    if (status === "invalid") {
+      await logAccess(req, ACCESS_ACTIONS.CODE_2FA_INVALIDE, userId, { succes: false });
+      return res.status(401).json({ error: "Code incorrect." });
+    }
+
+    const user = await prisma.comptes__users.findUnique({
+      where: { id: userId },
+      select: { id: true, pseudo: true, email: true, role: true },
+    });
+    if (!user) {
+      res.clearCookie("pending_2fa", cookieOptions);
+      return res.status(401).json({ error: "Compte introuvable." });
+    }
+
+    res.clearCookie("pending_2fa", cookieOptions);
+    openSession(res, user);
+
+    await logAccess(req, ACCESS_ACTIONS.CODE_2FA_VALIDE, user.id);
+    await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id);
+
+    return res.status(200).json({ message: "Connecté", user });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+}
+
+export async function resend2FA(req: Request, res: Response) {
+  try {
+    const userId = readPending2FA(req);
+    if (userId === null) {
+      return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
+    }
+
+    const user = await prisma.comptes__users.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true },
+    });
+    if (!user) {
+      res.clearCookie("pending_2fa", cookieOptions);
+      return res.status(401).json({ error: "Compte introuvable." });
+    }
+
+    const result = await createCode(user.id);
+    if (result.status === "tooSoon") {
+      return res.status(429).json({
+        error: `Patientez ${result.retryAfterSec} s avant de redemander un code.`,
+        retryAfterSec: result.retryAfterSec,
+      });
+    }
+
+    const mail = await send2FACodeEmail(user.email, result.code);
+    if (!mail.ok) {
+      console.error("[resend2FA] code 2FA non envoyé :", mail.error);
+      return res.status(500).json({ error: "Impossible d'envoyer le code." });
+    }
+
+    pending_2FA(res, user);
+    await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
+
+    return res.status(200).json({ message: "Un nouveau code vous a été envoyé." });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+}
+
 export async function register(req: Request, res: Response) {
   try {
     const { pseudo, email, password } = req.body ?? {};
@@ -96,7 +213,6 @@ export async function register(req: Request, res: Response) {
       select: { id: true, pseudo: true, email: true, role: true },
     });
 
-    // Connexion automatique après l'inscription
     openSession(res, user);
 
     await logAccess(req, ACCESS_ACTIONS.INSCRIPTION, user.id, {
@@ -124,10 +240,10 @@ export async function register(req: Request, res: Response) {
   }
 }
 
-// fonction logout
 export async function logout(req: Request, res: Response) {
   const sessionUser = readSessionUser(req);
   res.clearCookie("token", cookieOptions);
+  res.clearCookie("pending_2fa", cookieOptions);
 
   if (sessionUser) {
     await logAccess(req, ACCESS_ACTIONS.DECONNEXION, sessionUser.id);
@@ -135,7 +251,6 @@ export async function logout(req: Request, res: Response) {
   return res.status(200).json({ message: "Déconnexion réussie" });
 }
 
-// fonction /me
 export async function me(_req: Request, res: Response) {
   try {
     if (!res.locals.user) {
