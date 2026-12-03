@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import type { CatalogProduct } from '../../types/shop'
 import { formatTokens } from '../../utils/format'
 import { Button } from '../ui/Button'
@@ -11,13 +10,12 @@ type ProductCardProps = {
   categoryName: string | null
   note?: string
   canLike: boolean
-  canBuy: boolean
   pending: boolean
   onLike: (product: CatalogProduct) => void
   onAdd: (product: CatalogProduct) => void
 }
 
-export function ProductCard({ product, categoryName, note, canLike, canBuy, pending, onLike, onAdd }: ProductCardProps) {
+export function ProductCard({ product, categoryName, note, canLike, pending, onLike, onAdd }: ProductCardProps) {
   const outOfStock = product.stock <= 0
   return (
     <article className="product-card" aria-labelledby={`product-${product.id}`}>
@@ -50,20 +48,14 @@ export function ProductCard({ product, categoryName, note, canLike, canBuy, pend
             disabled={!canLike}
             onToggle={() => onLike(product)}
           />
-          {canBuy ? (
-            <Button
-              size="sm"
-              onClick={() => onAdd(product)}
-              disabled={outOfStock || pending}
-              aria-label={`Ajouter ${product.nom} au panier`}
-            >
-              Ajouter
-            </Button>
-          ) : (
-            <Link to="/login" className="btn btn--ghost btn--sm" aria-label={`Se connecter pour acheter ${product.nom}`}>
-              Se connecter
-            </Link>
-          )}
+          <Button
+            size="sm"
+            onClick={() => onAdd(product)}
+            disabled={outOfStock || pending}
+            aria-label={`Ajouter ${product.nom} au panier`}
+          >
+            Ajouter
+          </Button>
         </div>
       </div>
     </article>

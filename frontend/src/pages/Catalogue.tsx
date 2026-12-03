@@ -59,7 +59,7 @@ function categoryOptions(data: CatalogData): ChipOption<string>[] {
 
 export function Catalogue() {
   const { user } = useAuth()
-  const { addItem, canUseCart } = useCart()
+  const { addItem } = useCart()
   const canLike = hasPermission(user?.role, 'products:like')
   const [category, setCategory] = useState('all')
   const [sort, setSort] = useState<SortKey>('likes')
@@ -176,7 +176,6 @@ export function Catalogue() {
                       categoryName={categoryName(product.id_categorie)}
                       note={notes.get(product.id)}
                       canLike={canLike}
-                      canBuy={canUseCart}
                       pending={pendingId === product.id}
                       onLike={handleLike}
                       onAdd={handleAdd}

@@ -27,6 +27,7 @@ import { PageLayout } from "../components/layout/PageLayout.tsx";
 import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
 import { AdminLayout } from "../components/layout/AdminLayout.tsx";
 import { RequireAuth } from "../components/guards/RequireAuth.tsx";
+import { panierAction } from "./panierAction.ts";
 
 export const router = createBrowserRouter([
   {
@@ -44,14 +45,7 @@ export const router = createBrowserRouter([
     element: <PageLayout />,
     children: [
       { path: "/catalogue", element: <Catalogue /> },
-      {
-        path: "/panier",
-        element: (
-          <RequireAuth permission="cart:use">
-            <Panier />
-          </RequireAuth>
-        ),
-      },
+      { path: "/panier", element: <Panier />, action: panierAction },
       {
         path: "/commande/livraison",
         element: (
