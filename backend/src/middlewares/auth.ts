@@ -45,4 +45,23 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     }
 }
 
+export function optionalAuth(req: Request, res: Response, next: NextFunction): void {
+    const cookieToken = (req.cookies as Record<string, string> | undefined)?.token;
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
+    const token = cookieToken ?? bearerToken;
+
+    if (token) {
+        try {
+            const payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthUser;
+            const user: AuthUser = { id: payload.id, role: payload.role };
+            res.locals.user = user;
+            req.user = user;
+        } catch {
+            res.clearCookie("token");
+        }
+    }
+    next();
+}
+
 export const authenticate = requireAuth;
