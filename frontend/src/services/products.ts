@@ -25,3 +25,18 @@ export async function getProducts(): Promise<Product[]> {
   if (!response.ok) throw new Error('Impossible de charger les produits');
   return response.json()
 }
+
+export async function toggleProductLike(productId: number): Promise<LikeResponse> {
+  const response = await fetch(`${API_URL}/products/${productId}/like`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (response.status === 401) {
+    throw new Error("UNAUTHORIZED");
+  }
+  if (!response.ok) {
+    throw new Error("impossible d'enregister votre vote")
+  }
+  return response.json()
+}
