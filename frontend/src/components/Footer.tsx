@@ -8,8 +8,6 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer__inner">
-        <p className="footer__brand">Comptoir des Cendres</p>
-
         <nav aria-label="Liens du pied de page">
           <ul className="footer__links">
             <li>

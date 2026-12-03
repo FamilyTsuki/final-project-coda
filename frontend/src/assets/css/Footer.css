@@ -22,14 +22,6 @@
   text-align: center;
 }
 
-.footer__brand {
-  margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #d4a83a;
-}
-
 .footer__links {
   display: flex;
   flex-wrap: wrap;
