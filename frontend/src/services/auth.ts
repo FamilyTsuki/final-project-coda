@@ -11,12 +11,6 @@ export class ApiRequestError extends Error {
     }
 }
 
-// MODE SIMULÉ : true tant que le backend 2FA du développeur A n'est pas fusionné.
-// À SUPPRIMER (avec tout ce qui l'utilise) avant la PR finale.
-const MOCK_2FA = true;
-let mockAttempts = 0;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 // Envoie un POST au backend, cookies inclus, avec une gestion d'erreur commune.
 async function postJson<T>(path: string, body?: unknown): Promise<T> {
     let response: Response;
@@ -80,7 +74,7 @@ export async function register(data: RegisterData): Promise<RegisterResponse> {
 }
 
 type LoginResponse = {
-    message: string;
+    message?: string;
     twoFactorRequired?: boolean; // true = un code a été envoyé, aller sur /verify
 }
 
@@ -99,9 +93,7 @@ export async function login(email: string, password: string):Promise<LoginRespon
     if (!response.ok) {
         throw new Error((data as ApiError).error || 'Connexion impossible');
     }
-    const result = data as LoginResponse;
-    // En mode simulé, on fait comme si le backend demandait un code
-    return MOCK_2FA ? { ...result, twoFactorRequired: true } : result;
+    return data as LoginResponse;
 }
 
 
@@ -109,27 +101,11 @@ type MessageResponse = { message: string };
 
 // Envoie le code saisi. Succès : le backend pose le cookie JWT (connecté).
 export async function verify2FA(code: string): Promise<MessageResponse> {
-    if (MOCK_2FA) {
-        await wait(500); // simule le temps de réponse, pour tester le blocage des boutons
-        if (code === "123456") {
-            mockAttempts = 0;
-            return { message: "Connecté" };
-        }
-        mockAttempts++;
-        if (mockAttempts > 5) {
-            throw new ApiRequestError("Trop de tentatives, reconnectez-vous.", 429);
-        }
-        throw new ApiRequestError("Code invalide ou expiré.", 401);
-    }
     return postJson<MessageResponse>("/verify-2fa", { code });
 }
 
 // Demande un nouveau code (le cookie temporaire suffit, pas de corps).
 export async function resend2FA(): Promise<MessageResponse> {
-    if (MOCK_2FA) {
-        await wait(500);
-        return { message: "Code renvoyé" };
-    }
     return postJson<MessageResponse>("/resend-2fa");
 }
 
