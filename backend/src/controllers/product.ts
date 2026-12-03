@@ -170,7 +170,17 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
         liked = true;
     }
 
-    res.json({ productId: produitId, liked: true });
+    //compter le total
+    const likesCount = await prisma.boutique__like.count({
+        where: { produit_id: produitId },
+    });
+
+    res.status(liked ? 201 : 200).json({
+        user_id: userId,
+        produitId: produitId,
+        liked,
+        likesCount,
+    });
 };
 
 // GET /api/products/:productID/price-history
