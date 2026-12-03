@@ -1,4 +1,5 @@
 import '../assets/css/Comptoir.css'
+import likeIcon from '../assets/images/like-steampunk.png'
 
 export interface CatalogItem {
   id: number
@@ -66,7 +67,8 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
                   aria-pressed={Boolean(item.liked)}
                   aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
                 >
-                  <span aria-hidden="true">👍</span>{''}
+                  <span aria-hidden="true">
+                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" /></span>{''}
                   <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button
