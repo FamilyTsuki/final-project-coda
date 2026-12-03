@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { Home } from "../pages/Home.tsx";
 import { Login } from "../pages/Login.tsx";
 import { Register } from "../pages/Register.tsx";
+import { Verify2FA } from "../pages/Verify2FA.tsx";
 import { Panier } from "../pages/Panier.tsx";
 import { Profil } from "../pages/Profil.tsx";
 import { MentionsLegales } from "../pages/MentionsLegales.tsx";
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/verify", element: <Verify2FA /> },
       { path: "/profil", element: <Profil /> },
       { path: "/mentions-legales", element: <MentionsLegales /> },
     ],
