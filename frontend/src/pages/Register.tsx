@@ -11,12 +11,18 @@ export function Register() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [consent, setConsent] = useState(false)
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (password !== confirmPassword) {
       setMessage('Les mots de passe ne correspondent pas')
+      return
+    }
+
+    if (!consent) {
+      setMessage('Vous devez accepter la charte et la politique de données pour créer un compte')
       return
     }
 
@@ -90,6 +96,24 @@ export function Register() {
               required
             />
           </div>
+
+          <label className="register__consent" htmlFor="register-consent">
+            <input
+              id="register-consent"
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              required
+            />
+            <span>
+              J&apos;accepte la charte de la colonie et l&apos;utilisation de mon pseudo et de mon
+              email pour gérer mon compte (voir les{' '}
+              <Link to="/mentions-legales#donnees" className="login__link">
+                mentions légales
+              </Link>
+              ).
+            </span>
+          </label>
 
           <button type="submit" className="login__submit">
             S&apos;inscrire
