@@ -146,6 +146,30 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
         return;
     }
 
+    //vérification dans la boutique
+    const existingLike = await prisma.boutique__like.findUnique({
+        where: {
+            user_id_produit_id: { user_id: userId, produit_id: produitId },
+        },
+    });
+    let liked: boolean;
+
+    //déjà liké 
+    if (existingLike) {
+        await prisma.boutique__like.delete({
+            where: {
+                user_id_produit_id: { user_id: userId, produit_id: produitId },
+            },
+        }),
+            liked = false;
+        //non liké
+    } else {
+        await prisma.boutique__like.create({
+            data: { user_id: userId, produit_id: produitId },
+        });
+        liked = true;
+    }
+
     res.json({ productId: produitId, liked: true });
 };
 
