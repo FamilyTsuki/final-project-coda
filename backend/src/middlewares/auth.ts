@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { Role } from "../config/roles.js";
+import { logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
 
 export interface AuthUser {
     id: number;
@@ -25,6 +26,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 
     const token = cookieToken ?? bearerToken;
     if (!token) {
+        void logSecurity(req, SECURITY_INCIDENTS.NON_AUTHENTIFIE, "aucun token fourni");
         res.status(401).json({ error: "Non connecté" });
         return;
     }
@@ -36,7 +38,9 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
         res.locals.user = user;
         req.user = user;
         next();
-    } catch {
+    } catch (error) {
+        const reason = error instanceof jwt.TokenExpiredError ? "token expiré" : "token invalide";
+        void logSecurity(req, SECURITY_INCIDENTS.SESSION_INVALIDE, reason);
         res.status(401).json({ error: "Session invalide ou expirée" });
     }
 }

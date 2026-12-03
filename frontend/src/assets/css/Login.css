@@ -1,0 +1,254 @@
+/* Police "machine à écrire" (à charger dans index.css ou index.html) :
+   @import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap'); */
+
+/* ===== MOBILE FIRST ===== */
+.login {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  /* haut : laisse la place au bouton du menu (fixe, en haut à droite) */
+  padding: 5rem 1rem 2rem;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: #f1dfc0;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  /* Fond temporaire, remplacé par les décors (engrenages...) */
+  background: linear-gradient(to bottom, #2a1a0e 0%, #130d09 60%, #0e0906 100%);
+}
+
+/* Calque réservé à la personne qui fait les décors */
+.login__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Carte */
+.login__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
+  background: #1c1510;
+  border: 2px solid #b8651e;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.login__eyebrow {
+  margin: 0;
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: #d9904a;
+}
+
+.login__title {
+  margin: 0.25rem 0 0.75rem;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: #f6e7c8;
+}
+
+.login__subtitle {
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+/* Formulaire */
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 1.75rem;
+}
+
+.login__field label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.7rem;
+}
+
+.login__field input {
+  width: 100%;
+  padding: 0.8rem 0.75rem;
+  box-sizing: border-box;
+  background: #0f0a07;
+  border: 1px solid #5a3a20;
+  color: #f1dfc0;
+  font-family: inherit;
+  font-size: 1rem; /* 16px : évite le zoom automatique sur iOS */
+}
+
+.login__field input:focus {
+  outline: none;
+  border-color: #f6e7c8;
+  box-shadow: 0 0 0 1px #f6e7c8;
+}
+
+/* Champ mot de passe + bouton "Afficher" */
+.login__password {
+  position: relative;
+}
+
+.login__password input {
+  padding-right: 5.5rem;
+}
+
+.login__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  padding: 0.25rem;
+  background: none;
+  border: none;
+  color: #c8b693;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.login__toggle:hover {
+  color: #f6e7c8;
+}
+
+/* Se souvenir + mot de passe oublié */
+.login__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+.login__remember {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.login__remember input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: #d4a83a;
+}
+
+/* Liens (boutons ou <a>) soulignés en doré */
+.login__link {
+  padding: 0 0.25rem 0.2rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #8a6a2a;
+  color: #e8c36a;
+  font-family: inherit;
+  font-size: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.login__link:hover {
+  color: #f6e7c8;
+  border-bottom-color: #d4a83a;
+}
+
+/* Boutons principaux */
+.login__submit,
+.login__guest {
+  display: block;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  box-sizing: border-box;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.login__submit {
+  background: #cda03c;
+  border: none;
+  color: #2a1a0a;
+}
+
+.login__submit:hover:not(:disabled) {
+  background: #e0b34a;
+}
+
+.login__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.login__guest {
+  background: transparent;
+  border: 1px solid #d4a83a;
+  color: #f1dfc0;
+  font-size: 0.85rem;
+}
+
+.login__guest:hover {
+  background: rgba(212, 168, 58, 0.15);
+}
+
+/* Message de retour */
+.login__message {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #6fcf6f;
+}
+
+.login__message--error {
+  color: #e0705c;
+}
+
+/* Séparateur "ou" */
+.login__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  font-size: 0.7rem;
+}
+
+.login__divider::before,
+.login__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #4a3520;
+}
+
+.login__footer {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+/* ===== PC ===== */
+@media (min-width: 900px) {
+  .login {
+    padding-top: 2rem;
+  }
+
+  .login__card {
+    max-width: 26rem;
+    padding: 2.5rem 2.25rem;
+  }
+
+  .login__title {
+    font-size: 2rem;
+  }
+}

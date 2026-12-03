@@ -159,7 +159,8 @@ CREATE TABLE IF NOT EXISTS `comptes__code_2fa` (
   `user_id` int NOT NULL,
   `code` varchar(100) NOT NULL,
   `date_envoie` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `utilise` tinyint(1) NOT NULL DEFAULT '0'
+  `utilise` tinyint(1) NOT NULL DEFAULT '0',
+  `tentatives` int NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -168,9 +169,55 @@ CREATE TABLE IF NOT EXISTS `comptes__code_2fa` (
 CREATE TABLE IF NOT EXISTS `comptes__logs_acces` (
   `id` int NOT NULL,
   `user_id` int DEFAULT NULL COMMENT 'NULL si tentative avec un email inconnu',
-  `action` varchar(100) NOT NULL,
+  `action` varchar(100) NOT NULL COMMENT 'inscription, connexion, déconnexion, 2FA...',
+  `succes` tinyint(1) NOT NULL DEFAULT '1' COMMENT '0 = tentative échouée',
+  `adress_ip` varchar(255) NOT NULL,
+  `user_agent` varchar(255) DEFAULT NULL,
+  `details` varchar(255) DEFAULT NULL,
+  `date_action` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `comptes__logs_securite`
+-- Incidents de sécurité : accès refusé (403), non authentifié / session invalide (401)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `comptes__logs_securite` (
+  `id` int NOT NULL,
+  `user_id` int DEFAULT NULL COMMENT 'NULL si visiteur non authentifié',
+  `type_incident` varchar(50) NOT NULL COMMENT 'NON_AUTHENTIFIE, SESSION_INVALIDE, ACCES_REFUSE',
+  `methode` varchar(10) NOT NULL,
+  `route` varchar(255) NOT NULL,
+  `adress_ip` varchar(255) NOT NULL,
+  `details` varchar(255) DEFAULT NULL,
+  `date_incident` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `comptes__logs_actions`
+-- Journal d'audit des actions du back-office (éditeurs / administrateurs)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `comptes__logs_actions` (
+  `id` int NOT NULL,
+  `user_id` int DEFAULT NULL COMMENT 'auteur de l''action, NULL si compte supprimé',
+  `action` varchar(50) NOT NULL COMMENT 'CREATION, MODIFICATION, SUPPRESSION, CHANGEMENT_ROLE...',
+  `entite` varchar(50) NOT NULL COMMENT 'produit, utilisateur, code_promo, commande...',
+  `entite_id` int DEFAULT NULL,
+  `details` text COMMENT 'JSON décrivant le changement',
   `adress_ip` varchar(255) NOT NULL,
   `date_action` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `boutique__historique_commandes`
+-- Historique des changements de statut d'une commande (traçabilité du troc)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `boutique__historique_commandes` (
+  `id` int NOT NULL,
+  `commande_id` int NOT NULL,
+  `user_id` int DEFAULT NULL COMMENT 'auteur du changement, NULL si système',
+  `ancien_statut` varchar(50) DEFAULT NULL COMMENT 'NULL à la création de la commande',
+  `nouveau_statut` varchar(50) NOT NULL,
+  `date_changement` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -252,7 +299,24 @@ ALTER TABLE `comptes__code_2fa`
 
 ALTER TABLE `comptes__logs_acces`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_logs_acces_user` (`user_id`);
+  ADD KEY `fk_logs_acces_user` (`user_id`),
+  ADD KEY `idx_logs_acces_date` (`date_action`);
+
+ALTER TABLE `comptes__logs_securite`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_logs_securite_user` (`user_id`),
+  ADD KEY `idx_logs_securite_type_date` (`type_incident`,`date_incident`);
+
+ALTER TABLE `comptes__logs_actions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_logs_actions_user` (`user_id`),
+  ADD KEY `idx_logs_actions_entite` (`entite`,`entite_id`),
+  ADD KEY `idx_logs_actions_date` (`date_action`);
+
+ALTER TABLE `boutique__historique_commandes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_hist_commandes_commande_date` (`commande_id`,`date_changement`),
+  ADD KEY `fk_hist_commandes_user` (`user_id`);
 
 ALTER TABLE `comptes__users`
   ADD PRIMARY KEY (`id`),
@@ -297,6 +361,15 @@ ALTER TABLE `comptes__code_2fa`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `comptes__logs_acces`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `comptes__logs_securite`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `comptes__logs_actions`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `boutique__historique_commandes`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `comptes__users`
@@ -346,6 +419,16 @@ ALTER TABLE `comptes__code_2fa`
 
 ALTER TABLE `comptes__logs_acces`
   ADD CONSTRAINT `fk_logs_acces_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `comptes__logs_securite`
+  ADD CONSTRAINT `fk_logs_securite_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `comptes__logs_actions`
+  ADD CONSTRAINT `fk_logs_actions_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `boutique__historique_commandes`
+  ADD CONSTRAINT `fk_hist_commandes_commande` FOREIGN KEY (`commande_id`) REFERENCES `boutique__commandes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_hist_commandes_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 COMMIT;
 

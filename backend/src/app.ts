@@ -1,11 +1,14 @@
-import express from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
 import authRouter from "./routes/auth.js";
 import productRouter from "./routes/product.js";
+import adminRouter from "./routes/admin.js"
+import chatRouter from "./routes/chat.js"
 import cookieParser from "cookie-parser";
 
 const app = express();
 
+// Middleware
 app.use(cors({
   origin: process.env.FRONT_URL || "http://localhost:5173",
   credentials: true,
@@ -16,9 +19,19 @@ app.use(cookieParser());
 // Routes
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/chat", chatRouter)
 
+// Route 404
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({ error: "Route introuvable" });
+});
 
+// Gestion des erreurs 500
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ error: "Erreur interne du serveur" });
+});
 
-// Gestion des erreurs
 
 export default app;
