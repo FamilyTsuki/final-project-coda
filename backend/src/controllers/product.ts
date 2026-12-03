@@ -23,8 +23,24 @@ const parseId = (raw: string | string[] | undefined): number | null => {
 };
 
 // GET /api/products
-export const getProducts = async (_req: Request, res: Response): Promise<void> => {
-    const products = await prisma.boutique__produits.findMany();
+export const getProducts = async (req: Request, res: Response): Promise<void> => {
+    const userId = req.user?.id;
+    const products = await prisma.boutique__produits.findMany({
+        include: {
+            _count: { select: { boutique__like: true } },
+            boutique__like: userId ? { where: { user_id: userId }, select: { user_id: true } } : false,
+        },
+        orderBy: [
+            { boutique__like: { _count: "desc" } },
+            { id: "asc" },
+        ],
+    });
+
+    const formatted = products.map(({ _count, boutique__like, ...products }) => ({
+        ...products,
+        likesCount: _count.boutique__like,
+        likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
+    }));
     res.json(products);
 };
 
