@@ -93,7 +93,7 @@
 
 /* Menu qui ne contient que la pièce profil : pas de panneau,
    la pièce apparaît seule sous l'engrenage */
-.navbar__menu:has(.navbar__profile) {
+.navbar__menu:has(> li:only-child .navbar__profile) {
   left: auto;
   min-width: 0;
   padding: 0;
@@ -348,8 +348,8 @@
   }
 
   /* Sur PC, le bouton Connexion se suffit à lui-même : pas de panneau autour */
-  .navbar__menu:has(.navbar__login),
-  .navbar__menu:has(.navbar__profile) {
+  .navbar__menu:has(> li:only-child .navbar__login),
+  .navbar__menu:has(> li:only-child .navbar__profile) {
     padding: 0;
     background: none;
     border: none;
