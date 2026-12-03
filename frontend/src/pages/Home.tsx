@@ -41,6 +41,25 @@ export function Home() {
       navigate('/login')
       return
     }
+
+    try {
+      const result = await toggleProductLike(item.id)
+      setItems((prev) =>
+        prev
+          .map((p) =>
+            p.id === result.produit_id
+              ? { ...p, likes: result.likesCount, liked: result.liked }
+              : p,
+          )
+          .sort((a, b) => b.likes - a.likes),
+      )
+    } catch (err) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
+        navigate('/login')
+        return
+      }
+      setError("Impossible de liker ce produit pour le moment")
+    }
   }
 
   const handleAddToCart = (item: CatalogItem) => {
@@ -85,7 +104,7 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} />
+          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} onLike={handleLike} />
         )}
       </section>
 
