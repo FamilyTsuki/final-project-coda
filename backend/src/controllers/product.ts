@@ -1,25 +1,25 @@
-import type { Request, Response } from 'express';
-import { prisma } from '../lib/prisma.js';
+import type { Request, Response } from "express";
+import { prisma } from "../lib/prisma.js";
 import {
-    logAdminAction,
-    logJournal,
-    logPriceChange,
-    ADMIN_ACTIONS,
-    LOG_ENTITIES,
-} from '../lib/logger.js';
+  logAdminAction,
+  logJournal,
+  logPriceChange,
+  ADMIN_ACTIONS,
+  LOG_ENTITIES,
+} from "../lib/logger.js";
 
 interface ProductBody {
-    nom: string;
-    description?: string;
-    prix: number;
-    stock?: number;
-    id_categorie?: number | null;
+  nom: string;
+  description?: string;
+  prix: number;
+  stock?: number;
+  id_categorie?: number | null;
 }
 
 // Helper pour éviter de répéter la vérification d'ID dans chaque fonction
 const parseId = (raw: string | string[] | undefined): number | null => {
-    const id = Number(raw);
-    return Number.isInteger(id) && id > 0 ? id : null;
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
 };
 
 // GET /api/products
@@ -41,92 +41,115 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
         likesCount: _count.boutique__like,
         likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
     }));
-    res.json(products);
+    res.json(formatted);
 };
 
 // GET /api/products/:productID
 export const getProduct = async (req: Request, res: Response): Promise<void> => {
-    const id = parseId(req.params.productID);
-    if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
+  const id = parseId(req.params.productID);
+  if (!id) {
+    res.status(400).json({ message: "ID invalide" });
+    return;
+  }
 
-    const product = await prisma.boutique__produits.findUnique({ where: { id } });
-    if (!product) { res.status(404).json({ message: 'Produit introuvable' }); return; }
-    res.json(product);
+  const product = await prisma.boutique__produits.findUnique({ where: { id } });
+  if (!product) {
+    res.status(404).json({ message: "Produit introuvable" });
+    return;
+  }
+  res.json(product);
 };
 
 // POST /api/products
 export const createProduct = async (req: Request, res: Response): Promise<void> => {
-    const { nom, description, prix, stock = 0, id_categorie = null } = req.body as ProductBody;
-    if (!nom || prix == null || prix < 0) {
-        res.status(400).json({ message: 'Champs "nom" et "prix" requis' });
-        return;
-    }
+  const { nom, description, prix, stock = 0, id_categorie = null } = req.body as ProductBody;
+  if (!nom || prix == null || prix < 0) {
+    res.status(400).json({ message: 'Champs "nom" et "prix" requis' });
+    return;
+  }
 
-    const product = await prisma.boutique__produits.create({ data: { nom, description, prix, stock, id_categorie } });
+  const product = await prisma.boutique__produits.create({
+    data: { nom, description, prix, stock, id_categorie },
+  });
 
-    await logAdminAction(req, {
-        action: ADMIN_ACTIONS.CREATION,
-        entite: LOG_ENTITIES.PRODUIT,
-        entiteId: product.id,
-        details: { nom, prix, stock, id_categorie },
-    });
-    await logJournal(`Nouvel arrivage au comptoir : « ${product.nom} ».`, req.user?.id);
+  await logAdminAction(req, {
+    action: ADMIN_ACTIONS.CREATION,
+    entite: LOG_ENTITIES.PRODUIT,
+    entiteId: product.id,
+    details: { nom, prix, stock, id_categorie },
+  });
+  await logJournal(`Nouvel arrivage au comptoir : « ${product.nom} ».`, req.user?.id);
 
-    res.status(201).json(product);
+  res.status(201).json(product);
 };
 
 // PUT /api/products/:productID
 export const updateProduct = async (req: Request, res: Response): Promise<void> => {
-    const id = parseId(req.params.productID);
-    if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
+  const id = parseId(req.params.productID);
+  if (!id) {
+    res.status(400).json({ message: "ID invalide" });
+    return;
+  }
 
-    const before = await prisma.boutique__produits.findUnique({ where: { id } });
-    if (!before) { res.status(404).json({ message: 'Produit introuvable' }); return; }
+  const before = await prisma.boutique__produits.findUnique({ where: { id } });
+  if (!before) {
+    res.status(404).json({ message: "Produit introuvable" });
+    return;
+  }
 
-    const product = await prisma.boutique__produits.update({ where: { id }, data: req.body });
+  const product = await prisma.boutique__produits.update({
+    where: { id },
+    data: req.body,
+  });
 
-    // Liste uniquement les champs réellement modifiés
-    const changes: Record<string, { avant: unknown; apres: unknown }> = {};
-    for (const key of Object.keys(product) as (keyof typeof product)[]) {
-        if (before[key] !== product[key]) changes[key] = { avant: before[key], apres: product[key] };
-    }
+  // Liste uniquement les champs réellement modifiés
+  const changes: Record<string, { avant: unknown; apres: unknown }> = {};
+  for (const key of Object.keys(product) as (keyof typeof product)[]) {
+    if (before[key] !== product[key]) changes[key] = { avant: before[key], apres: product[key] };
+  }
 
-    if (Object.keys(changes).length > 0) {
-        await logAdminAction(req, {
-            action: ADMIN_ACTIONS.MODIFICATION,
-            entite: LOG_ENTITIES.PRODUIT,
-            entiteId: id,
-            details: changes,
-        });
-    }
-    await logPriceChange({
-        produitId: id,
-        ancienPrix: before.prix,
-        nouveauPrix: product.prix,
-        userId: req.user?.id,
+  if (Object.keys(changes).length > 0) {
+    await logAdminAction(req, {
+      action: ADMIN_ACTIONS.MODIFICATION,
+      entite: LOG_ENTITIES.PRODUIT,
+      entiteId: id,
+      details: changes,
     });
+  }
+  await logPriceChange({
+    produitId: id,
+    ancienPrix: before.prix,
+    nouveauPrix: product.prix,
+    userId: req.user?.id,
+  });
 
-    res.json(product);
+  res.json(product);
 };
 
 // DELETE /api/products/:productID
 export const deleteProduct = async (req: Request, res: Response): Promise<void> => {
-    const id = parseId(req.params.productID);
-    if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
+  const id = parseId(req.params.productID);
+  if (!id) {
+    res.status(400).json({ message: "ID invalide" });
+    return;
+  }
 
-    const product = await prisma.boutique__produits.findUnique({ where: { id } });
-    if (!product) { res.status(404).json({ message: 'Produit introuvable' }); return; }
+  const product = await prisma.boutique__produits.findUnique({ where: { id } });
+  if (!product) {
+    res.status(404).json({ message: "Produit introuvable" });
+    return;
+  }
 
-    await prisma.boutique__produits.delete({ where: { id } });
+  await prisma.boutique__produits.delete({ where: { id } });
 
-    await logAdminAction(req, {
-        action: ADMIN_ACTIONS.SUPPRESSION,
-        entite: LOG_ENTITIES.PRODUIT,
-        entiteId: id,
-        details: { nom: product.nom, prix: product.prix, stock: product.stock },
-    });
+  await logAdminAction(req, {
+    action: ADMIN_ACTIONS.SUPPRESSION,
+    entite: LOG_ENTITIES.PRODUIT,
+    entiteId: id,
+    details: { nom: product.nom, prix: product.prix, stock: product.stock },
+  });
 
-    res.status(204).send();
+  res.status(204).send();
 };
 
 // POST /api/products/:productID/like
@@ -160,8 +183,8 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
             where: {
                 user_id_produit_id: { user_id: userId, produit_id: produitId },
             },
-        }),
-            liked = false;
+        });
+        liked = false;
         //non liké
     } else {
         await prisma.boutique__like.create({
@@ -177,7 +200,7 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
 
     res.status(liked ? 201 : 200).json({
         user_id: userId,
-        produitId: produitId,
+        produit_id: produitId,
         liked,
         likesCount,
     });
@@ -185,9 +208,15 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
 
 // GET /api/products/:productID/price-history
 export const getProductPriceHistory = async (req: Request, res: Response): Promise<void> => {
-    const id = parseId(req.params.productID);
-    if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
+  const id = parseId(req.params.productID);
+  if (!id) {
+    res.status(400).json({ message: "ID invalide" });
+    return;
+  }
 
-    const history = await prisma.boutique__historique_prix.findMany({ where: { produit_id: id }, orderBy: { date_changement: 'desc' } });
-    res.json(history);
+  const history = await prisma.boutique__historique_prix.findMany({
+    where: { produit_id: id },
+    orderBy: { date_changement: "desc" },
+  });
+  res.json(history);
 };

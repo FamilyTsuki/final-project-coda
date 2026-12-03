@@ -46,8 +46,15 @@ export type CartLine = {
   tendance?: number
 }
 
-export type Cart = {
-  lignes: CartLine[]
+export type ServerCart = {
+  items: CartLine[]
+  total: number
+  totalItems: number
+}
+
+export type GuestCartEntry = {
+  produit_id: number
+  quantite: number
 }
 
 export type AppliedDiscount = {

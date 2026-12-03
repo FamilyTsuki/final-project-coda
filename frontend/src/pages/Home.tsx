@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
-import { getProducts } from '../services/products'
+import { getProducts, toggleProductLike } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
+import { useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
-  const { addItem, canUseCart } = useCart()
+  const { addItem } = useCart()
+  const { hash } = useLocation()
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
   useEffect(() => {
     getProducts()
@@ -23,12 +28,39 @@ export function Home() {
             description: p.description ?? '',
             price: p.prix,
             trend: 0, // pas encore dans l'API
-            likes: 0, // pas encore dans l'API
+            likes: p.likesCount ?? 0,
+            liked: p.likedByMe ?? false,
           })),
         ),
       )
       .catch((err: Error) => setError(err.message))
-  }, [])
+  }, [user])
+
+  //redirection login (invité)
+  const handleLike = async (item: CatalogItem) => {
+    if (!user || user.role === 'invite') {
+      navigate('/login')
+      return
+    }
+
+    try {
+      const result = await toggleProductLike(item.id)
+      setItems((prev) =>
+        prev.map((p) =>
+          p.id === result.produit_id
+            ? { ...p, likes: result.likesCount, liked: result.liked }
+            : p,
+        )
+          .sort((a, b) => b.likes - a.likes),
+      )
+    } catch (err) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
+        navigate('/login')
+        return
+      }
+      setError("Impossible de liker ce produit pour le moment")
+    }
+  }
 
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
@@ -36,6 +68,13 @@ export function Home() {
       .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
+
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }, [hash])
 
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -72,10 +111,9 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} />
+          <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
         )}
       </section>
-
     </div>
   )
 }

@@ -154,3 +154,67 @@
   outline: 2px solid #f1dfc0;
   outline-offset: 2px;
 }
+
+.comptoir__like-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.comptoir__like {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #8a6a2a;
+  background: transparent;
+  color: inherit;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.comptoir__like:hover {
+  border-color: #d4a83a;
+  background: rgba(212, 168, 58, 0.12);
+}
+
+.comptoir__like:active {
+  transform: scale(0.94);
+}
+
+.comptoir__like--on {
+  border-color: #f0c24b;
+  background: rgba(212, 168, 58, 0.3);
+  color: #ffd970;
+  box-shadow: 0 0 8px rgba(212, 168, 58, 0.35);
+}
+
+.comptoir__like--on .comptoir__like-icon {
+  animation: like-pop 0.35s ease;
+}
+
+@keyframes like-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.35) rotate(-10deg);
+  }
+
+  70% {
+    transform: scale(0.92) rotate(4deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .comptoir__like,
+  .comptoir__like--on .comptoir__like-icon {
+    transition: none;
+    animation: none;
+  }
+}
