@@ -6,12 +6,15 @@ export interface CatalogItem {
   description: string
   price: number
   trend: number
+  likes: number
+  liked?: boolean
   image?: string
 }
 
 interface ComptoirProps {
   items?: CatalogItem[]
   onAddToCart?: (item: CatalogItem) => void
+  onLike?: (item: CatalogItem) => void
 }
 
 function trendLabel(trend: number) {
@@ -20,7 +23,7 @@ function trendLabel(trend: number) {
   return { icon: '■', text: 'stable', cls: 'flat' }
 }
 
-export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
+export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   return (
     <div className="comptoir">
       {/*
@@ -56,8 +59,15 @@ export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
               </div>
 
               <div className="comptoir__actions">
-                <button type="button" className="comptoir__like">
-                  <span aria-hidden="true">👍</span>
+                <button
+                  type="button"
+                  className={`comptoir__like ${item.liked ? 'comptoir__like--active' : ''}`}
+                  onClick={() => onLike?.(item)}
+                  aria-pressed={Boolean(item.liked)}
+                  aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
+                >
+                  <span aria-hidden="true">👍</span>{''}
+                  <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button
                   type="button"

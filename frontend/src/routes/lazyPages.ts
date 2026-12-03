@@ -2,6 +2,7 @@ import { lazy } from "react";
 
 export const Login = lazy(() => import("../pages/Login.tsx").then((m) => ({ default: m.Login })));
 export const Register = lazy(() => import("../pages/Register.tsx").then((m) => ({ default: m.Register })));
+export const Verify2FA = lazy(() => import("../pages/Verify2FA.tsx").then((m) => ({ default: m.Verify2FA })));
 export const Profil = lazy(() => import("../pages/Profil.tsx").then((m) => ({ default: m.Profil })));
 export const MentionsLegales = lazy(() => import("../pages/MentionsLegales.tsx").then((m) => ({ default: m.MentionsLegales })));
 export const Panier = lazy(() => import("../pages/Panier.tsx").then((m) => ({ default: m.Panier })));

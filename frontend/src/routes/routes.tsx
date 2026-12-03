@@ -7,6 +7,7 @@ import { RequireAuth } from "../components/guards/RequireAuth.tsx";
 import {
   Login,
   Register,
+  Verify2FA,
   Profil,
   MentionsLegales,
   Panier,
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/verify", element: <Verify2FA /> },
       { path: "/profil", element: <Profil /> },
       { path: "/mentions-legales", element: <MentionsLegales /> },
     ],

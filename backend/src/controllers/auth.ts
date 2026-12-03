@@ -6,6 +6,7 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { logAccess, logJournal, ACCESS_ACTIONS } from "../lib/logger.js";
 import type { AuthUser } from "../middlewares/auth.js";
 import type { Role } from "../config/roles.js";
+import { sendWelcomeEmail } from "../emails/index.js";
 
 const SESSION_DURATION_MS = 60 * 60 * 1000; // 1h, comme le JWT
 
@@ -102,6 +103,12 @@ export async function register(req: Request, res: Response) {
       details: "connexion automatique après inscription",
     });
     await logJournal(`Un nouveau survivant, ${user.pseudo}, a rejoint la colonie.`, user.id);
+
+    void sendWelcomeEmail(user.pseudo, user.email).then((result) => {
+      if (!result.ok) {
+        console.error("[register] email de bienvenue non envoyé :", result.error);
+      }
+    });
 
     return res.status(201).json({ message: "Compte créé", user });
   } catch (error) {
