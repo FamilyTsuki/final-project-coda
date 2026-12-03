@@ -5,7 +5,6 @@
 .legal {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   color: #f1dfc0;
   font-family: 'Special Elite', 'Courier New', monospace;
   background: linear-gradient(to bottom, #2a1a0e 0%, #130d09 40%, #0e0906 100%);

@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { AUTH_URL } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
-import { BackButton } from '../components/BackButton'
 import '../assets/css/Profil.css'
 
 // Nom affiché et description de chaque rôle (repris de backend/src/config/roles.ts)
@@ -58,7 +57,6 @@ export function Profil() {
   if (!user) {
     return (
       <main className="profil">
-        <BackButton />
         <section className="profil__card">
           <h1 className="profil__title">Accès refusé</h1>
           <p className="profil__text">
@@ -82,7 +80,6 @@ export function Profil() {
     <main className="profil">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="profil__decor" aria-hidden="true" />
-      <BackButton />
 
       <section className="profil__card" aria-labelledby="profil-title">
         <p className="profil__eyebrow">PAPIERS D'IDENTITÉ</p>

@@ -23,29 +23,20 @@ import { AdminOrders } from "../pages/admin/AdminOrders.tsx";
 import { AdminDiscounts } from "../pages/admin/AdminDiscounts.tsx";
 import { AdminTelegraphe } from "../pages/admin/AdminTelegraphe.tsx";
 import { PageLayout } from "../components/layout/PageLayout.tsx";
+import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
 import { AdminLayout } from "../components/layout/AdminLayout.tsx";
 import { RequireAuth } from "../components/guards/RequireAuth.tsx";
 
 export const router = createBrowserRouter([
-    {
-    path: "/",
-    element: <Home />,
-  },
   {
-    path : "/login",
-    element : <Login />,
-  },
-  {
-    path : "/register",
-    element : <Register />,
-  },
-  {
-    path : "/profil",
-    element : <Profil/>,
-  },
-  {
-    path : "/mentions-legales",
-    element : <MentionsLegales />,
+    element: <HeaderLayout />,
+    children: [
+      { path: "/", element: <Home /> },
+      { path: "/login", element: <Login /> },
+      { path: "/register", element: <Register /> },
+      { path: "/profil", element: <Profil /> },
+      { path: "/mentions-legales", element: <MentionsLegales /> },
+    ],
   },
   {
     element: <PageLayout />,

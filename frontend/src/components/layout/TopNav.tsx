@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
@@ -8,6 +8,7 @@ import { MAIN_NAV } from '../../config/navigation'
 import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
+import '../../assets/css/ui.css'
 import '../../assets/css/layout.css'
 
 function SulfurPill() {
@@ -22,6 +23,22 @@ function SulfurPill() {
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
       <span aria-hidden="true">Soufre {text}</span>
+    </Link>
+  )
+}
+
+function CartLink({ count }: { count: number }) {
+  return (
+    <Link to="/panier" className="topnav__cart" aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}>
+      <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
+      <span className="topnav__cart-label" aria-hidden="true">
+        Panier
+      </span>
+      {count > 0 && (
+        <span className="topnav__count" aria-hidden="true">
+          {count}
+        </span>
+      )}
     </Link>
   )
 }
@@ -53,21 +70,30 @@ function UserArea() {
 export function TopNav() {
   const { count } = useCart()
   const location = useLocation()
+  const headerRef = useRef<HTMLElement>(null)
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === location.pathname
-  const setOpen = (value: boolean) => setOpenOn(value ? location.pathname : null)
 
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpenOn(null)
     }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpenOn(null)
+    }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
   }, [open])
 
+  const toggleLabel = `${open ? 'Fermer' : 'Ouvrir'} le menu${count > 0 ? `, ${count} article${count > 1 ? 's' : ''} au panier` : ''}`
+
   return (
-    <header className="topnav">
+    <header className="topnav" ref={headerRef}>
       <Link to="/" className="topnav__brand" aria-label="Le Comptoir des Cendres, retour à la surface">
         <GearIcon className="topnav__logo" />
         <span className="topnav__brand-text" aria-hidden="true">
@@ -79,36 +105,36 @@ export function TopNav() {
         type="button"
         className="topnav__toggle"
         aria-expanded={open}
-        aria-controls="topnav-links"
-        aria-label={open ? 'Fermer la navigation' : 'Ouvrir la navigation'}
-        onClick={() => setOpen(!open)}
+        aria-controls="topnav-menu"
+        aria-label={toggleLabel}
+        onClick={() => setOpenOn(open ? null : location.pathname)}
       >
         <i className={open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} aria-hidden="true" />
+        {!open && count > 0 && (
+          <span className="topnav__count topnav__count--toggle" aria-hidden="true">
+            {count}
+          </span>
+        )}
       </button>
 
-      <nav className={`topnav__nav${open ? ' topnav__nav--open' : ''}`} id="topnav-links" aria-label="Navigation principale">
-        <ul className="topnav__links">
-          {MAIN_NAV.map((item) => (
-            <li key={item.to}>
-              <NavLink to={item.to} end={item.end} className="topnav__link">
-                {item.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className={`topnav__menu${open ? ' topnav__menu--open' : ''}`} id="topnav-menu">
+        <nav className="topnav__nav" aria-label="Navigation principale">
+          <ul className="topnav__links">
+            {MAIN_NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink to={item.to} end={item.end} className="topnav__link">
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div className="topnav__tools">
-        <SulfurPill />
-        <Link to="/panier" className="topnav__cart" aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}>
-          <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
-          {count > 0 && (
-            <span className="topnav__cart-count" aria-hidden="true">
-              {count}
-            </span>
-          )}
-        </Link>
-        <UserArea />
+        <div className="topnav__tools">
+          <SulfurPill />
+          <CartLink count={count} />
+          <UserArea />
+        </div>
       </div>
     </header>
   )

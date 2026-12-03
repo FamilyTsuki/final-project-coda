@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import { TopNav } from './TopNav'
 import { AdminSidebar } from './AdminSidebar'
 import { RequireAuth } from '../guards/RequireAuth'
+import { Footer } from '../Footer'
 import '../../assets/css/layout.css'
 
 export function AdminLayout() {
@@ -18,6 +19,7 @@ export function AdminLayout() {
             <Outlet />
           </main>
         </div>
+        <Footer />
       </div>
     </RequireAuth>
   )
