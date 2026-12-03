@@ -23,15 +23,6 @@ const ROLES: Record<string, { label: string; description: string }> = {
   },
 }
 
-// Petit bouton rond en haut à gauche pour revenir à l'accueil
-function BackButton() {
-  return (
-    <Link to="/" className="profil__back" aria-label="Retour à l'accueil">
-      <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    </Link>
-  )
-}
-
 export function Profil() {
   const { user, loading, setUser } = useAuth()
   const navigate = useNavigate()
@@ -66,7 +57,6 @@ export function Profil() {
   if (!user) {
     return (
       <main className="profil">
-        <BackButton />
         <section className="profil__card">
           <h1 className="profil__title">Accès refusé</h1>
           <p className="profil__text">
@@ -90,7 +80,6 @@ export function Profil() {
     <main className="profil">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="profil__decor" aria-hidden="true" />
-      <BackButton />
 
       <section className="profil__card" aria-labelledby="profil-title">
         <p className="profil__eyebrow">PAPIERS D'IDENTITÉ</p>
