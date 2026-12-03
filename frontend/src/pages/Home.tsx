@@ -45,12 +45,11 @@ export function Home() {
     try {
       const result = await toggleProductLike(item.id)
       setItems((prev) =>
-        prev
-          .map((p) =>
-            p.id === result.produit_id
-              ? { ...p, likes: result.likesCount, liked: result.liked }
-              : p,
-          )
+        prev.map((p) =>
+          p.id === result.produit_id
+            ? { ...p, likes: result.likesCount, liked: result.liked }
+            : p,
+        )
           .sort((a, b) => b.likes - a.likes),
       )
     } catch (err) {
