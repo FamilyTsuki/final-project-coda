@@ -11,6 +11,11 @@ import { GearIcon } from '../ui/GearIcon'
 import '../../assets/css/ui.css'
 import '../../assets/css/layout.css'
 
+function isSectionActive(section: string, pathname: string, hash: string): boolean {
+  if (pathname !== '/') return false
+  return hash === `#${section}` || (hash === '' && section === 'comptoir')
+}
+
 function SulfurPill() {
   const { level } = useSulfur()
   const zone = level === null ? 'unknown' : sulfurZone(level)
@@ -120,13 +125,30 @@ export function TopNav() {
       <div className={`topnav__menu${open ? ' topnav__menu--open' : ''}`} id="topnav-menu">
         <nav className="topnav__nav" aria-label="Navigation principale">
           <ul className="topnav__links">
-            {MAIN_NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className="topnav__link">
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
+            {MAIN_NAV.map((item) => {
+              if (!item.section) {
+                return (
+                  <li key={item.to}>
+                    <NavLink to={item.to} end={item.end} className="topnav__link">
+                      {item.label}
+                    </NavLink>
+                  </li>
+                )
+              }
+              const active = isSectionActive(item.section, location.pathname, location.hash)
+              return (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className={`topnav__link${active ? ' active' : ''}`}
+                    aria-current={active ? 'location' : undefined}
+                    onClick={() => setOpenOn(null)}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </nav>
 

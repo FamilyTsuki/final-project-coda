@@ -1,33 +1,34 @@
-import { createBrowserRouter } from "react-router";
+import { Navigate, createBrowserRouter } from "react-router";
 import { Home } from "../pages/Home.tsx";
-import { Login } from "../pages/Login.tsx";
-import { Register } from "../pages/Register.tsx";
-import { Verify2FA } from "../pages/Verify2FA.tsx";
-import { Panier } from "../pages/Panier.tsx";
-import { Profil } from "../pages/Profil.tsx";
-import { MentionsLegales } from "../pages/MentionsLegales.tsx";
-import { Catalogue } from "../pages/Catalogue.tsx";
-import { Planning } from "../pages/Planning.tsx";
-import { Journal } from "../pages/Journal.tsx";
-import { Moniteur } from "../pages/Moniteur.tsx";
-import { Contact } from "../pages/Contact.tsx";
-import { NotFound } from "../pages/NotFound.tsx";
-import { Unauthorized } from "../pages/Unauthorized.tsx";
-import { Livraison } from "../pages/checkout/Livraison.tsx";
-import { Paiement } from "../pages/checkout/Paiement.tsx";
-import { Confirmation } from "../pages/checkout/Confirmation.tsx";
-import { Facture } from "../pages/checkout/Facture.tsx";
-import { AdminOverview } from "../pages/admin/AdminOverview.tsx";
-import { AdminUsers } from "../pages/admin/AdminUsers.tsx";
-import { AdminProducts } from "../pages/admin/AdminProducts.tsx";
-import { AdminOrders } from "../pages/admin/AdminOrders.tsx";
-import { AdminDiscounts } from "../pages/admin/AdminDiscounts.tsx";
-import { AdminTelegraphe } from "../pages/admin/AdminTelegraphe.tsx";
 import { PageLayout } from "../components/layout/PageLayout.tsx";
 import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
 import { AdminLayout } from "../components/layout/AdminLayout.tsx";
 import { RequireAuth } from "../components/guards/RequireAuth.tsx";
 import { panierAction } from "./panierAction.ts";
+import {
+  Login,
+  Register,
+  Verify2FA,
+  Profil,
+  MentionsLegales,
+  Panier,
+  Livraison,
+  Paiement,
+  Confirmation,
+  Facture,
+  Planning,
+  Journal,
+  Moniteur,
+  Contact,
+  NotFound,
+  Unauthorized,
+  AdminOverview,
+  AdminUsers,
+  AdminProducts,
+  AdminOrders,
+  AdminDiscounts,
+  AdminTelegraphe,
+} from "./lazyPages.ts";
 
 export const router = createBrowserRouter([
   {
@@ -44,7 +45,7 @@ export const router = createBrowserRouter([
   {
     element: <PageLayout />,
     children: [
-      { path: "/catalogue", element: <Catalogue /> },
+      { path: "/catalogue", element: <Navigate to={{ pathname: "/", hash: "comptoir" }} replace /> },
       { path: "/panier", element: <Panier />, action: panierAction },
       {
         path: "/commande/livraison",

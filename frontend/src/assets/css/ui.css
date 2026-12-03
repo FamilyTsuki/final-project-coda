@@ -27,7 +27,7 @@
   top: var(--space-2);
 }
 
-.page :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(.page, .site) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--brass-light);
   outline-offset: 2px;
 }

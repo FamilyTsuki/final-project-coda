@@ -4,6 +4,7 @@ export type NavItem = {
   to: string
   label: string
   end?: boolean
+  section?: string
 }
 
 export type AdminNavItem = NavItem & {
@@ -12,8 +13,7 @@ export type AdminNavItem = NavItem & {
 }
 
 export const MAIN_NAV: readonly NavItem[] = [
-  { to: '/', label: 'Le Comptoir', end: true },
-  { to: '/catalogue', label: 'Catalogue' },
+  { to: '/#comptoir', label: 'Le Comptoir', section: 'comptoir' },
   { to: '/planning', label: 'Planning' },
   { to: '/journal', label: 'Journal' },
   { to: '/moniteur', label: 'Moniteur' },
