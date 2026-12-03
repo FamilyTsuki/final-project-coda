@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiRequestError, resend2FA, verify2FA } from '../services/auth'
 import { useAuth } from '../context/AuthContext.tsx'
+import { redirectTarget } from '../utils/redirect'
 import '../assets/css/Verify2FA.css'
 
 const RESEND_DELAY = 60
 
 export function Verify2FA() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { refreshUser } = useAuth()
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -51,7 +53,7 @@ export function Verify2FA() {
     try {
       await verify2FA(code)
       await refreshUser() // met à jour l'utilisateur connecté (pour la Navbar)
-      navigate('/')
+      navigate(redirectTarget(location.state))
     } catch (err) {
       showError(err)
       setCode('')
