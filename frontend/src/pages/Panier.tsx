@@ -76,7 +76,7 @@ export function Panier() {
             </ul>
           )}
           <p className="checkout__back">
-            <Link to="/catalogue" className="text-link">
+            <Link to="/#comptoir" className="text-link">
               ‹ Continuer mes achats
             </Link>
           </p>

@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
+import { GearSpinner } from '../ui/GearSpinner'
 import { TopNav } from './TopNav'
 import { AdminSidebar } from './AdminSidebar'
 import { RequireAuth } from '../guards/RequireAuth'
@@ -16,7 +18,9 @@ export function AdminLayout() {
         <div className="admin-shell">
           <AdminSidebar />
           <main id="contenu-admin" className="admin-shell__main" tabIndex={-1}>
-            <Outlet />
+            <Suspense fallback={<GearSpinner label="Ouverture de la galerie…" />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
         <Footer />

@@ -4,6 +4,7 @@ import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
+import { useLocation } from 'react-router'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -11,6 +12,7 @@ export function Home() {
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
   const { addItem, canUseCart } = useCart()
+  const { hash } = useLocation()
 
   useEffect(() => {
     getProducts()
@@ -36,6 +38,13 @@ export function Home() {
       .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
+
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }, [hash])
 
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -75,7 +84,6 @@ export function Home() {
           <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} />
         )}
       </section>
-
     </div>
   )
 }
