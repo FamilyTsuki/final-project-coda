@@ -131,11 +131,22 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
 
 // POST /api/products/:productID/like
 export const toggleLikeProduct = async (req: Request, res: Response): Promise<void> => {
-    const id = parseId(req.params.productID);
-    if (!id) { res.status(400).json({ message: 'ID invalide' }); return; }
+    const produitId = parseId(req.params.productID);
+    if (!produitId) {
+        res.status(400).json({ message: 'ID invalide' });
+        return;
+    }
 
-    // TODO: basculer le like dans `boutique__like` pour (user_id, produit_id: id)
-    res.json({ productId: id, liked: true });
+    const userId = req.user!.id
+
+    //vérification (existe)
+    const product = await prisma.boutique__produits.findUnique({ where: { id: produitId } });
+    if (!product) {
+        res.status(404).json({ message: "Produit introuvable" });
+        return;
+    }
+
+    res.json({ productId: produitId, liked: true });
 };
 
 // GET /api/products/:productID/price-history
