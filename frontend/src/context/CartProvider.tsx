@@ -45,7 +45,7 @@ function writeGuestLines(lines: CartLine[]): void {
       localStorage.setItem(GUEST_CART_KEY, JSON.stringify(lines))
     }
   } catch {
-    // ignore storage quota or privacy mode errors
+    return
   }
 }
 
@@ -114,8 +114,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
             await addCartItem(line.produit_id, line.quantite)
           }
           writeGuestLines([])
-        } catch {
-          // ignore sync errors if cart endpoint is unavailable
+        } catch (caught) {
+          if (isAbortError(caught)) throw caught
         }
       }
       const cart = await fetchCart(controller.signal)
@@ -210,6 +210,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       canUseCart,
+      isGuest,
       discount,
       refresh,
       addItem,
@@ -218,7 +219,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       applyDiscount,
       clearDiscount,
     }),
-    [lines, loading, error, canUseCart, discount, refresh, addItem, updateQuantity, removeItem, applyDiscount, clearDiscount],
+    [lines, loading, error, canUseCart, isGuest, discount, refresh, addItem, updateQuantity, removeItem, applyDiscount, clearDiscount],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

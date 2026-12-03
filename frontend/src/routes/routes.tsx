@@ -45,11 +45,7 @@ export const router = createBrowserRouter([
       { path: "/catalogue", element: <Navigate to={{ pathname: "/", hash: "comptoir" }} replace /> },
       {
         path: "/panier",
-        element: (
-          <RequireAuth permission="cart:use">
-            <Panier />
-          </RequireAuth>
-        ),
+        element: <Panier />,
       },
       {
         path: "/commande/livraison",

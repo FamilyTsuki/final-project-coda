@@ -9,6 +9,7 @@ export type CartContextValue = {
   loading: boolean
   error: string | null
   canUseCart: boolean
+  isGuest: boolean
   discount: AppliedDiscount | null
   refresh: () => Promise<void>
   addItem: (productId: number, quantity?: number, product?: CartProductSnapshot) => Promise<void>
