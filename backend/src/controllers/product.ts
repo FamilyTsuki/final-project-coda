@@ -41,7 +41,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
         likesCount: _count.boutique__like,
         likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
     }));
-    res.json(products);
+    res.json(formatted);
 };
 
 // GET /api/products/:productID
@@ -160,8 +160,8 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
             where: {
                 user_id_produit_id: { user_id: userId, produit_id: produitId },
             },
-        }),
-            liked = false;
+        });
+        liked = false;
         //non liké
     } else {
         await prisma.boutique__like.create({
@@ -177,7 +177,7 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
 
     res.status(liked ? 201 : 200).json({
         user_id: userId,
-        produitId: produitId,
+        produit_id: produitId,
         liked,
         likesCount,
     });
