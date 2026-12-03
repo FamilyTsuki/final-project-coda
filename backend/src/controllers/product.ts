@@ -177,7 +177,7 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
 
     res.status(liked ? 201 : 200).json({
         user_id: userId,
-        produit_Id: produitId,
+        produit_id: produitId,
         liked,
         likesCount,
     });
