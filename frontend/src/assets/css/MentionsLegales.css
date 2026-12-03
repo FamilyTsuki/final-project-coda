@@ -1,0 +1,223 @@
+/* Page Mentions légales : même thème que Login / Profil
+   (fond sombre, carte cuivrée, laiton, police machine à écrire) */
+
+/* ===== MOBILE FIRST ===== */
+.legal {
+  display: flex;
+  flex-direction: column;
+  color: #f1dfc0;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  background: linear-gradient(to bottom, #2a1a0e 0%, #130d09 40%, #0e0906 100%);
+}
+
+.legal__main {
+  flex: 1; /* pousse le footer en bas */
+  padding: 4.5rem 1rem 3rem; /* haut : place pour le bouton retour */
+}
+
+/* Carte "document officiel" */
+.legal__card {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  background: #1c1510;
+  border: 2px solid #b8651e;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+/* En-tête */
+.legal__header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #4a3520;
+  text-align: center;
+}
+
+.legal__eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: #d9904a;
+}
+
+.legal__title {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: #f6e7c8;
+}
+
+.legal__updated {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #c8b693;
+}
+
+/* Sommaire */
+.legal__toc {
+  margin: 1.5rem 0 0;
+  padding: 1rem 1.25rem;
+  background: #0f0a07;
+  border: 1px solid #5a3a20;
+}
+
+.legal__toc-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d9904a;
+}
+
+.legal__toc ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+
+.legal__toc li::marker {
+  color: #d4a83a;
+}
+
+/* Sections */
+.legal__section {
+  padding: 1.75rem 0 0;
+  /* l'ancre du sommaire ne colle pas au bord de l'écran */
+  scroll-margin-top: 4rem;
+}
+
+.legal__section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: #e8c36a;
+}
+
+/* Filet laiton après le titre */
+.legal__section h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, #8a6a2a, transparent);
+}
+
+.legal__section p,
+.legal__section li {
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.legal__section p {
+  margin: 0 0 0.85rem;
+}
+
+.legal__section ul {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+}
+
+.legal__section li::marker {
+  color: #d4a83a;
+}
+
+.legal__section strong {
+  font-weight: 400;
+  color: #f6e7c8;
+}
+
+.legal__section code {
+  padding: 0.1rem 0.35rem;
+  background: #0f0a07;
+  border: 1px solid #4a3520;
+  font-family: inherit;
+  font-size: 0.85em;
+  color: #e8c36a;
+}
+
+/* Liste libellé / valeur (éditeur, hébergeur) */
+.legal__list {
+  margin: 0;
+  border-top: 1px solid #4a3520;
+}
+
+.legal__list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #4a3520;
+}
+
+.legal__list dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8b693;
+}
+
+.legal__list dd {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* Liens : soulignés en doré, comme sur Login */
+.legal__card a {
+  color: #e8c36a;
+  text-decoration: none;
+  border-bottom: 1px solid #8a6a2a;
+}
+
+.legal__card a:hover {
+  color: #f6e7c8;
+  border-bottom-color: #d4a83a;
+}
+
+.legal__card a:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 3px;
+}
+
+/* Information à compléter par l'équipe : bien visible */
+.legal__todo {
+  padding: 0.05rem 0.4rem;
+  background: rgba(224, 112, 92, 0.12);
+  border: 1px dashed #e0705c;
+  color: #f0a090;
+  font-size: 0.85em;
+}
+
+/* ===== TABLETTE ET PC ===== */
+@media (min-width: 600px) {
+  .legal__card {
+    padding: 2.5rem 2.25rem;
+  }
+
+  .legal__title {
+    font-size: 2.2rem;
+  }
+
+  /* Libellé à gauche, valeur à droite */
+  .legal__list > div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .legal__list dt {
+    flex: 0 0 12rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .legal__main {
+    padding-top: 3rem;
+  }
+
+  .legal__card {
+    padding: 3rem 3.5rem;
+  }
+}

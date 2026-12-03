@@ -159,7 +159,8 @@ CREATE TABLE IF NOT EXISTS `comptes__code_2fa` (
   `user_id` int NOT NULL,
   `code` varchar(100) NOT NULL,
   `date_envoie` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `utilise` tinyint(1) NOT NULL DEFAULT '0'
+  `utilise` tinyint(1) NOT NULL DEFAULT '0',
+  `tentatives` int NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------

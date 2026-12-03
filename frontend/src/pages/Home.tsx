@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts } from '../services/products'
-import { Navbar } from '../components/Navbar'
+import { useCart } from '../hooks/useCart'
+import { errorMessage } from '../services/http'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
+  const [cartMessage, setCartMessage] = useState('')
+  const { addItem, canUseCart } = useCart()
 
   useEffect(() => {
     getProducts()
@@ -27,13 +30,19 @@ export function Home() {
       .catch((err: Error) => setError(err.message))
   }, [])
 
+  const handleAddToCart = (item: CatalogItem) => {
+    setCartMessage('')
+    addItem(item.id)
+      .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
+      .catch((err: unknown) => setCartMessage(errorMessage(err)))
+  }
+
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
     <div className="home">
-      <Navbar />
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
@@ -61,8 +70,12 @@ export function Home() {
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}
-        {items.length > 0 && <Comptoir items={items} />}
+        {cartMessage && <p role="status">{cartMessage}</p>}
+        {items.length > 0 && (
+          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} />
+        )}
       </section>
+
     </div>
   )
 }
