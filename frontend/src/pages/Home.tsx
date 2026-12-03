@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts } from '../services/products'
-import { Navbar } from '../components/Navbar'
-import { Footer } from '../components/Footer'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 
@@ -45,7 +43,6 @@ export function Home() {
 
   return (
     <div className="home">
-      <Navbar />
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
@@ -79,7 +76,6 @@ export function Home() {
         )}
       </section>
 
-      <Footer />
     </div>
   )
 }

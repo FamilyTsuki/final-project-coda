@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react'
-import { BackButton } from '../components/BackButton'
-import { Footer } from '../components/Footer'
 import '../assets/css/MentionsLegales.css'
 
 // Repère visible pour les informations que l'équipe doit encore renseigner
@@ -22,7 +20,6 @@ const SECTIONS = [
 export function MentionsLegales() {
   return (
     <div className="legal">
-      <BackButton />
 
       <main className="legal__main">
         <article className="legal__card" aria-labelledby="legal-title">
@@ -186,7 +183,6 @@ export function MentionsLegales() {
         </article>
       </main>
 
-      <Footer />
     </div>
   )
 }
