@@ -1,41 +1,40 @@
-import { useRef } from 'react'
-import { Link, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
+import { getProducts } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
-import type { homeLoader, PanierActionData, rootLoader } from '../routes/loaders'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
-  const { products, error } = useLoaderData<typeof homeLoader>()
-  const { cart } = useRouteLoaderData<typeof rootLoader>('root')!
-  const fetcher = useFetcher<PanierActionData>()
+  const [items, setItems] = useState<CatalogItem[]>([])
+  const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
   const { addItem, canUseCart } = useCart()
 
-  // On traduit le format de la BDD vers celui du Comptoir
-  const items: CatalogItem[] = products.map((p) => ({
-    id: p.id,
-    name: p.nom,
-    description: p.description ?? '',
-    price: p.prix,
-    stock: p.stock,
-    trend: 0, // pas encore dans l'API
-    likes: 0, // pas encore dans l'API
-  }))
-
-  const busyProductId =
-    fetcher.state !== 'idle' ? Number(fetcher.formData?.get('produit_id')) : null
-
-  const getQuantityInCart = (id: number) =>
-    cart.items.find((item) => item.produit_id === id)?.quantite ?? 0
+  useEffect(() => {
+    getProducts()
+      .then((products) =>
+        // On traduit le format de la BDD vers celui du Comptoir
+        setItems(
+          products.map((p) => ({
+            id: p.id,
+            name: p.nom,
+            description: p.description ?? '',
+            price: p.prix,
+            trend: 0, // pas encore dans l'API
+            likes: 0, // pas encore dans l'API
+          })),
+        ),
+      )
+      .catch((err: Error) => setError(err.message))
+  }, [])
 
   const handleAddToCart = (item: CatalogItem) => {
-    fetcher.submit(
-      { intent: 'add', produit_id: String(item.id), nom: item.name },
-      { method: 'post', action: '/panier' },
-    )
+    setCartMessage('')
+    addItem(item.id)
+      .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
+      .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
 
   const scrollToNext = () => {
@@ -71,19 +70,9 @@ export function Home() {
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}
-        {fetcher.data?.error && <p role="alert">{fetcher.data.error}</p>}
-        {fetcher.data?.message && (
-          <p role="status">
-            {fetcher.data.message} <Link to="/panier">Voir le panier</Link>
-          </p>
-        )}
+        {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir
-            items={items}
-            onAddToCart={handleAddToCart}
-            getQuantityInCart={getQuantityInCart}
-            busyProductId={busyProductId}
-          />
+          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} />
         )}
       </section>
 

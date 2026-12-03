@@ -5,18 +5,13 @@ export interface CatalogItem {
   name: string
   description: string
   price: number
-  stock: number
   trend: number
   image?: string
 }
 
-
-
 interface ComptoirProps {
   items?: CatalogItem[]
-  onAddToCart?: (item: CatalogItem) => Promise<void> | void
-  getQuantityInCart?: (productId: number) => number
-  busyProductId?: number | null
+  onAddToCart?: (item: CatalogItem) => void
 }
 
 function trendLabel(trend: number) {
@@ -39,24 +34,6 @@ export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
       <ul className="comptoir__grid">
         {items.map((item) => {
           const trend = trendLabel(item.trend)
-          const inCart = getQuantityInCart ? getQuantityInCart(item.id) : 0
-          const outOfStock = item.stock <= 0
-          const maxReached = !outOfStock && inCart >= item.stock
-          const isCartBusy = busyProductId === item.id
-
-          const stockText = outOfStock
-            ? 'Rupture de stock'
-            : inCart > 0
-              ? `Stock : ${item.stock} (${inCart} dans le panier)`
-              : `Stock : ${item.stock}`
-
-          const cartLabel = outOfStock
-            ? 'Rupture'
-            : maxReached
-              ? 'Stock max'
-              : isCartBusy
-                ? 'Ajout…'
-                : '+ Panier'
           return (
             <li key={item.id} className="comptoir__card">
               {item.image && (
@@ -78,8 +55,6 @@ export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
                 </span>
               </div>
 
-              <p className="comptoir__stock">{stockText}</p>
-
               <div className="comptoir__actions">
                 <button type="button" className="comptoir__like">
                   <span aria-hidden="true">👍</span>
@@ -88,16 +63,9 @@ export function Comptoir({ items = [], onAddToCart }: ComptoirProps) {
                   type="button"
                   className="comptoir__cart"
                   onClick={() => onAddToCart?.(item)}
-                  disabled={outOfStock || maxReached || isCartBusy}
-                  aria-label={
-                    outOfStock
-                      ? `${item.name} en rupture de stock`
-                      : maxReached
-                        ? `Stock maximum atteint pour ${item.name}`
-                        : `Ajouter ${item.name} au panier`
-                  }
+                  aria-label={`Ajouter ${item.name} au panier`}
                 >
-                  {cartLabel}
+                  + Panier
                 </button>
               </div>
             </li>

@@ -148,16 +148,6 @@
   background: #e3b84a;
 }
 
-.comptoir__stock {
-  font-size: 0.8rem;
-  color: #b8a88f;
-}
-
-.comptoir__cart:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Navigation au clavier : contour bien visible */
 .comptoir__like:focus-visible,
 .comptoir__cart:focus-visible {

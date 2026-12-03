@@ -27,7 +27,6 @@ import { PageLayout } from "../components/layout/PageLayout.tsx";
 import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
 import { AdminLayout } from "../components/layout/AdminLayout.tsx";
 import { RequireAuth } from "../components/guards/RequireAuth.tsx";
-import { homeLoader, panierAction, panierLoader, rootLoader } from "./loaders.ts";
 
 export const router = createBrowserRouter([
   {
