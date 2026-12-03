@@ -1,38 +1,27 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useFetcher } from 'react-router'
 import { useCart } from '../../hooks/useCart'
-import { errorMessage } from '../../services/http'
+import type { PanierActionResult } from '../../routes/panierAction'
 import { Button } from '../ui/Button'
 import '../../assets/css/shop.css'
 
 export function DiscountForm() {
-  const { discount, applyDiscount, clearDiscount } = useCart()
+  const { discount } = useCart()
+  const fetcher = useFetcher<PanierActionResult>()
   const [code, setCode] = useState(discount?.code ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const value = code.trim().toUpperCase()
-    if (!value) return
-    setPending(true)
-    setError(null)
-    try {
-      await applyDiscount(value)
-    } catch (caught) {
-      setError(errorMessage(caught))
-    } finally {
-      setPending(false)
-    }
-  }
+  const pending = fetcher.state !== 'idle'
+  const error = fetcher.data?.error ?? null
 
   return (
-    <form className="discount-form" onSubmit={handleSubmit} noValidate>
+    <fetcher.Form className="discount-form" method="post" noValidate>
+      <input type="hidden" name="intent" value="discount" />
       <label className="field__label" htmlFor="discount-code">
         Code de remise
       </label>
       <div className="discount-form__row">
         <input
           id="discount-code"
+          name="code"
           className="field__control"
           value={code}
           onChange={(event) => setCode(event.target.value)}
@@ -56,7 +45,7 @@ export function DiscountForm() {
             type="button"
             className="btn btn--link"
             onClick={() => {
-              clearDiscount()
+              void fetcher.submit({ intent: 'discount-clear' }, { method: 'post' })
               setCode('')
             }}
           >
@@ -64,6 +53,6 @@ export function DiscountForm() {
           </button>
         </p>
       )}
-    </form>
+    </fetcher.Form>
   )
 }
