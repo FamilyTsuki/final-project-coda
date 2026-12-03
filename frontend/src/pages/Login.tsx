@@ -16,7 +16,11 @@ export function Login() {
 
     setMessage('')
     try {
-      await login(email, password)
+      const result = await login(email, password)
+      if (result.twoFactorRequired) {
+        navigate('/verify')
+        return
+      }
       await refreshUser() // met à jour l'utilisateur connecté (pour la Navbar)
       navigate('/')
     } catch (error) {
