@@ -61,7 +61,7 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
               <div className="comptoir__actions">
                 <button
                   type="button"
-                  className={`comptoir__like ${item.liked ? 'comptoir__like--active' : ''}`}
+                  className={`comptoir__like ${item.liked ? 'comptoir__like--on' : ''}`}
                   onClick={() => onLike?.(item)}
                   aria-pressed={Boolean(item.liked)}
                   aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
