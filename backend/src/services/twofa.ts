@@ -4,8 +4,12 @@ import { prisma } from "../lib/prisma.js";
 
 const TIME_LIMIT = 600000;
 const LIMIT_TRY = 3;
+const RESEND_COULDOWN = 60 * 1000;
 
-type CodeStatus = "valid" | "invalid" | "expired" | "tooManyRequest";
+export type CodeStatus = "valid" | "invalid" | "expired" | "tooManyRequest";
+export type CreateCodeResult =
+    | { status: "ok"; code: string }
+    | { status: "tooSoon"; retryAfterSec: number };
 
 function generator2faCode(){
     let code = "";
@@ -27,27 +31,50 @@ function isCodeExpired(dateEnvoie: Date): boolean {
     return Date.now() - dateEnvoie.getTime() > TIME_LIMIT;
 }
 
-export async function createCode(userId: number){
-    const rawCode = generator2faCode();
-    const hashCode = hashedCode(rawCode);
+export async function createCode(userId: number):Promise<CreateCodeResult> {
 
-    await prisma.comptes__code_2fa.updateMany({
-        where: {user_id: userId, utilise: false},
-        data: {utilise: true}
-    })
-
-    await prisma.comptes__code_2fa.create({
-        data: { user_id: userId, code: await hashCode },
+    const last = await prisma.comptes__code_2fa.findFirst({
+        where: { user_id: userId, utilise: false },
+        orderBy: { date_envoie: "desc" },
     });
 
-    return rawCode;
+    if (last) {
+        const elapsed = Date.now() - last.date_envoie.getTime();
+        if (elapsed < RESEND_COULDOWN) {
+            return {
+                status: "tooSoon",
+                retryAfterSec: Math.ceil((RESEND_COULDOWN - elapsed) / 1000),
+            };
+        }
+    }
+
+
+    const rawCode = generator2faCode();
+    const hashCode = await hashedCode(rawCode);
+
+    await prisma.$transaction([
+            prisma.comptes__code_2fa.updateMany({
+                where: {user_id: userId, utilise: false},
+                data: {utilise: true}
+            }),
+            prisma.comptes__code_2fa.create({
+                data: { user_id: userId, code: hashCode,date_envoie: new Date() },
+            }),
+        ]);
+
+
+
+    return { status: "ok", code: rawCode };
 }
 
-export async function verifyCode(userId: number, seizeCode: string){
+export async function verifyCode(userId: number, seizeCode: string): Promise<CodeStatus> {
     const ligne = await prisma.comptes__code_2fa.findFirst({
         where: { user_id: userId, utilise: false },
         orderBy: { date_envoie: "desc" }, // le plus récent
     });
+
+    if(seizeCode.length !== 6) {}
+
     if(!ligne){
         return "invalid";
     }
@@ -60,21 +87,24 @@ export async function verifyCode(userId: number, seizeCode: string){
         return "expired";
     }
 
+    const claim = await prisma.comptes__code_2fa.updateMany({
+        where: { id: ligne.id, utilise: false, tentatives: { lt: LIMIT_TRY } },
+        data: { tentatives: { increment: 1 } },
+    });
+
+    if (claim.count === 0) return "tooManyRequest";
+
     const  isMatch = await bcrypt.compare(seizeCode, ligne.code);
 
     if(!isMatch){
-        await prisma.comptes__code_2fa.update({
-            where: { id: ligne.id},
-            data: { tentatives: ligne.tentatives + 1}
-        });
         return "invalid";
     }
 
-    await prisma.comptes__code_2fa.update({
-        where: { id: ligne.id},
-        data: { utilise: true}
+    const done = await prisma.comptes__code_2fa.updateMany({
+        where: { id: ligne.id, utilise: false },
+        data: { utilise: true },
     });
-    return "valid";
+    return done.count === 1 ? "valid" : "invalid";
 
 }
 
