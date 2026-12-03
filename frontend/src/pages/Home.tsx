@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
-import { getProducts } from '../services/products'
+import { getProducts, toggleProductLike } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -11,6 +13,8 @@ export function Home() {
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
   const { addItem, canUseCart } = useCart()
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
   useEffect(() => {
     getProducts()
@@ -23,12 +27,21 @@ export function Home() {
             description: p.description ?? '',
             price: p.prix,
             trend: 0, // pas encore dans l'API
-            likes: 0, // pas encore dans l'API
+            likes: p.likesCount ?? 0,
+            liked: p.likedByMe ?? false,
           })),
         ),
       )
       .catch((err: Error) => setError(err.message))
-  }, [])
+  }, [user])
+
+  //redirection login (invité)
+  const handleLike = async (item: CatalogItem) => {
+    if (!user || user.role === 'invite') {
+      navigate('/login')
+      return
+    }
+  }
 
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
