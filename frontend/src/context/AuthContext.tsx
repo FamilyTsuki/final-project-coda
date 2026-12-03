@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { fetchMe, type User } from '../services/auth'
 
 type AuthValue = {
@@ -21,14 +21,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, refreshUser, setUser }}>
+    <AuthContext value={{ user, refreshUser, setUser }}>
       {children}
-    </AuthContext.Provider>
+    </AuthContext>
   )
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext)
+  const ctx = use(AuthContext)
   if (!ctx) throw new Error('useAuth doit être dans <AuthProvider>')
   return ctx
 }

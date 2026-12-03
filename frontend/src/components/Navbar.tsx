@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useRouteLoaderData } from 'react-router'
 import '../assets/css/Navbar.css'
 import { useAuth } from '../context/AuthContext'
+import type { rootLoader } from '../routes/loaders'
 
 const LINKS: { path: string; label: string; show: 'always' | 'guest' }[] = [
   { path: '/login', label: 'Connexion', show: 'guest' },
@@ -9,8 +10,14 @@ const LINKS: { path: string; label: string; show: 'always' | 'guest' }[] = [
 
 export function Navbar() {
   const { user } = useAuth()
+  const { cart } = useRouteLoaderData<typeof rootLoader>('root')!
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
+
+  const cartLabel =
+    cart.totalItems > 0
+      ? `Panier (${cart.totalItems} article${cart.totalItems > 1 ? 's' : ''})`
+      : 'Panier'
 
   // Ferme le menu au clic en dehors ou avec la touche Échap
   useEffect(() => {
@@ -36,7 +43,7 @@ export function Navbar() {
   return (
     <nav className="navbar" ref={navRef}>
       {/* Panier : bouton à part, en dehors du menu */}
-      <Link to="/panier" className="navbar__cart" aria-label="Panier">
+      <Link to="/panier" className="navbar__cart" aria-label={cartLabel} title={cartLabel}>
         <i className="fa-solid fa-basket-shopping" aria-hidden="true"></i>
       </Link>
 

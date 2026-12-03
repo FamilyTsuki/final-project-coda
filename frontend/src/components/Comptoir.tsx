@@ -6,6 +6,7 @@ export interface CatalogItem {
   name: string
   description: string
   price: number // en jetons
+  stock: number
   trend: number // variation du prix en % (>0 hausse, <0 baisse, 0 stable)
   likes: number
   image?: string // affichée en haut de la carte si renseignée
@@ -18,6 +19,7 @@ const ITEMS: CatalogItem[] = [
     name: 'Arbalète à poulies',
     description: 'Silencieuse, carreaux récupérables.',
     price: 120,
+    stock: 5,
     trend: 4,
     likes: 150,
   },
@@ -26,6 +28,7 @@ const ITEMS: CatalogItem[] = [
     name: 'Masque filtrant',
     description: 'Filtre à charbon, tient la poussière à distance.',
     price: 45,
+    stock: 8,
     trend: -2,
     likes: 87,
   },
@@ -34,6 +37,7 @@ const ITEMS: CatalogItem[] = [
     name: 'Boussole de dune',
     description: 'Aiguille aimantée, résiste au sable fin.',
     price: 80,
+    stock: 3,
     trend: 0,
     likes: 64,
   },
@@ -41,7 +45,9 @@ const ITEMS: CatalogItem[] = [
 
 interface ComptoirProps {
   items?: CatalogItem[]
-  onAddToCart?: (item: CatalogItem) => void
+  onAddToCart?: (item: CatalogItem) => Promise<void> | void
+  getQuantityInCart?: (productId: number) => number
+  busyProductId?: number | null
 }
 
 function trendLabel(trend: number) {
@@ -50,7 +56,12 @@ function trendLabel(trend: number) {
   return { icon: '■', text: 'stable', cls: 'flat' }
 }
 
-export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
+export function Comptoir({
+  items = ITEMS,
+  onAddToCart,
+  getQuantityInCart,
+  busyProductId = null,
+}: ComptoirProps) {
   // Likes gardés à l'écran seulement (pas encore enregistrés en BDD)
   const [likedIds, setLikedIds] = useState<Set<number>>(new Set())
 
@@ -79,6 +90,24 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
         {items.map((item) => {
           const liked = likedIds.has(item.id)
           const trend = trendLabel(item.trend)
+          const inCart = getQuantityInCart ? getQuantityInCart(item.id) : 0
+          const outOfStock = item.stock <= 0
+          const maxReached = !outOfStock && inCart >= item.stock
+          const isCartBusy = busyProductId === item.id
+
+          const stockText = outOfStock
+            ? 'Rupture de stock'
+            : inCart > 0
+              ? `Stock : ${item.stock} (${inCart} dans le panier)`
+              : `Stock : ${item.stock}`
+
+          const cartLabel = outOfStock
+            ? 'Rupture'
+            : maxReached
+              ? 'Stock max'
+              : isCartBusy
+                ? 'Ajout…'
+                : '+ Panier'
 
           return (
             <li key={item.id} className="comptoir__card">
@@ -101,6 +130,8 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
                 </span>
               </div>
 
+              <p className="comptoir__stock">{stockText}</p>
+
               <div className="comptoir__actions">
                 <button
                   type="button"
@@ -115,9 +146,16 @@ export function Comptoir({ items = ITEMS, onAddToCart }: ComptoirProps) {
                   type="button"
                   className="comptoir__cart"
                   onClick={() => onAddToCart?.(item)}
-                  aria-label={`Ajouter ${item.name} au panier`}
+                  disabled={outOfStock || maxReached || isCartBusy}
+                  aria-label={
+                    outOfStock
+                      ? `${item.name} en rupture de stock`
+                      : maxReached
+                        ? `Stock maximum atteint pour ${item.name}`
+                        : `Ajouter ${item.name} au panier`
+                  }
                 >
-                  + Panier
+                  {cartLabel}
                 </button>
               </div>
             </li>

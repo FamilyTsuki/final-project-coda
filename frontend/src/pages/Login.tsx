@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { useNavigate, useLocation, Link } from 'react-router'
 import { login } from '../services/auth.ts'
 import { useAuth } from '../context/AuthContext.tsx'
 import '../assets/css/Login.css'
 
 export function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { refreshUser } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -18,7 +19,8 @@ export function Login() {
     try {
       await login(email, password)
       await refreshUser() // met à jour l'utilisateur connecté (pour la Navbar)
-      navigate('/')
+      const from = (location.state as { from?: string } | null)?.from || '/'
+      navigate(from)
     } catch (error) {
       setMessage((error as Error).message)
       console.error('Erreur lors du login')

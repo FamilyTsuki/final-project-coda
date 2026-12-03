@@ -1,31 +1,39 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
+import { Link, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
-import { getProducts } from '../services/products'
 import { Navbar } from '../components/Navbar'
+import type { homeLoader, PanierActionData, rootLoader } from '../routes/loaders'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
-  const [items, setItems] = useState<CatalogItem[]>([])
-  const [error, setError] = useState('')
+  const { products, error } = useLoaderData<typeof homeLoader>()
+  const { cart } = useRouteLoaderData<typeof rootLoader>('root')!
+  const fetcher = useFetcher<PanierActionData>()
 
-  useEffect(() => {
-    getProducts()
-      .then((products) =>
-        // On traduit le format de la BDD vers celui du Comptoir
-        setItems(
-          products.map((p) => ({
-            id: p.id,
-            name: p.nom,
-            description: p.description ?? '',
-            price: p.prix,
-            trend: 0, // pas encore dans l'API
-            likes: 0, // pas encore dans l'API
-          })),
-        ),
-      )
-      .catch((err: Error) => setError(err.message))
-  }, [])
+  // On traduit le format de la BDD vers celui du Comptoir
+  const items: CatalogItem[] = products.map((p) => ({
+    id: p.id,
+    name: p.nom,
+    description: p.description ?? '',
+    price: p.prix,
+    stock: p.stock,
+    trend: 0, // pas encore dans l'API
+    likes: 0, // pas encore dans l'API
+  }))
+
+  const busyProductId =
+    fetcher.state !== 'idle' ? Number(fetcher.formData?.get('produit_id')) : null
+
+  const getQuantityInCart = (id: number) =>
+    cart.items.find((item) => item.produit_id === id)?.quantite ?? 0
+
+  const handleAddToCart = (item: CatalogItem) => {
+    fetcher.submit(
+      { intent: 'add', produit_id: String(item.id), nom: item.name },
+      { method: 'post', action: '/panier' },
+    )
+  }
 
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -61,7 +69,20 @@ export function Home() {
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}
-        {items.length > 0 && <Comptoir items={items} />}
+        {fetcher.data?.error && <p role="alert">{fetcher.data.error}</p>}
+        {fetcher.data?.message && (
+          <p role="status">
+            {fetcher.data.message} <Link to="/panier">Voir le panier</Link>
+          </p>
+        )}
+        {items.length > 0 && (
+          <Comptoir
+            items={items}
+            onAddToCart={handleAddToCart}
+            getQuantityInCart={getQuantityInCart}
+            busyProductId={busyProductId}
+          />
+        )}
       </section>
     </div>
   )

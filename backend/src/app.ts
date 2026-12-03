@@ -2,7 +2,8 @@ import express, { type Request, type Response, type NextFunction } from "express
 import cors from "cors";
 import authRouter from "./routes/auth.js";
 import productRouter from "./routes/product.js";
-import adminRouter from "./routes/admin.js"
+import adminRouter from "./routes/admin.js";
+import cartRouter from "./routes/cart.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/cart", cartRouter);
 
 // Route 404
 app.use((_req: Request, res: Response) => {
