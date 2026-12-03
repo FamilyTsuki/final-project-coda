@@ -8,14 +8,14 @@ import {
   toggleLikeProduct,
   getProductPriceHistory,
 } from "../controllers/product.js";
-import { authenticate } from "../middlewares/auth.js";
+import { authenticate, optionalAuth } from "../middlewares/auth.js";
 import { requirePermission } from "../middlewares/authorize.js";
 
 const router = Router();
 
 //Invité
-router.get("/", getProducts);
-router.get("/:productID", getProduct);
+router.get("/", optionalAuth, getProducts);
+router.get("/:productID", optionalAuth, getProduct);
 router.get("/:productID/price-history", getProductPriceHistory);
 
 //Utilisateur

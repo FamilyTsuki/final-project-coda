@@ -4,15 +4,18 @@ import authRouter from "./routes/auth.js";
 import productRouter from "./routes/product.js";
 import adminRouter from "./routes/admin.js";
 import cartRouter from "./routes/cart.js";
+import chatRouter from "./routes/chat.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
 
 // Middleware
-app.use(cors({
-  origin: process.env.FRONT_URL || "http://localhost:5173",
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: process.env.FRONT_URL || "http://localhost:5173",
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -20,6 +23,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/chat", chatRouter);
 app.use("/api/cart", cartRouter);
 
 // Route 404
@@ -32,6 +36,5 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ error: "Erreur interne du serveur" });
 });
-
 
 export default app;

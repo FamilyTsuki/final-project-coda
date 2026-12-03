@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { Link, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
-import { Navbar } from '../components/Navbar'
+import { useCart } from '../hooks/useCart'
+import { errorMessage } from '../services/http'
 import type { homeLoader, PanierActionData, rootLoader } from '../routes/loaders'
 
 export function Home() {
@@ -10,6 +11,8 @@ export function Home() {
   const { products, error } = useLoaderData<typeof homeLoader>()
   const { cart } = useRouteLoaderData<typeof rootLoader>('root')!
   const fetcher = useFetcher<PanierActionData>()
+  const [cartMessage, setCartMessage] = useState('')
+  const { addItem, canUseCart } = useCart()
 
   // On traduit le format de la BDD vers celui du Comptoir
   const items: CatalogItem[] = products.map((p) => ({
@@ -41,7 +44,6 @@ export function Home() {
 
   return (
     <div className="home">
-      <Navbar />
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
@@ -84,6 +86,7 @@ export function Home() {
           />
         )}
       </section>
+
     </div>
   )
 }

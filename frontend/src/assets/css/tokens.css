@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&family=Syncopate:wght@400;700&display=swap");
+
+:root {
+  --ink: #f4e6c8;
+  --ink-dim: #d9c4a0;
+  --ink-muted: #8a7a64;
+  --bg: #120c08;
+  --panel: #140e09;
+  --card: #1d1510;
+  --field: #0f0a07;
+  --nav: #140d07;
+
+  --copper-1: #6e3a18;
+  --copper-2: #b8733a;
+  --copper-3: #e9a66a;
+  --copper-frame: #9a5e2e;
+  --brass: #c9a03a;
+  --brass-light: #f6dc95;
+  --brass-dark-text: #1a1006;
+  --holo: #ffbf66;
+
+  --ok: #7fc06a;
+  --warn: #d8a32e;
+  --danger: #e0553f;
+  --danger-bg: #b8402e;
+  --danger-text: #fff1e6;
+  --alert: #ff3b2f;
+  --info: #6fb3c8;
+  --trend-up: #a9d79a;
+  --trend-down: #f0a890;
+  --paper: #f3e7cc;
+  --paper-ink: #2a1c10;
+  --stamp: #b3261e;
+
+  --copper-brushed: linear-gradient(135deg, #b8733a 0%, #9a5e2e 50%, #6e3a18 100%);
+  --brass-gradient: linear-gradient(135deg, #f6d98b 0%, #c9a03a 50%, #7a5a1c 100%);
+
+  --font-body: "Special Elite", "Courier New", monospace;
+  --font-note: "Rye", Georgia, serif;
+  --font-display: "Syncopate", Arial, sans-serif;
+  --fs-kicker: 0.78rem;
+  --fs-h1: clamp(1.6rem, 3.5vw, 2.125rem);
+  --fs-h2: 1.1875rem;
+  --fs-body: 0.9375rem;
+  --fs-small: 0.8125rem;
+  --fs-label: 0.8125rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.375rem;
+  --space-6: 2rem;
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-pill: 999px;
+  --border-copper: 3px;
+  --nav-height: 68px;
+  --admin-sidebar: 250px;
+  --field-height: 44px;
+  --content-max: 1280px;
+}
+
+body.alert-red {
+  --brass: #d0503a;
+  --copper-frame: #ff7864;
+  --brass-light: #ffb3a3;
+}

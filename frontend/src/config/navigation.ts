@@ -1,0 +1,30 @@
+import type { Permission } from './permissions'
+
+export type NavItem = {
+  to: string
+  label: string
+  end?: boolean
+}
+
+export type AdminNavItem = NavItem & {
+  icon: string
+  permission: Permission
+}
+
+export const MAIN_NAV: readonly NavItem[] = [
+  { to: '/', label: 'Le Comptoir', end: true },
+  { to: '/catalogue', label: 'Catalogue' },
+  { to: '/planning', label: 'Planning' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/moniteur', label: 'Moniteur' },
+  { to: '/contact', label: 'Contact' },
+]
+
+export const ADMIN_NAV: readonly AdminNavItem[] = [
+  { to: '/admin', label: 'Vue d’ensemble', end: true, icon: 'fa-gauge', permission: 'dashboard:access' },
+  { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'fa-users', permission: 'users:manage' },
+  { to: '/admin/produits', label: 'Produits', icon: 'fa-box-open', permission: 'products:manage' },
+  { to: '/admin/commandes', label: 'Commandes', icon: 'fa-scroll', permission: 'orders:readAll' },
+  { to: '/admin/remises', label: 'Remises', icon: 'fa-ticket', permission: 'promos:manage' },
+  { to: '/admin/telegraphe', label: 'Télégraphe', icon: 'fa-tower-broadcast', permission: 'chat:access' },
+]
