@@ -12,7 +12,7 @@ export function Home() {
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
-  const { addItem, canUseCart } = useCart()
+  const { addItem } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -104,7 +104,7 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} onLike={handleLike} />
+          <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
         )}
       </section>
 
