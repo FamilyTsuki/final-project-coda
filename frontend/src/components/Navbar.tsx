@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import '../assets/css/Navbar.css'
 import { useAuth } from '../context/AuthContext'
+import { hasPermission } from '../config/permissions'
 
 const LINKS: { path: string; label: string; show: 'always' | 'guest' }[] = [
+  { path: '/catalogue', label: 'Catalogue', show: 'always' },
+  { path: '/planning', label: 'Planning', show: 'always' },
+  { path: '/journal', label: 'Journal des survivants', show: 'always' },
+  { path: '/moniteur', label: 'Moniteur de toxicité', show: 'always' },
+  { path: '/contact', label: 'Bureau de poste', show: 'always' },
   { path: '/login', label: 'Connexion', show: 'guest' },
 ]
 
@@ -86,6 +92,13 @@ export function Navbar() {
           </li>
         ))}
         {/* Connecté : lien vers la page profil (la déconnexion y sera) */}
+        {user && hasPermission(user.role, 'dashboard:access') && (
+          <li>
+            <Link to="/admin" onClick={() => setOpen(false)}>
+              Dashboard admin
+            </Link>
+          </li>
+        )}
         {user && (
           <li>
             <Link

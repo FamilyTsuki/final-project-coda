@@ -1,0 +1,7 @@
+node_modules/
+dist/
+generated/
+coverage/
+cendres-et-vapeur-maquette/
+*.log
+package-lock.json
