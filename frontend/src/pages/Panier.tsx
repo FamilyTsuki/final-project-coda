@@ -16,7 +16,7 @@ import { DiscountForm } from '../components/shop/DiscountForm'
 import '../assets/css/shop.css'
 
 export function Panier() {
-  const { lines, loading, error, discount, refresh, updateQuantity, removeItem } = useCart()
+  const { lines, loading, error, discount, isGuest, refresh, updateQuantity, removeItem } = useCart()
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const totals = computeTotals(lines, discount?.pourcentage ?? null)
@@ -76,7 +76,7 @@ export function Panier() {
             </ul>
           )}
           <p className="checkout__back">
-            <Link to="/catalogue" className="text-link">
+            <Link to="/#comptoir" className="text-link">
               ‹ Continuer mes achats
             </Link>
           </p>
@@ -86,21 +86,32 @@ export function Panier() {
           totals={totals}
           discountLabel={discount ? `${discount.code} (${discount.pourcentage} %)` : null}
           footer={
-            <ButtonLink
-              to="/commande/livraison"
-              size="lg"
-              block
-              aria-disabled={isEmpty}
-              tabIndex={isEmpty ? -1 : undefined}
-              onClick={(event) => {
-                if (isEmpty) event.preventDefault()
-              }}
-            >
-              Valider la commande
-            </ButtonLink>
+            <>
+              <ButtonLink
+                to={isGuest ? '/login' : '/commande/livraison'}
+                size="lg"
+                block
+                aria-disabled={isEmpty}
+                tabIndex={isEmpty ? -1 : undefined}
+                onClick={(event) => {
+                  if (isEmpty) event.preventDefault()
+                }}
+              >
+                {isGuest ? 'Se connecter pour commander' : 'Valider la commande'}
+              </ButtonLink>
+              {isGuest && (
+                <p className="order-summary__note">
+                  Votre panier est conservé dans ce navigateur et rejoindra votre compte à la connexion.
+                </p>
+              )}
+            </>
           }
         >
-          <DiscountForm />
+          {isGuest ? (
+            <p className="order-summary__note">Connectez-vous pour utiliser un code de remise.</p>
+          ) : (
+            <DiscountForm />
+          )}
         </OrderSummary>
       </div>
     </section>

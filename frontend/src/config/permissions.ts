@@ -5,7 +5,7 @@ export const PERMISSIONS = {
   'products:like': ['utilisateur', 'editeur', 'admin'],
   'products:manage': ['editeur', 'admin'],
   'promos:manage': ['editeur', 'admin'],
-  'cart:use': ['utilisateur', 'editeur', 'admin'],
+  'cart:use': ['invite', 'utilisateur', 'editeur', 'admin'],
   'orders:create': ['utilisateur', 'editeur', 'admin'],
   'orders:readOwn': ['utilisateur', 'editeur', 'admin'],
   'orders:readAll': ['editeur', 'admin'],

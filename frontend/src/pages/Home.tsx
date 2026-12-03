@@ -4,7 +4,7 @@ import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts, toggleProductLike } from '../services/products'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
 export function Home() {
@@ -12,7 +12,8 @@ export function Home() {
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
-  const { addItem, canUseCart } = useCart()
+  const { addItem } = useCart()
+  const { hash } = useLocation()
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -64,10 +65,17 @@ export function Home() {
 
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
-    addItem(item.id)
+    addItem(item.id, 1, { nom: item.name, prix: item.price, tendance: item.trend })
       .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
+
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }, [hash])
 
   const scrollToNext = () => {
     nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -104,10 +112,9 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={canUseCart ? handleAddToCart : undefined} onLike={handleLike} />
+          <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
         )}
       </section>
-
     </div>
   )
 }
