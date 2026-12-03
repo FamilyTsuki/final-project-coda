@@ -4,6 +4,7 @@ import { PageLayout } from "../components/layout/PageLayout.tsx";
 import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
 import { AdminLayout } from "../components/layout/AdminLayout.tsx";
 import { RequireAuth } from "../components/guards/RequireAuth.tsx";
+import { panierAction } from "./panierAction.ts";
 import {
   Login,
   Register,
@@ -45,10 +46,7 @@ export const router = createBrowserRouter([
     element: <PageLayout />,
     children: [
       { path: "/catalogue", element: <Navigate to={{ pathname: "/", hash: "comptoir" }} replace /> },
-      {
-        path: "/panier",
-        element: <Panier />,
-      },
+      { path: "/panier", element: <Panier />, action: panierAction },
       {
         path: "/commande/livraison",
         element: (

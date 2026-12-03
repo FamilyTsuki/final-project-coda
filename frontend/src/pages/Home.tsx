@@ -65,7 +65,7 @@ export function Home() {
 
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
-    addItem(item.id, 1, { nom: item.name, prix: item.price, tendance: item.trend })
+    addItem(item.id)
       .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
