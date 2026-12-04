@@ -10,7 +10,6 @@ import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
 import type { TwoFactorPurpose } from "../emails/twoFactorCode.js";
 import { createCode, verifyCode, cancelPendingCodes } from "../services/twofa.js";
 
-
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 const PENDING_2FA_DURATION_MS = 10 * 60 * 1000;
 
@@ -91,6 +90,7 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ error: "Identifiants incorrects." });
     }
 
+    /* === 2FA : décommenter ce bloc pour réactiver la vérification par code email ===
     const result = await createCode(user.id);
     if (result.status === "ok") {
       const mail = await send2FACodeEmail(user.email, result.code);
@@ -102,9 +102,19 @@ export async function login(req: Request, res: Response) {
       await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
     }
 
-    pending_2FA(res, user);
-
+    pending_2FA(res, user, "login");
     return res.status(200).json({ twoFactorRequired: true });
+    === Fin du bloc 2FA === */
+
+    // Connexion directe tant que le bloc 2FA ci-dessus est en commentaire
+    openSession(res, user);
+    await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id);
+
+    return res.status(200).json({
+      message: "Connecté",
+      user: { id: user.id, pseudo: user.pseudo, email: user.email, role: user.role },
+    });
+    //Enlever bloc ci dessus
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Erreur interne du serveur" });
@@ -235,6 +245,7 @@ export async function register(req: Request, res: Response) {
       select: { id: true, pseudo: true, email: true, role: true },
     });
 
+    /* === 2FA : décommenter ce bloc pour réactiver la vérification par code email ===
     const result = await createCode(user.id);
     if (result.status !== "ok") {
       await prisma.comptes__users.delete({ where: { id: user.id } });
@@ -257,6 +268,24 @@ export async function register(req: Request, res: Response) {
     await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
 
     return res.status(201).json({ message: "Compte créé", twoFactorRequired: true });
+    === Fin du bloc 2FA === */
+
+    // Connexion automatique directe tant que le bloc 2FA ci-dessus est en commentaire
+    openSession(res, user);
+
+    await logAccess(req, ACCESS_ACTIONS.INSCRIPTION, user.id, {
+      details: "connexion automatique après inscription",
+    });
+    await logJournal(`Un nouveau survivant, ${user.pseudo}, a rejoint la colonie.`, user.id);
+
+    void sendWelcomeEmail(user.pseudo, user.email).then((welcome) => {
+      if (!welcome.ok) {
+        console.error("[register] email de bienvenue non envoyé :", welcome.error);
+      }
+    });
+
+    return res.status(201).json({ message: "Compte créé", user });
+    //Enlever bloc ci dessus
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       await logAccess(req, ACCESS_ACTIONS.ECHEC_INSCRIPTION, null, {
