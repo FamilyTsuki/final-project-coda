@@ -58,6 +58,7 @@ export const LOG_ENTITIES = {
   CODE_PROMO: "code_promo",
   COMMANDE: "commande",
   EVENEMENT: "evenement",
+  MESSAGE_CHAT: "message_chat",
 } as const;
 export type LogEntity = (typeof LOG_ENTITIES)[keyof typeof LOG_ENTITIES];
 
