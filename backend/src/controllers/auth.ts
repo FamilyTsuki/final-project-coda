@@ -7,6 +7,7 @@ import { logAccess, logJournal, ACCESS_ACTIONS } from "../lib/logger.js";
 import type { AuthUser } from "../middlewares/auth.js";
 import type { Role } from "../config/roles.js";
 import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
+import type { TwoFactorPurpose } from "../emails/twoFactorCode.js";
 import { createCode, verifyCode, cancelPendingCodes } from "../services/twofa.js";
 
 
@@ -27,8 +28,8 @@ function openSession(res: Response, user: { id: number; role: string }) {
   res.cookie("token", token, { ...cookieOptions, maxAge: SESSION_DURATION_MS });
 }
 
-function pending_2FA(res: Response, user: { id: number }) {
-  const token = jwt.sign({id: user.id, purpose: "2fa"}, process.env.JWT_SECRET!, {
+function pending_2FA(res: Response, user: { id: number }, flow: TwoFactorPurpose = "login") {
+  const token = jwt.sign({ id: user.id, purpose: "2fa", flow }, process.env.JWT_SECRET!, {
     expiresIn: "10m",
   });
   res.cookie("pending_2fa", token, { ...cookieOptions, maxAge: PENDING_2FA_DURATION_MS });
@@ -45,13 +46,20 @@ function readSessionUser(req: Request): AuthUser | null {
   }
 }
 
-function readPending2FA(req: Request): number | null {
+function readPending2FA(req: Request): { id: number; flow: TwoFactorPurpose } | null {
   const token = (req.cookies as Record<string, string> | undefined)?.pending_2fa;
   if (!token) return null;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as { id: number; purpose?: string };
+    const payload = jwt.verify(token, process.env.JWT_SECRET!) as {
+      id: number;
+      purpose?: string;
+      flow?: string;
+    };
     if (payload.purpose !== "2fa") return null;
-    return payload.id;
+    return {
+      id: payload.id,
+      flow: payload.flow === "register" ? "register" : "login",
+    };
   } catch {
     return null;
   }
@@ -105,10 +113,11 @@ export async function login(req: Request, res: Response) {
 
 export async function verify2FA(req: Request, res: Response) {
   try {
-    const userId = readPending2FA(req);
-    if (userId === null) {
+    const pending = readPending2FA(req);
+    if (pending === null) {
       return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
     }
+    const userId = pending.id;
 
     const { code } = req.body ?? {};
     if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
@@ -150,6 +159,15 @@ export async function verify2FA(req: Request, res: Response) {
     await logAccess(req, ACCESS_ACTIONS.CODE_2FA_VALIDE, user.id);
     await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id);
 
+    if (pending.flow === "register") {
+      await logJournal(`Un nouveau survivant, ${user.pseudo}, a rejoint la colonie.`, user.id);
+      void sendWelcomeEmail(user.pseudo, user.email).then((welcome) => {
+        if (!welcome.ok) {
+          console.error("[verify2FA] email de bienvenue non envoyé :", welcome.error);
+        }
+      });
+    }
+
     return res.status(200).json({ message: "Connecté", user });
   } catch (error) {
     console.error(error);
@@ -159,10 +177,11 @@ export async function verify2FA(req: Request, res: Response) {
 
 export async function resend2FA(req: Request, res: Response) {
   try {
-    const userId = readPending2FA(req);
-    if (userId === null) {
+    const pending = readPending2FA(req);
+    if (pending === null) {
       return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
     }
+    const userId = pending.id;
 
     const user = await prisma.comptes__users.findUnique({
       where: { id: userId },
@@ -181,14 +200,14 @@ export async function resend2FA(req: Request, res: Response) {
       });
     }
 
-    const mail = await send2FACodeEmail(user.email, result.code);
+    const mail = await send2FACodeEmail(user.email, result.code, 10, pending.flow);
     if (!mail.ok) {
       console.error("[resend2FA] code 2FA non envoyé :", mail.error);
       await cancelPendingCodes(user.id);
       return res.status(500).json({ error: "Impossible d'envoyer le code." });
     }
 
-    pending_2FA(res, user);
+    pending_2FA(res, user, pending.flow);
     await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
 
     return res.status(200).json({ message: "Un nouveau code vous a été envoyé." });
@@ -230,19 +249,12 @@ export async function register(req: Request, res: Response) {
     }
 
     res.clearCookie("token", cookieOptions);
-    pending_2FA(res, user);
+    pending_2FA(res, user, "register");
 
     await logAccess(req, ACCESS_ACTIONS.INSCRIPTION, user.id, {
       details: "en attente de validation 2FA",
     });
     await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
-    await logJournal(`Un nouveau survivant, ${user.pseudo}, a rejoint la colonie.`, user.id);
-
-    void sendWelcomeEmail(user.pseudo, user.email).then((welcome) => {
-      if (!welcome.ok) {
-        console.error("[register] email de bienvenue non envoyé :", welcome.error);
-      }
-    });
 
     return res.status(201).json({ message: "Compte créé", twoFactorRequired: true });
   } catch (error) {
