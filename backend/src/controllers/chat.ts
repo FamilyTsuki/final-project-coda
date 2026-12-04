@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
+import { ROLES } from "../config/roles.js";
+import { logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
 import { logAdminAction, ADMIN_ACTIONS, LOG_ENTITIES } from "../lib/logger.js";
 
-//récupérer les messages
+// récupérer les messages
 export const getMessages = async (_req: Request, res: Response): Promise<void> => {
     const messages = await prisma.colonie__messages_chat.findMany({
         include: {
@@ -16,7 +18,7 @@ export const getMessages = async (_req: Request, res: Response): Promise<void> =
     res.json(messages);
 };
 
-//envoyer un message 
+// envoyer un message
 export const sendMessage = async (req: Request, res: Response): Promise<void> => {
     const { contenu } = (req.body ?? {}) as { contenu?: string };
 
@@ -44,7 +46,7 @@ export const sendMessage = async (req: Request, res: Response): Promise<void> =>
     res.status(201).json(message);
 };
 
-//Supprimer un message 
+// Supprimer un message
 export const deleteMessage = async (req: Request, res: Response): Promise<void> => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
@@ -67,4 +69,17 @@ export const deleteMessage = async (req: Request, res: Response): Promise<void> 
         res.status(404).json({ error: "Message introuvable" });
         return;
     }
-}
+
+    if (req.user!.role !== ROLES.ADMIN && existing.auteur_id !== req.user!.id) {
+        void logSecurity(
+            req,
+            SECURITY_INCIDENTS.ACCES_REFUSE,
+            `tentative de suppression du message #${id} d'un autre citoyen`,
+        );
+        res.status(403).json({ error: "Vous ne pouvez supprimer que vos propres messages" });
+        return;
+    }
+
+    await prisma.colonie__messages_chat.delete({ where: { id } });
+    res.status(204).send();
+};
