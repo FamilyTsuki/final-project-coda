@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { useLocation, useNavigate, Link } from 'react-router'
 import { register } from '../services/auth'
+import { useAuth } from '../context/AuthContext'
+import { redirectTarget } from '../utils/redirect'
 import '../assets/css/Login.css' // carte, champs, boutons (partagés avec Login)
 import '../assets/css/Register.css'
 
 export function Register() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { setUser } = useAuth()
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,9 +32,9 @@ export function Register() {
 
     setMessage('')
     try {
-      await register({ pseudo, email, password })
-      navigate('/login')
-      console.log('Utilisateur enregistré avec succès')
+      const result = await register({ pseudo, email, password })
+      setUser(result.user)
+      navigate(redirectTarget(location.state), { replace: true })
     } catch (err) {
       setMessage((err as Error).message || "Erreur lors de l'inscription")
     }
@@ -136,7 +140,7 @@ export function Register() {
 
         <p className="login__footer">
           Déjà un compte ?{' '}
-          <Link to="/login" className="login__link">
+          <Link to="/login" state={location.state} className="login__link">
             Connectez-vous !
           </Link>
         </p>

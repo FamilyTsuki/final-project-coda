@@ -60,6 +60,7 @@ export type GuestCartEntry = {
 export type AppliedDiscount = {
   code: string
   pourcentage: number
+  date_expiration?: string | null
 }
 
 export type DeliverySlot = 'matin' | 'soir'

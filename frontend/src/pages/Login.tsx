@@ -87,7 +87,7 @@ export function Login() {
 
         <p className="login__footer">
           Pas encore de compte ?{' '}
-          <Link to="/register" className="login__link">
+          <Link to="/register" state={location.state} className="login__link">
             Inscrivez-vous !
           </Link>
         </p>

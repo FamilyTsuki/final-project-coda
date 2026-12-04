@@ -43,12 +43,7 @@ export type RegisterData = {
 
 export type RegisterResponse = {
     message: string;
-    user: {
-        id: number;
-        pseudo: string;
-        email: string;
-        role: string;
-    }
+    user: User;
 }
 
 export type ApiError = {
