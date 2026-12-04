@@ -8,12 +8,15 @@ import '../../assets/css/layout.css'
 export function HeaderLayout() {
   return (
     <div className="site">
+      <a href="#contenu" className="skip-link">
+        Aller au contenu
+      </a>
       <TopNav />
-      <div className="site__content">
+      <main id="contenu" className="site__content" tabIndex={-1}>
         <Suspense fallback={<GearSpinner label="Ouverture de la galerie…" />}>
           <Outlet />
         </Suspense>
-      </div>
+      </main>
       <Footer />
     </div>
   )

@@ -80,6 +80,55 @@ export const updateUserRole = async (
   res.json(updated);
 };
 
+// supprimer un citoyen
+export const deleteUser = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "ID utilisateur invalide" });
+    return;
+  }
+
+  if (req.user?.id === id) {
+    res
+      .status(400)
+      .json({ error: "Vous ne pouvez pas supprimer votre propre compte." });
+    return;
+  }
+
+  const target = await prisma.comptes__users.findUnique({
+    where: { id },
+    select: { id: true, pseudo: true, email: true, role: true },
+  });
+  if (!target) {
+    res.status(404).json({ error: "Utilisateur introuvable" });
+    return;
+  }
+
+  // Toutes les FK vers comptes__users sont en CASCADE ou SET NULL sauf boutique__commandes (RESTRICT).
+  // Les lignes et historiques de commande cascadent depuis boutique__commandes.
+  await prisma.$transaction(async (tx) => {
+    await tx.boutique__commandes.deleteMany({ where: { user_id: id } });
+    await tx.comptes__users.delete({ where: { id } });
+  });
+
+  await logAdminAction(req, {
+    action: ADMIN_ACTIONS.SUPPRESSION,
+    entite: LOG_ENTITIES.UTILISATEUR,
+    entiteId: id,
+    details: {
+      pseudo: target.pseudo,
+      email: target.email,
+      role: target.role,
+    },
+  });
+
+  res.status(204).send();
+};
+
 //Consulte les logs d'accès (connexions, inscriptions, déconnexions...)
 export const getAccessLogs = async (
   req: Request,
