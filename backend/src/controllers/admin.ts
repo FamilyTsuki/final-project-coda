@@ -353,6 +353,20 @@ export const updateDiscount = async (
       },
     });
   }
-
   res.json(formatDiscount(updated));
+};
+
+export const getPriceHistoryLogs = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  const logs = await prisma.boutique__historique_prix.findMany({
+    include: {
+      boutique__produits: { select: { id: true, nom: true } },
+      comptes__users: userSummary,
+    },
+    orderBy: { date_changement: "desc" },
+    take: LOGS_LIMIT,
+  });
+  res.json(logs);
 };
