@@ -45,11 +45,13 @@ export function initChatSocket(httpServer: HttpServer): Server {
 
     //Middleware websocket
     io.use((socket, next) => {
+        const ip = socket.handshake.address || "inconnue";
         const cookieToken = extractCookieToken(socket.handshake.headers.cookie);
         const authToken = socket.handshake.auth?.token as string | undefined;
         const token = cookieToken ?? authToken;
 
         if (!token) {
+            logWsSecurity(ip, SECURITY_INCIDENTS.NON_AUTHENTIFIE, "connexion WebSocket sans token");
             next(new Error("401: Authentification requise pour acéder au télégraphe"));
             return;
         }
@@ -59,6 +61,8 @@ export function initChatSocket(httpServer: HttpServer): Server {
 
             //vérification du rôle [editeur ou admin]
             if (!hasPermission(user.role, "chat:access")) {
+                logWsSecurity(ip, SECURITY_INCIDENTS.ACCES_REFUSE, `rôle "${user.role}" non autorisé sur le Télégraphe`, user.id,
+                );
                 next(new Error("403: Messagerie réservée aux administrateur et éditeurs"));
                 return;
             }
@@ -66,6 +70,7 @@ export function initChatSocket(httpServer: HttpServer): Server {
             socket.data.user = user;
             next();
         } catch {
+            logWsSecurity(ip, SECURITY_INCIDENTS.SESSION_INVALIDE, "token WebSocket invalide ou expiré");
             next(new Error("401: Session invalide ou expirée"));
         }
     });
