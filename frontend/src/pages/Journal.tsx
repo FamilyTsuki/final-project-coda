@@ -64,7 +64,6 @@ function LiveStats() {
   }
   if (stats.data === null) return null
   const rows = [
-    { label: 'Citoyens connectés', value: stats.data.citoyens_connectes },
     { label: 'Transactions du jour', value: stats.data.transactions_jour },
     { label: 'Alertes (24 h)', value: stats.data.alertes_24h },
     { label: 'Notes de quart', value: stats.data.notes_quart },
