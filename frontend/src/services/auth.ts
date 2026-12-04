@@ -36,19 +36,14 @@ async function postJson<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export type RegisterData = {
-    pseudo: String;
-    email: String;
-    password: String;
+    pseudo: string;
+    email: string;
+    password: string;
 }
 
 export type RegisterResponse = {
-    message: String;
-    user: {
-        id: number;
-        pseudo: String;
-        email: String;
-        role: String;
-    }
+    message: string;
+    user: User;
 }
 
 export type ApiError = {

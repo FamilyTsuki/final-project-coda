@@ -7,6 +7,9 @@ import {
     getAccessLogs,
     getSecurityLogs,
     getAdminActionLogs,
+    getAllDiscounts,
+    createDiscount,
+    updateDiscount,
 } from "../controllers/admin.js"
 
 const router = Router();
@@ -18,5 +21,8 @@ router.patch("/users/:id/role", requirePermission("users:manage"), updateUserRol
 router.get("/logs", requirePermission("logs:read"), getAccessLogs);
 router.get("/logs/securite", requirePermission("logs:read"), getSecurityLogs);
 router.get("/logs/actions", requirePermission("logs:read"), getAdminActionLogs);
+router.get("/discounts", requirePermission("promos:manage"), getAllDiscounts);
+router.post("/discounts", requirePermission("promos:manage"), createDiscount);
+router.patch("/discounts/:id", requirePermission("promos:manage"), updateDiscount);
 
 export default router;

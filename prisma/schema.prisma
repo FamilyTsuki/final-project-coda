@@ -17,6 +17,7 @@ model boutique__code_promos {
   id                  Int                   @id @default(autoincrement())
   code                String                @unique(map: "uq_code_promos_code") @db.VarChar(50)
   pourcentage         Int
+  date_expiration     DateTime?             @db.Date
   actif               Boolean               @default(true)
   boutique__commandes boutique__commandes[]
 }

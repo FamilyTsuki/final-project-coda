@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS `boutique__code_promos` (
   `id` int NOT NULL,
   `code` varchar(50) NOT NULL,
   `pourcentage` int NOT NULL,
+  `date_expiration` date DEFAULT NULL,
   `actif` tinyint(1) NOT NULL DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
