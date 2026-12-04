@@ -25,6 +25,7 @@ const parseId = (raw: string | string[] | undefined): number | null => {
 // GET /api/products
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
   const userId = req.user?.id;
+
   const products = await prisma.boutique__produits.findMany({
     include: {
       _count: { select: { boutique__like: true } },
@@ -38,6 +39,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     likesCount: _count.boutique__like,
     likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
   }));
+
   res.json(formatted);
 };
 
@@ -54,7 +56,25 @@ export const getProduct = async (req: Request, res: Response): Promise<void> => 
     res.status(404).json({ message: "Produit introuvable" });
     return;
   }
-  res.json(product);
+
+  // Bourse du cuivre 
+  const nouveauPrix = Math.max(product.prix + 1, Math.round(product.prix * 1.01));
+
+  const updated = await prisma.boutique__produits.update({
+    where: { id },
+    data: { prix: nouveauPrix },
+  });
+
+  await logPriceChange({
+    produitId: id,
+    ancienPrix: product.prix,
+    nouveauPrix: updated.prix,
+    ancienStock: product.stock,
+    nouveauStock: updated.stock,
+    userId: req.user?.id ?? null,
+  });
+
+  res.json(updated);
 };
 
 // POST /api/products
