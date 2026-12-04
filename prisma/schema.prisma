@@ -46,6 +46,8 @@ model boutique__historique_prix {
   produit_id         Int
   ancien_prix        Int                @db.UnsignedInt
   nouveau_prix       Int                @db.UnsignedInt
+  ancien_stock       Int                @default(0)
+  nouveau_stock      Int                @default(0)
   date_changement    DateTime           @default(now()) @db.Timestamp(0)
   boutique__produits boutique__produits @relation(fields: [produit_id], references: [id], onDelete: Cascade, map: "fk_historique_produit")
   comptes__users     comptes__users?    @relation(fields: [user_id], references: [id], map: "fk_historique_user")
@@ -96,6 +98,7 @@ model boutique__produits {
   description               String?                     @db.Text
   prix                      Int                         @db.UnsignedInt
   stock                     Int                         @default(0)
+  stock_veille              Int                         @default(0)
   boutique__historique_prix boutique__historique_prix[]
   boutique__lignes_commande boutique__lignes_commande[]
   boutique__like            boutique__like[]
