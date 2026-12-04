@@ -218,3 +218,58 @@
     animation: none;
   }
 }
+
+.comptoir_toolbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  /* Mettre "center" si vous le voulez centré */
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 1200px;
+  margin: 0 auto 1.5rem;
+}
+
+.comptoir_sort-label {
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: #c8b28e;
+}
+
+.comptoir__sort-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.6rem 2.4rem 0.6rem 1rem;
+  border: 1px solid #8a6a2a;
+  border-radius: 6px;
+  background-color: #1a120d;
+  /* Petite flèche laiton personnalisée à droite */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23d4a83a' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  color: #f1dfc0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(212, 168, 58, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comptoir__sort-select:hover {
+  border-color: #d4a83a;
+  background-color: #261911;
+  box-shadow: 0 0 10px rgba(212, 168, 58, 0.25);
+}
+
+.comptoir__sort-select:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 2px;
+  border-color: #f0c24b;
+}
+
+/* Couleur des options dans le menu déroulant */
+.comptoir__sort-select option {
+  background-color: #1a120d;
+  color: #f1dfc0;
+}
