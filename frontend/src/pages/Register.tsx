@@ -1,20 +1,26 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { useLocation, useNavigate, Link } from 'react-router'
 import { register } from '../services/auth'
+import { useAuth } from '../context/AuthContext'
+import { redirectTarget } from '../utils/redirect'
 import '../assets/css/Login.css' // carte, champs, boutons (partagés avec Login)
 import '../assets/css/Register.css'
 
 export function Register() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { setUser } = useAuth()
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [consent, setConsent] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (loading) return
 
     if (password !== confirmPassword) {
       setMessage('Les mots de passe ne correspondent pas')
@@ -26,18 +32,25 @@ export function Register() {
       return
     }
 
+    setLoading(true)
     setMessage('')
     try {
-      await register({ pseudo, email, password })
-      navigate('/login')
-      console.log('Utilisateur enregistré avec succès')
+      const result = await register({ pseudo, email, password })
+      if (result.twoFactorRequired) {
+        navigate('/verify', { state: location.state })
+        return
+      }
+      if (result.user) setUser(result.user)
+      navigate(redirectTarget(location.state), { replace: true })
     } catch (err) {
       setMessage((err as Error).message || "Erreur lors de l'inscription")
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <main className="login">
+    <div className="login">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="login__decor" aria-hidden="true" />
 
@@ -115,8 +128,8 @@ export function Register() {
             </span>
           </label>
 
-          <button type="submit" className="login__submit">
-            S&apos;inscrire
+          <button type="submit" className="login__submit" disabled={loading}>
+            {loading ? 'Envoi du code…' : "S'inscrire"}
           </button>
 
           {message && (
@@ -136,11 +149,11 @@ export function Register() {
 
         <p className="login__footer">
           Déjà un compte ?{' '}
-          <Link to="/login" className="login__link">
+          <Link to="/login" state={location.state} className="login__link">
             Connectez-vous !
           </Link>
         </p>
       </section>
-    </main>
+    </div>
   )
 }

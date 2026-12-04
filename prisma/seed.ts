@@ -209,15 +209,19 @@ async function main() {
   }
 
   const demoPromos = [
-    { code: "VAPEUR10", pourcentage: 10, actif: true },
-    { code: "POURPRE20", pourcentage: 20, actif: true },
-    { code: "EXPIRE50", pourcentage: 50, actif: false },
+    { code: "VAPEUR10", pourcentage: 10, date_expiration: null, actif: true },
+    { code: "POURPRE20", pourcentage: 20, date_expiration: new Date("2027-12-31"), actif: true },
+    { code: "EXPIRE50", pourcentage: 50, date_expiration: new Date("2025-01-01"), actif: false },
   ];
 
   for (const promo of demoPromos) {
     await prisma.boutique__code_promos.upsert({
       where: { code: promo.code },
-      update: { pourcentage: promo.pourcentage, actif: promo.actif },
+      update: {
+        pourcentage: promo.pourcentage,
+        date_expiration: promo.date_expiration,
+        actif: promo.actif,
+      },
       create: promo,
     });
   }

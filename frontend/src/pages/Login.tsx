@@ -32,7 +32,7 @@ export function Login() {
   }
 
   return (
-    <main className="login">
+    <div className="login">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="login__decor" aria-hidden="true" />
 
@@ -87,11 +87,11 @@ export function Login() {
 
         <p className="login__footer">
           Pas encore de compte ?{' '}
-          <Link to="/register" className="login__link">
+          <Link to="/register" state={location.state} className="login__link">
             Inscrivez-vous !
           </Link>
         </p>
       </section>
-    </main>
+    </div>
   )
 }

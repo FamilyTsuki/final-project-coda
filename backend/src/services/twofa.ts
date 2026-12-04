@@ -67,6 +67,13 @@ export async function createCode(userId: number):Promise<CreateCodeResult> {
     return { status: "ok", code: rawCode };
 }
 
+export async function cancelPendingCodes(userId: number): Promise<void> {
+    await prisma.comptes__code_2fa.updateMany({
+        where: { user_id: userId, utilise: false },
+        data: { utilise: true },
+    });
+}
+
 export async function verifyCode(userId: number, seizeCode: string): Promise<CodeStatus> {
     const ligne = await prisma.comptes__code_2fa.findFirst({
         where: { user_id: userId, utilise: false },

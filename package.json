@@ -11,6 +11,7 @@
     "install:all": "npm ci && npm --prefix frontend ci",
     "seed": "tsx prisma/seed.ts",
     "vary-prices": "tsx backend/src/scripts/vary-prices.ts",
+    "make-admin": "tsx prisma/make-admin.ts",
     "start": "tsx backend/src/server.ts"
   },
   "dependencies": {

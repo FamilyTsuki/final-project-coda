@@ -1,16 +1,29 @@
 import { useState } from 'react'
-import { useFetcher } from 'react-router'
+import { Link, useFetcher } from 'react-router'
+import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
 import type { PanierActionResult } from '../../routes/panierAction'
 import { Button } from '../ui/Button'
 import '../../assets/css/shop.css'
 
 export function DiscountForm() {
+  const { user } = useAuth()
   const { discount } = useCart()
   const fetcher = useFetcher<PanierActionResult>()
   const [code, setCode] = useState(discount?.code ?? '')
   const pending = fetcher.state !== 'idle'
   const error = fetcher.data?.error ?? null
+
+  if (!user) {
+    return (
+      <p className="order-summary__note">
+        <Link to="/login" state={{ from: '/panier' }} className="text-link">
+          Connectez-vous
+        </Link>{' '}
+        pour utiliser un code de remise.
+      </p>
+    )
+  }
 
   return (
     <fetcher.Form className="discount-form" method="post" noValidate>

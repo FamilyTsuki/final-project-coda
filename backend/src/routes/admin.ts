@@ -4,9 +4,13 @@ import { requirePermission } from "../middlewares/authorize.js"
 import {
     getAllUsers,
     updateUserRole,
+    deleteUser,
     getAccessLogs,
     getSecurityLogs,
     getAdminActionLogs,
+    getAllDiscounts,
+    createDiscount,
+    updateDiscount,
 } from "../controllers/admin.js"
 
 const router = Router();
@@ -15,8 +19,12 @@ router.use(authenticate);
 
 router.get("/users", requirePermission("users:manage"), getAllUsers);
 router.patch("/users/:id/role", requirePermission("users:manage"), updateUserRole);
+router.delete("/users/:id", requirePermission("users:manage"), deleteUser);
 router.get("/logs", requirePermission("logs:read"), getAccessLogs);
 router.get("/logs/securite", requirePermission("logs:read"), getSecurityLogs);
 router.get("/logs/actions", requirePermission("logs:read"), getAdminActionLogs);
+router.get("/discounts", requirePermission("promos:manage"), getAllDiscounts);
+router.post("/discounts", requirePermission("promos:manage"), createDiscount);
+router.patch("/discounts/:id", requirePermission("promos:manage"), updateDiscount);
 
 export default router;

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { useAsync } from '../hooks/useAsync'
 import { useInterval } from '../hooks/useInterval'
 import { fetchJournal, fetchJournalStats } from '../services/colony'
@@ -64,7 +63,6 @@ function LiveStats() {
   }
   if (stats.data === null) return null
   const rows = [
-    { label: 'Citoyens connectés', value: stats.data.citoyens_connectes },
     { label: 'Transactions du jour', value: stats.data.transactions_jour },
     { label: 'Alertes (24 h)', value: stats.data.alertes_24h },
     { label: 'Notes de quart', value: stats.data.notes_quart },
@@ -119,22 +117,6 @@ export function Journal() {
               {journal.error ? 'Flux interrompu' : `Actualisation toutes les ${REFRESH_MS / 1000} s`}
             </p>
             <LiveStats />
-          </CopperPanel>
-          <CopperPanel as="nav" title="Raccourcis">
-            <ul className="shortcuts">
-              <li>
-                <Link to="/moniteur" className="text-link">Ouvrir le moniteur de soufre</Link>
-              </li>
-              <li>
-                <Link to="/planning" className="text-link">Voir le planning</Link>
-              </li>
-              <li>
-                <Link to="/" className="text-link">Retour au comptoir</Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-link">Écrire au bureau de poste</Link>
-              </li>
-            </ul>
           </CopperPanel>
         </div>
       </div>
