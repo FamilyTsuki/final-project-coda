@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { sendContactMessage } from '../services/colony'
 import { errorMessage } from '../services/http'
@@ -186,24 +185,6 @@ export function Contact() {
         </CopperPanel>
 
         <div className="contact__aside">
-          <CopperPanel as="aside" title="Le guichet">
-            <p>
-              Réponse sous 2 quarts
-              <br />
-              <span className="contact__muted">(du lundi au samedi, 06:00 – 22:00)</span>
-            </p>
-            <p>
-              Galerie centrale, comptoir n° 3
-              <br />
-              <span className="contact__muted">Zone franche — sous la tour d’eau</span>
-            </p>
-            <p className="contact__urgent">
-              Urgence soufre ?{' '}
-              <Link to="/moniteur" className="text-link">
-                Moniteur
-              </Link>
-            </p>
-          </CopperPanel>
           <CopperPanel as="aside" title="Questions fréquentes">
             <div className="faq">
               {FAQ.map((item) => (
