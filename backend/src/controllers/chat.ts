@@ -54,17 +54,6 @@ export const deleteMessage = async (req: Request, res: Response): Promise<void> 
         return;
     }
     const existing = await prisma.colonie__messages_chat.findUnique({ where: { id } });
-    if (req.user!.role === ROLES.ADMIN && existing.auteur_id !== req.user!.id) {
-        await logAdminAction(req, {
-            action: ADMIN_ACTIONS.SUPPRESSION,
-            entite: LOG_ENTITIES.MESSAGE_CHAT,
-            entiteId: id,
-            details: {
-                auteur_id: existing?.auteur_id,
-                extrait: existing?.contenu.slice(0, 80),
-            },
-        });
-    }
     if (!existing) {
         res.status(404).json({ error: "Message introuvable" });
         return;
@@ -81,5 +70,18 @@ export const deleteMessage = async (req: Request, res: Response): Promise<void> 
     }
 
     await prisma.colonie__messages_chat.delete({ where: { id } });
+
+    if (req.user!.role === ROLES.ADMIN && existing.auteur_id !== req.user!.id) {
+        await logAdminAction(req, {
+            action: ADMIN_ACTIONS.SUPPRESSION,
+            entite: LOG_ENTITIES.MESSAGE_CHAT,
+            entiteId: id,
+            details: {
+                auteur_id: existing.auteur_id,
+                extrait: existing.contenu.slice(0, 80),
+            },
+        });
+    }
+
     res.status(204).send();
 };
