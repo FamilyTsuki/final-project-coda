@@ -177,10 +177,17 @@ export const getSecurityLogs = async (
 
 //Consulte l'audit des actions du back-office
 export const getAdminActionLogs = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
+  const { entite, action } = req.query;
+  const where: { entite?: string; action?: string } = {};
+
+  if (typeof entite === "string" && entite.trim()) where.entite = entite.trim();
+  if (typeof action === "string" && action.trim()) where.action = action.trim();
+
   const logs = await prisma.comptes__logs_actions.findMany({
+    where,
     include: { comptes__users: userSummary },
     orderBy: { date_action: "desc" },
     take: LOGS_LIMIT,
