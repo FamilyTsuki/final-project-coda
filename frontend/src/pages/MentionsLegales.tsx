@@ -21,7 +21,7 @@ export function MentionsLegales() {
   return (
     <div className="legal">
 
-      <main className="legal__main">
+      <div className="legal__main">
         <article className="legal__card" aria-labelledby="legal-title">
           <header className="legal__header">
             <p className="legal__eyebrow">REGISTRE OFFICIEL DE LA COLONIE</p>
@@ -181,7 +181,7 @@ export function MentionsLegales() {
             </p>
           </section>
         </article>
-      </main>
+      </div>
 
     </div>
   )

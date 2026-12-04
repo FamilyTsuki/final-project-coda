@@ -50,7 +50,7 @@ export function Register() {
   }
 
   return (
-    <main className="login">
+    <div className="login">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="login__decor" aria-hidden="true" />
 
@@ -154,6 +154,6 @@ export function Register() {
           </Link>
         </p>
       </section>
-    </main>
+    </div>
   )
 }
