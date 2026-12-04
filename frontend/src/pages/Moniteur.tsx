@@ -1,17 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { useAuth } from '../context/AuthContext'
+import { useMemo } from 'react'
 import { useAsync } from '../hooks/useAsync'
 import { useSulfur } from '../hooks/useSulfur'
-import { hasPermission } from '../config/permissions'
-import { fetchSulfurHistory, simulateSulfurSpike } from '../services/colony'
-import { errorMessage } from '../services/http'
+import { fetchSulfurHistory } from '../services/colony'
 import type { SulfurReading } from '../types/colony'
 import { formatPercent } from '../utils/format'
-import { SULFUR_HISTORY_MINUTES, SULFUR_THRESHOLD } from '../utils/sulfur'
+import { SULFUR_HISTORY_MINUTES } from '../utils/sulfur'
 import { PageHeader } from '../components/ui/PageHeader'
 import { CopperPanel } from '../components/ui/CopperPanel'
-import { Button } from '../components/ui/Button'
 import { AsyncContent } from '../components/ui/AsyncContent'
 import { StatusMessage } from '../components/ui/StatusMessage'
 import { SulfurChart } from '../components/sulfur/SulfurChart'
@@ -47,30 +42,14 @@ function computeStats(readings: readonly SulfurReading[]): Stats | null {
 }
 
 export function Moniteur() {
-  const { user } = useAuth()
-  const { level, recent, error: liveError, pushReading } = useSulfur()
-  const canSimulate = hasPermission(user?.role, 'toxicity:simulate')
+  const { level, recent, error: liveError } = useSulfur()
   const history = useAsync((signal) => fetchSulfurHistory(SULFUR_HISTORY_MINUTES, signal), 'sulfur-history')
-  const [spikeError, setSpikeError] = useState<string | null>(null)
-  const [spiking, setSpiking] = useState(false)
 
   const series = useMemo(
     () => (history.data ? mergeSeries(history.data, recent) : null),
     [history.data, recent],
   )
   const stats = useMemo(() => computeStats(series?.readings ?? []), [series])
-
-  const handleSpike = async () => {
-    setSpiking(true)
-    setSpikeError(null)
-    try {
-      pushReading(await simulateSulfurSpike())
-    } catch (caught) {
-      setSpikeError(errorMessage(caught))
-    } finally {
-      setSpiking(false)
-    }
-  }
 
   const summary = stats
     ? `Courbe du taux de soufre sur ${SULFUR_HISTORY_MINUTES} minutes : minimum ${formatPercent(stats.min)}, maximum ${formatPercent(stats.max)}, moyenne ${formatPercent(stats.avg)}.`
@@ -116,24 +95,6 @@ export function Moniteur() {
                 </div>
               </dl>
             )}
-          </CopperPanel>
-
-          <CopperPanel title="Alerte rouge" className="monitor__alert">
-            <p>
-              Quand le taux dépasse {SULFUR_THRESHOLD} %, toute l’interface bascule en Alerte Rouge (bordures,
-              lumières, palette).
-            </p>
-            <div className="monitor__actions">
-              {canSimulate && (
-                <Button variant="danger" onClick={handleSpike} disabled={spiking}>
-                  Simuler un pic
-                </Button>
-              )}
-              <Link to="/" className="btn btn--ghost">
-                Salle des machines
-              </Link>
-            </div>
-            {spikeError && <StatusMessage tone="error">{spikeError}</StatusMessage>}
           </CopperPanel>
         </div>
       </div>
