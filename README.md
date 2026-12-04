@@ -35,6 +35,11 @@ Chaque fonctionnalité du projet a sa carte dans l'onglet **Projects** du dépô
 
 Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) tourne automatiquement sur chaque push sur `main` et sur chaque Pull Request.
 
+Les dépendances sont installées avec `npm ci` : la CI utilise exactement les versions du `package-lock.json`. 
+
+- Si vous ajoutez ou modifiez une dépendance, passez par `npm install <paquet>` (ou `npm --prefix frontend install <paquet>` pour le front) et **commitez le `package-lock.json` mis à jour** avec le `package.json`.
+- Si le lockfile n'est pas à jour, la CI échoue à l'étape d'installation. Pour corriger : lancez `npm install` en local, puis commitez le lockfile.
+
 ## Versions automatiques
 
 À chaque merge sur `main`, le workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) incrémente la version `vMajeur.mineur.correctif` et publie une Release GitHub :
