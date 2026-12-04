@@ -53,6 +53,22 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
 
       <h2 className="comptoir__title">LE COMPTOIR</h2>
 
+      <div className='comptoir_toolbar'>
+        <label htmlFor='comptoir-sort' className='comptoir_sort-label'></label>
+        <select
+          id="comptoir-sort"
+          className='comptoir__sort-select'
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as SortOption)}
+          aria-label="Trier les produits du comptoir">
+
+          <option value="default">Par défaut</option>
+          <option value="likes">Les plus likés</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+        </select>
+      </div>
+
       {/* Une carte par produit */}
       <ul className="comptoir__grid">
         {sortedItems.map((item) => {
