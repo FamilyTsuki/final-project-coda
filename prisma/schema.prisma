@@ -259,3 +259,11 @@ model comptes__users {
   comptes__logs_actions          comptes__logs_actions[]
   boutique__historique_commandes boutique__historique_commandes[]
 }
+
+model colonie__releves_soufre {
+  id          Int      @id @default(autoincrement())
+  taux        Float
+  date_releve DateTime @default(now()) @db.Timestamp(3)
+
+  @@index([date_releve], map: "idx_releves_soufre_date")
+}
