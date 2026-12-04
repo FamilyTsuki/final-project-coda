@@ -157,10 +157,17 @@ export const getAccessLogs = async (
 
 //Consulte les incidents de sécurité (401 / 403)
 export const getSecurityLogs = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
+  const { type_incident } = req.query;
+  const where =
+    typeof type_incident === "string" && type_incident.trim()
+      ? { type_incident: type_incident.trim() }
+      : undefined;
+
   const logs = await prisma.comptes__logs_securite.findMany({
+    where,
     include: { comptes__users: userSummary },
     orderBy: { date_incident: "desc" },
     take: LOGS_LIMIT,
