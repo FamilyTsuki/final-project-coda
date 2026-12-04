@@ -16,8 +16,42 @@ import {
   removeGuestItem,
   updateGuestItem,
 } from '../services/guestCart'
-import { errorMessage } from '../services/http'
+import { ApiError, errorMessage } from '../services/http'
 import type { AppliedDiscount, CartLine } from '../types/shop'
+
+const DISCOUNT_KEY = 'cendres.remise'
+
+function readStoredDiscount(): AppliedDiscount | null {
+  try {
+    const raw = localStorage.getItem(DISCOUNT_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+    const { code, pourcentage } = parsed as Record<string, unknown>
+    if (
+      typeof code === 'string' &&
+      code.trim().length > 0 &&
+      typeof pourcentage === 'number' &&
+      Number.isInteger(pourcentage) &&
+      pourcentage >= 1 &&
+      pourcentage <= 100
+    ) {
+      return { code: code.trim().toUpperCase(), pourcentage }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredDiscount(discount: AppliedDiscount | null): void {
+  try {
+    if (discount) localStorage.setItem(DISCOUNT_KEY, JSON.stringify(discount))
+    else localStorage.removeItem(DISCOUNT_KEY)
+  } catch {
+    // Stockage local indisponible
+  }
+}
 
 type Owner = number | 'guest'
 
@@ -28,7 +62,7 @@ export type CartState = {
   discount: AppliedDiscount | null
 }
 
-let state: CartState = { lines: [], loading: true, error: null, discount: null }
+let state: CartState = { lines: [], loading: true, error: null, discount: readStoredDiscount() }
 let owner: Owner | undefined // undefined tant que la session n'est pas connue
 const listeners = new Set<() => void>()
 
@@ -88,15 +122,33 @@ export function refresh(): Promise<void> {
 export function setCartOwner(userId: number | null) {
   const next: Owner = userId ?? 'guest'
   if (next === owner) return // évite une double fusion (StrictMode)
-  const leavingAccount = typeof owner === 'number'
   owner = next
-  setState({
-    lines: [],
-    loading: true,
-    error: null,
-    // La remise saisie par un visiteur survit à sa connexion, pas à une déconnexion
-    discount: leavingAccount ? null : state.discount,
-  })
+
+  if (next === 'guest') {
+    writeStoredDiscount(null)
+    setState({ lines: [], loading: true, error: null, discount: null })
+  } else {
+    const stored = state.discount ?? readStoredDiscount()
+    setState({ lines: [], loading: true, error: null, discount: stored })
+    if (stored) {
+      void applyDiscountCode(stored.code)
+        .then((fresh) => {
+          if (owner !== next) return
+          writeStoredDiscount(fresh)
+          setState({ discount: fresh })
+        })
+        .catch((caught: unknown) => {
+          if (
+            owner === next &&
+            caught instanceof ApiError &&
+            (caught.status === 401 || caught.status === 403 || caught.status === 404)
+          ) {
+            clearDiscount()
+          }
+        })
+    }
+  }
+
   markReady()
   void refresh()
 }
@@ -122,9 +174,12 @@ export function removeItem(productId: number) {
 }
 
 export async function applyDiscount(code: string) {
-  setState({ discount: await applyDiscountCode(code) })
+  const discount = await applyDiscountCode(code)
+  writeStoredDiscount(discount)
+  setState({ discount })
 }
 
 export function clearDiscount() {
+  writeStoredDiscount(null)
   setState({ discount: null })
 }

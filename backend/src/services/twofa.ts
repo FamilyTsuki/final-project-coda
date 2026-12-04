@@ -73,7 +73,9 @@ export async function verifyCode(userId: number, seizeCode: string): Promise<Cod
         orderBy: { date_envoie: "desc" }, // le plus récent
     });
 
-    if(seizeCode.length !== 6) {}
+    if (!/^\d{6}$/.test(seizeCode)) {
+        return "invalid";
+    }
 
     if(!ligne){
         return "invalid";
