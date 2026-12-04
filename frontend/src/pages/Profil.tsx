@@ -45,18 +45,18 @@ export function Profil() {
   // Pendant que le site demande au backend qui est connecté
   if (loading) {
     return (
-      <main className="profil">
+      <div className="profil">
         <p className="profil__loading" role="status">
           Consultation des registres…
         </p>
-      </main>
+      </div>
     )
   }
 
   // Pas connecté : on propose de se connecter
   if (!user) {
     return (
-      <main className="profil">
+      <div className="profil">
         <section className="profil__card">
           <h1 className="profil__title">Accès refusé</h1>
           <p className="profil__text">
@@ -68,7 +68,7 @@ export function Profil() {
             </Link>
           </div>
         </section>
-      </main>
+      </div>
     )
   }
 
@@ -77,7 +77,7 @@ export function Profil() {
   const matricule = String(user.id).padStart(4, '0')
 
   return (
-    <main className="profil">
+    <div className="profil">
       {/* ZONE DÉCOR : à remplir par la personne en charge des visuels */}
       <div className="profil__decor" aria-hidden="true" />
 
@@ -128,6 +128,6 @@ export function Profil() {
           <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Déconnexion
         </button>
       </section>
-    </main>
+    </div>
   )
 }

@@ -42,6 +42,7 @@
   box-sizing: border-box;
 }
 
+.site__content:focus,
 .page__main:focus,
 .admin-shell__main:focus {
   outline: none;
