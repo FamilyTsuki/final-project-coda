@@ -150,7 +150,13 @@ function PaymentForm({ order }: { order: Order }) {
 
       <OrderSummary
         totals={totals}
-        discountLabel={order.code_promo ?? null}
+        discountLabel={
+          order.code_promo
+            ? order.pourcentage_remise
+              ? `${order.code_promo} (${order.pourcentage_remise} %)`
+              : order.code_promo
+            : null
+        }
         footer={
           <>
             <Button type="submit" form="payment-form" size="lg" block disabled={pending}>
