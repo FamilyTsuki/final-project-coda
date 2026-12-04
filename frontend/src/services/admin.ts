@@ -21,6 +21,10 @@ export function updateUserRole(userId: number, role: Role): Promise<AdminUser> {
   return http.patch<AdminUser>(`/admin/users/${userId}/role`, { role })
 }
 
+export function deleteAdminUser(userId: number): Promise<void> {
+  return http.delete<void>(`/admin/users/${userId}`)
+}
+
 export function fetchAdminOrders(
   statut: OrderStatus | undefined,
   page: number,
