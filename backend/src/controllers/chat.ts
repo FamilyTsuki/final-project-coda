@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
+import { logAdminAction, ADMIN_ACTIONS, LOG_ENTITIES } from "../lib/logger.js";
 
 //récupérer les messages
 export const getMessages = async (_req: Request, res: Response): Promise<void> => {
@@ -50,8 +51,18 @@ export const deleteMessage = async (req: Request, res: Response): Promise<void> 
         res.status(400).json({ error: "ID de message invalide" });
         return;
     }
-
     const existing = await prisma.colonie__messages_chat.findUnique({ where: { id } });
+    if (req.user!.role === ROLES.ADMIN && existing.auteur_id !== req.user!.id) {
+        await logAdminAction(req, {
+            action: ADMIN_ACTIONS.SUPPRESSION,
+            entite: LOG_ENTITIES.MESSAGE_CHAT,
+            entiteId: id,
+            details: {
+                auteur_id: existing?.auteur_id,
+                extrait: existing?.contenu.slice(0, 80),
+            },
+        });
+    }
     if (!existing) {
         res.status(404).json({ error: "Message introuvable" });
         return;
