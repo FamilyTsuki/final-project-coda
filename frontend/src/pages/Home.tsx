@@ -50,8 +50,7 @@ export function Home() {
           p.id === result.produit_id
             ? { ...p, likes: result.likesCount, liked: result.liked }
             : p,
-        )
-          .sort((a, b) => b.likes - a.likes),
+        ),
       )
     } catch (err) {
       if (err instanceof Error && err.message === 'UNAUTHORIZED') {
