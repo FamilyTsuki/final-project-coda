@@ -45,3 +45,63 @@ export async function recordJournalEntry(message: string, userId?: number | null
     console.error("Erreur écriture journal :", error);
   }
 }
+
+const JOURNAL_LIMIT = 50;
+const BATCH_SIZE = 200;
+
+type JournalEntry = {
+  id: number;
+  message: string;
+  date_action: string;
+  categorie: JournalCategory;
+};
+
+async function findJournalEntries(categoryFilter: JournalCategory | null): Promise<JournalEntry[]> {
+  const entries: JournalEntry[] = [];
+  let lastId: number | undefined;
+
+  while (entries.length < JOURNAL_LIMIT) {
+    const rows = await prisma.colonie__journal.findMany({
+      orderBy: [{ date_action: "desc" }, { id: "desc" }],
+      take: categoryFilter ? BATCH_SIZE : JOURNAL_LIMIT,
+      ...(lastId !== undefined && { cursor: { id: lastId }, skip: 1 }),
+      select: { id: true, message: true, date_action: true },
+    });
+
+    for (const row of rows) {
+      const categorie = inferCategory(row.message);
+      if (categoryFilter && categorie !== categoryFilter) {
+        continue;
+      }
+
+      entries.push({
+        id: row.id,
+        message: row.message,
+        date_action: row.date_action.toISOString(),
+        categorie,
+      });
+
+      if (entries.length === JOURNAL_LIMIT) {
+        break;
+      }
+    }
+
+    const reachedEnd = rows.length < (categoryFilter ? BATCH_SIZE : JOURNAL_LIMIT);
+    if (!categoryFilter || reachedEnd) {
+      break;
+    }
+
+    lastId = rows[rows.length - 1].id;
+  }
+
+  return entries;
+}
+
+export async function getJournal(req: Request, res: Response): Promise<void> {
+  const requestedCategory = req.query.categorie;
+  const categoryFilter = isValidCategory(requestedCategory) ? requestedCategory : null;
+
+  const entries = await findJournalEntries(categoryFilter);
+
+  res.json(entries);
+}
