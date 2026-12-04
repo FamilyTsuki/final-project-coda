@@ -7,7 +7,8 @@ import { logAccess, logJournal, ACCESS_ACTIONS } from "../lib/logger.js";
 import type { AuthUser } from "../middlewares/auth.js";
 import type { Role } from "../config/roles.js";
 import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
-import { createCode, verifyCode } from "../services/twofa.js";
+import { createCode, verifyCode, cancelPendingCodes } from "../services/twofa.js";
+
 
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 const PENDING_2FA_DURATION_MS = 10 * 60 * 1000;
@@ -87,6 +88,7 @@ export async function login(req: Request, res: Response) {
       const mail = await send2FACodeEmail(user.email, result.code);
       if (!mail.ok) {
         console.error("[login] code 2FA non envoyé :", mail.error);
+        await cancelPendingCodes(user.id);
         return res.status(500).json({ error: "Impossible d'envoyer le code." });
       }
       await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
@@ -182,6 +184,7 @@ export async function resend2FA(req: Request, res: Response) {
     const mail = await send2FACodeEmail(user.email, result.code);
     if (!mail.ok) {
       console.error("[resend2FA] code 2FA non envoyé :", mail.error);
+      await cancelPendingCodes(user.id);
       return res.status(500).json({ error: "Impossible d'envoyer le code." });
     }
 
