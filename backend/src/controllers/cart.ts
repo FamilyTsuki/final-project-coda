@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 import { logJournal, logOrderStatus } from "../lib/logger.js";
+import { formatIsoDate, isPromoExpired } from "../lib/promo.js";
 
 class HttpError extends Error {
   status: number;
@@ -231,26 +232,30 @@ export const mergeCart = async (req: Request, res: Response): Promise<void> => {
 // GET /api/cart/promo/:code
 export const checkPromoCode = async (req: Request, res: Response): Promise<void> => {
   const rawCode = typeof req.params.code === "string" ? req.params.code : "";
-  const code = rawCode.trim();
+  const code = rawCode.trim().toUpperCase();
   if (!code) {
     res.status(400).json({ error: "Code promo requis" });
     return;
   }
 
   const promo = await prisma.boutique__code_promos.findUnique({ where: { code } });
-  if (!promo || !promo.actif) {
+  if (!promo || !promo.actif || isPromoExpired(promo.date_expiration)) {
     res.status(404).json({ error: "Code promo invalide ou expiré" });
     return;
   }
 
-  res.json({ code: promo.code, pourcentage: promo.pourcentage });
+  res.json({
+    code: promo.code,
+    pourcentage: promo.pourcentage,
+    date_expiration: formatIsoDate(promo.date_expiration),
+  });
 };
 
 // POST /api/cart/checkout
 export const checkoutCart = async (req: Request, res: Response): Promise<void> => {
   const userId = req.user!.id;
   const body = (req.body ?? {}) as { code_promo?: unknown };
-  const promoCode = typeof body.code_promo === "string" ? body.code_promo.trim() : "";
+  const promoCode = typeof body.code_promo === "string" ? body.code_promo.trim().toUpperCase() : "";
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -269,7 +274,7 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
         const foundPromo = await tx.boutique__code_promos.findUnique({
           where: { code: promoCode },
         });
-        if (!foundPromo || !foundPromo.actif) {
+        if (!foundPromo || !foundPromo.actif || isPromoExpired(foundPromo.date_expiration)) {
           throw new HttpError(400, "Code promo invalide ou expiré");
         }
         promo = {

@@ -5,6 +5,7 @@ import productRouter from "./routes/product.js";
 import adminRouter from "./routes/admin.js";
 import cartRouter from "./routes/cart.js";
 import chatRouter from "./routes/chat.js";
+import orderRouter from "./routes/order.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -25,6 +26,7 @@ app.use("/api/products", productRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api/orders", orderRouter);
 
 // Route 404
 app.use((_req: Request, res: Response) => {

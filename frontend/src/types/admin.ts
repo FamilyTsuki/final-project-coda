@@ -35,27 +35,16 @@ export type PaginatedOrders = {
   total: number
 }
 
-export type DiscountType = 'pourcentage' | 'montant'
-
-export type DiscountScope = 'tous' | 'vivres' | 'equipement' | 'armes' | 'editeurs'
-
 export type DiscountCode = {
   id: number
   code: string
-  type: DiscountType
-  valeur: number
-  portee: DiscountScope | string
-  utilisations: number
-  utilisations_max: number | null
-  expiration: string | null
+  pourcentage: number
+  date_expiration: string | null
   actif: boolean
 }
 
 export type DiscountInput = {
   code: string
-  type: DiscountType
-  valeur: number
-  utilisations_max: number | null
-  portee: DiscountScope
-  expiration: string | null
+  pourcentage: number
+  date_expiration: string | null
 }
