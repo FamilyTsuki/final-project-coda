@@ -82,13 +82,26 @@ export const updateUserRole = async (
 
 //Consulte les logs d'accès (connexions, inscriptions, déconnexions...)
 export const getAccessLogs = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
+  const { succes, action, limit } = req.query;
+
+  const take = Math.min(Math.max(Number(limit) || LOGS_LIMIT, 1), 200);
+  const where: { succes?: boolean; action?: string } = {};
+
+  if (succes === "true" || succes === "false") {
+    where.succes = succes === "true";
+  }
+  if (typeof action === "string" && action.trim()) {
+    where.action = action.trim();
+  }
+
   const logs = await prisma.comptes__logs_acces.findMany({
+    where,
     include: { comptes__users: userSummary },
     orderBy: { date_action: "desc" },
-    take: LOGS_LIMIT,
+    take,
   });
   res.json(logs);
 };

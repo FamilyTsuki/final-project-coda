@@ -24,24 +24,21 @@ const parseId = (raw: string | string[] | undefined): number | null => {
 
 // GET /api/products
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
-    const userId = req.user?.id;
-    const products = await prisma.boutique__produits.findMany({
-        include: {
-            _count: { select: { boutique__like: true } },
-            boutique__like: userId ? { where: { user_id: userId }, select: { user_id: true } } : false,
-        },
-        orderBy: [
-            { boutique__like: { _count: "desc" } },
-            { id: "asc" },
-        ],
-    });
+  const userId = req.user?.id;
+  const products = await prisma.boutique__produits.findMany({
+    include: {
+      _count: { select: { boutique__like: true } },
+      boutique__like: userId ? { where: { user_id: userId }, select: { user_id: true } } : false,
+    },
+    orderBy: { id: "asc" },
+  });
 
-    const formatted = products.map(({ _count, boutique__like, ...products }) => ({
-        ...products,
-        likesCount: _count.boutique__like,
-        likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
-    }));
-    res.json(formatted);
+  const formatted = products.map(({ _count, boutique__like, ...products }) => ({
+    ...products,
+    likesCount: _count.boutique__like,
+    likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
+  }));
+  res.json(formatted);
 };
 
 // GET /api/products/:productID
@@ -154,56 +151,56 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
 
 // POST /api/products/:productID/like
 export const toggleLikeProduct = async (req: Request, res: Response): Promise<void> => {
-    const produitId = parseId(req.params.productID);
-    if (!produitId) {
-        res.status(400).json({ message: 'ID invalide' });
-        return;
-    }
+  const produitId = parseId(req.params.productID);
+  if (!produitId) {
+    res.status(400).json({ message: 'ID invalide' });
+    return;
+  }
 
-    const userId = req.user!.id
+  const userId = req.user!.id
 
-    //vérification (existe)
-    const product = await prisma.boutique__produits.findUnique({ where: { id: produitId } });
-    if (!product) {
-        res.status(404).json({ message: "Produit introuvable" });
-        return;
-    }
+  //vérification (existe)
+  const product = await prisma.boutique__produits.findUnique({ where: { id: produitId } });
+  if (!product) {
+    res.status(404).json({ message: "Produit introuvable" });
+    return;
+  }
 
-    //vérification dans la boutique
-    const existingLike = await prisma.boutique__like.findUnique({
-        where: {
-            user_id_produit_id: { user_id: userId, produit_id: produitId },
-        },
+  //vérification dans la boutique
+  const existingLike = await prisma.boutique__like.findUnique({
+    where: {
+      user_id_produit_id: { user_id: userId, produit_id: produitId },
+    },
+  });
+  let liked: boolean;
+
+  //déjà liké 
+  if (existingLike) {
+    await prisma.boutique__like.delete({
+      where: {
+        user_id_produit_id: { user_id: userId, produit_id: produitId },
+      },
     });
-    let liked: boolean;
-
-    //déjà liké 
-    if (existingLike) {
-        await prisma.boutique__like.delete({
-            where: {
-                user_id_produit_id: { user_id: userId, produit_id: produitId },
-            },
-        });
-        liked = false;
-        //non liké
-    } else {
-        await prisma.boutique__like.create({
-            data: { user_id: userId, produit_id: produitId },
-        });
-        liked = true;
-    }
-
-    //compter le total
-    const likesCount = await prisma.boutique__like.count({
-        where: { produit_id: produitId },
+    liked = false;
+    //non liké
+  } else {
+    await prisma.boutique__like.create({
+      data: { user_id: userId, produit_id: produitId },
     });
+    liked = true;
+  }
 
-    res.status(liked ? 201 : 200).json({
-        user_id: userId,
-        produit_id: produitId,
-        liked,
-        likesCount,
-    });
+  //compter le total
+  const likesCount = await prisma.boutique__like.count({
+    where: { produit_id: produitId },
+  });
+
+  res.status(liked ? 201 : 200).json({
+    user_id: userId,
+    produit_id: produitId,
+    liked,
+    likesCount,
+  });
 };
 
 // GET /api/products/:productID/price-history
