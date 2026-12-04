@@ -35,7 +35,6 @@ export type JournalEntry = {
 }
 
 export type JournalStats = {
-  citoyens_connectes: number
   transactions_jour: number
   alertes_24h: number
   notes_quart: number
