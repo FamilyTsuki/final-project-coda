@@ -166,6 +166,8 @@ export async function logPriceChange(params: {
   produitId: number;
   ancienPrix: number;
   nouveauPrix: number;
+  ancienStock: number;
+  nouveauStock: number;
   userId?: number | null; // null = variation automatique (système / visiteur)
 }): Promise<void> {
   if (params.ancienPrix === params.nouveauPrix) return;
@@ -176,6 +178,8 @@ export async function logPriceChange(params: {
         produit_id: params.produitId,
         ancien_prix: params.ancienPrix,
         nouveau_prix: params.nouveauPrix,
+        ancien_stock: params.ancienStock,
+        nouveau_stock: params.nouveauStock,
         user_id: params.userId ?? null,
       },
     }),

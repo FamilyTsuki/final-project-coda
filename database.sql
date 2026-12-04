@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS `boutique__historique_prix` (
   `produit_id` int NOT NULL,
   `ancien_prix` int UNSIGNED NOT NULL COMMENT 'en centimes',
   `nouveau_prix` int UNSIGNED NOT NULL COMMENT 'en centimes',
+  `ancien_stock` int NOT NULL DEFAULT 0,
+  `nouveau_stock` int NOT NULL DEFAULT 0,
   `date_changement` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -93,7 +95,8 @@ CREATE TABLE IF NOT EXISTS `boutique__produits` (
   `nom` varchar(100) NOT NULL,
   `description` text,
   `prix` int UNSIGNED NOT NULL COMMENT 'en centimes (1050 = 10,50 €)',
-  `stock` int NOT NULL DEFAULT '0'
+  `stock` int NOT NULL DEFAULT '0',
+  `stock_veille` int NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------

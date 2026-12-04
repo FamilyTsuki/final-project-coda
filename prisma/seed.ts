@@ -180,6 +180,7 @@ async function main() {
       description: item.description ?? null,
       prix: item.prix,
       stock: item.stock,
+      stock_veille: item.stock,
       id_categorie: categoryIds.get(item.categorie) ?? null,
     };
 

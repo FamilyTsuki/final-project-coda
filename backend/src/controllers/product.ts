@@ -117,6 +117,8 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     produitId: id,
     ancienPrix: before.prix,
     nouveauPrix: product.prix,
+    ancienStock: before.stock,
+    nouveauStock: product.stock,
     userId: req.user?.id,
   });
 
