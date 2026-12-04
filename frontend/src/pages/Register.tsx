@@ -16,9 +16,11 @@ export function Register() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [consent, setConsent] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (loading) return
 
     if (password !== confirmPassword) {
       setMessage('Les mots de passe ne correspondent pas')
@@ -30,13 +32,20 @@ export function Register() {
       return
     }
 
+    setLoading(true)
     setMessage('')
     try {
       const result = await register({ pseudo, email, password })
-      setUser(result.user)
+      if (result.twoFactorRequired) {
+        navigate('/verify', { state: location.state })
+        return
+      }
+      if (result.user) setUser(result.user)
       navigate(redirectTarget(location.state), { replace: true })
     } catch (err) {
       setMessage((err as Error).message || "Erreur lors de l'inscription")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -119,8 +128,8 @@ export function Register() {
             </span>
           </label>
 
-          <button type="submit" className="login__submit">
-            S&apos;inscrire
+          <button type="submit" className="login__submit" disabled={loading}>
+            {loading ? 'Envoi du code…' : "S'inscrire"}
           </button>
 
           {message && (
