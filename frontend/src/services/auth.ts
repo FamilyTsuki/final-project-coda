@@ -42,15 +42,16 @@ export type RegisterData = {
 }
 
 export type RegisterResponse = {
-    message: string;
-    user: User;
+    message?: string;
+    twoFactorRequired?: boolean;
+    user?: User;
 }
 
 export type ApiError = {
     error: string;
 }
 
-// Le backend connecte directement l'utilisateur (cookie httpOnly) après l'inscription
+// Le backend crée le compte, pose le cookie temporaire pending_2fa et envoie le code par email
 export async function register(data: RegisterData): Promise<RegisterResponse> {
     const response = await fetch(`${AUTH_URL}/register`, {
         method: "POST",

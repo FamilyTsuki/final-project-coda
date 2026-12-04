@@ -216,20 +216,35 @@ export async function register(req: Request, res: Response) {
       select: { id: true, pseudo: true, email: true, role: true },
     });
 
-    openSession(res, user);
+    const result = await createCode(user.id);
+    if (result.status !== "ok") {
+      await prisma.comptes__users.delete({ where: { id: user.id } });
+      return res.status(500).json({ error: "Impossible de générer le code de vérification." });
+    }
+
+    const mail = await send2FACodeEmail(user.email, result.code, 10, "register");
+    if (!mail.ok) {
+      console.error("[register] code 2FA non envoyé :", mail.error);
+      await prisma.comptes__users.delete({ where: { id: user.id } });
+      return res.status(500).json({ error: "Impossible d'envoyer le code." });
+    }
+
+    res.clearCookie("token", cookieOptions);
+    pending_2FA(res, user);
 
     await logAccess(req, ACCESS_ACTIONS.INSCRIPTION, user.id, {
-      details: "connexion automatique après inscription",
+      details: "en attente de validation 2FA",
     });
+    await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
     await logJournal(`Un nouveau survivant, ${user.pseudo}, a rejoint la colonie.`, user.id);
 
-    void sendWelcomeEmail(user.pseudo, user.email).then((result) => {
-      if (!result.ok) {
-        console.error("[register] email de bienvenue non envoyé :", result.error);
+    void sendWelcomeEmail(user.pseudo, user.email).then((welcome) => {
+      if (!welcome.ok) {
+        console.error("[register] email de bienvenue non envoyé :", welcome.error);
       }
     });
 
-    return res.status(201).json({ message: "Compte créé", user });
+    return res.status(201).json({ message: "Compte créé", twoFactorRequired: true });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       await logAccess(req, ACCESS_ACTIONS.ECHEC_INSCRIPTION, null, {
