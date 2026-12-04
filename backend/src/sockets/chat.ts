@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { hasPermission } from "../config/permissions.js";
 import type { AuthUser } from "../middlewares/auth.js";
+import { SECURITY_INCIDENTS, type SecurityIncident } from "../lib/logger.js";
 
 //lecture cookie depuis header
 function extractCookieToken(cookieHeader?: string): string | undefined {
@@ -11,6 +12,27 @@ function extractCookieToken(cookieHeader?: string): string | undefined {
     const cookies = cookieHeader.split(";").map((c) => c.trim());
     const tokenCookie = cookies.find((c) => c.startsWith("token="));
     return tokenCookie ? decodeURIComponent(tokenCookie.slice("token=".length)) : undefined;
+}
+
+function logWsSecurity(
+    ip: string,
+    type: SecurityIncident,
+    details: string,
+    userId?: number | null,
+): void {
+    const cleanIp = ip === "::1" ? "127.0.0.1" : ip.replace(/^::ffff:/, "");
+    void prisma.comptes__logs_securite
+        .create({
+            data: {
+                user_id: userId ?? null,
+                type_incident: type,
+                methode: "WS",
+                route: "/socket.io",
+                adress_ip: cleanIp.slice(0, 255),
+                details: details.slice(0, 255),
+            },
+        })
+        .catch((err) => console.error("[logger] Echec log sécurité WS :", err));
 }
 
 export function initChatSocket(httpServer: HttpServer): Server {
