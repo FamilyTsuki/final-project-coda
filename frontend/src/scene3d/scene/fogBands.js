@@ -52,3 +52,28 @@ function createHazeTexture(rng) {
   return texture
 }
 
+export function createFogBands() {
+  const rng = mulberry32(99)
+  const group = new THREE.Group()
+  const bands = BANDS.map((band) => {
+    const material = new THREE.MeshBasicMaterial({
+      color: PALETTE.fog,
+      map: createHazeTexture(rng),
+      transparent: true,
+      opacity: band.opacity,
+      depthWrite: false,
+      fog: false,
+    })
+    const width = -band.z * 2.4
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, band.height), material)
+    mesh.position.set(0, band.y, band.z)
+    group.add(mesh)
+    return { material, speed: band.speed }
+  })
+
+  function update(dt) {
+    for (const band of bands) band.material.map.offset.x += band.speed * dt
+  }
+
+  return { object: group, update }
+}
