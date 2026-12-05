@@ -92,3 +92,60 @@ function createLayer({ distance, count, color, heightScale }, rng) {
   return layer
 }
 
+function buildTower(rng, { width, depth, height, breakAmount, slant, antenna }, material) {
+  const tower = new THREE.Group()
+  const geometry = new THREE.BoxGeometry(width, height, depth, 2, 8, 2)
+  geometry.translate(0, height / 2, 0)
+
+  const seed = rng() * 1000
+  const position = geometry.attributes.position
+  for (let index = 0; index < position.count; index++) {
+    const x = position.getX(index)
+    const y = position.getY(index)
+    const z = position.getZ(index)
+    const ratio = y / height
+    if (ratio <= 0.55) {
+      continue
+    }
+    const step = (ratio - 0.55) / 0.45
+    const noise = valueNoise(x * 0.08 + seed, z * 0.08 - seed)
+    const cut = step * height * (breakAmount * noise + slant * (x / width + 0.5))
+    position.setY(index, y - cut)
+  }
+  geometry.computeVertexNormals()
+  tower.add(new THREE.Mesh(geometry, material))
+
+  if (breakAmount > 0.12) {
+    const beams = 2 + Math.floor(rng() * 3)
+    for (let index = 0; index < beams; index++) {
+      const length = rand(rng, 8, 25)
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.9, length, 0.9), material)
+      beam.position.set(
+        rand(rng, -width / 2, width / 2) * 0.8,
+        height * (1 - breakAmount * 0.6) + length / 2 - 4,
+        rand(rng, -depth / 2, depth / 2) * 0.8,
+      )
+      beam.rotation.set(rand(rng, -0.5, 0.5), 0, rand(rng, -0.5, 0.5))
+      tower.add(beam)
+    }
+  }
+
+  if (antenna) {
+    const antennaHeight = rand(rng, 25, 50)
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.8, antennaHeight, 5), material)
+    mast.position.set(0, height + antennaHeight / 2 - 2, 0)
+    tower.add(mast)
+  }
+  return tower
+}
+
+function addRubble(group, rng, width, depth, material) {
+  for (let index = 0; index < 6; index++) {
+    const size = rand(rng, 6, 15)
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), material)
+    rock.position.set(rand(rng, -width, width) * 0.9, size * 0.3, rand(rng, -depth, depth) * 0.6)
+    rock.rotation.set(rng() * Math.PI, rng() * Math.PI, 0)
+    rock.scale.y = rand(rng, 0.5, 0.9)
+    group.add(rock)
+  }
+}
