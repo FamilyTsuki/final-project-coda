@@ -79,3 +79,17 @@ export function createBunkerMaterials() {
 }
 
 const WALL_TEXTURE = wallPlateTexture()
+const PANEL_TEXTURE = grimeTexture()
+
+export function createRoomMaterials({ wall, panel }) {
+  return {
+    wall: new THREE.MeshStandardMaterial({
+      color: wall,
+      map: WALL_TEXTURE,
+      roughness: 0.85,
+      metalness: 0.2,
+      side: THREE.BackSide,
+    }),
+    panel: standard({ color: panel, map: PANEL_TEXTURE, roughness: 0.8 }),
+  }
+}
