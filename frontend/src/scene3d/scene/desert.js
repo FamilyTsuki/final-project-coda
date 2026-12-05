@@ -24,3 +24,50 @@ export function groundHeight(x, z) {
 }
 
 const SAND_LIGHT = new THREE.Color(PALETTE.sandLight)
+const SAND_DARK = new THREE.Color(PALETTE.sandDark)
+
+export function sandColor(x, z, y, target = new THREE.Color()) {
+  const shade = fbm(x * 0.05 + 3, z * 0.05, 2) * 0.6 + smoothstep(-10, 15, y) * 0.4
+  return target.copy(SAND_DARK).lerp(SAND_LIGHT, shade)
+}
+
+export function createDesert() {
+  const SIZE = 5000
+  const SEGMENTS = 280
+  const half = SIZE / 2
+
+  const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS)
+  geometry.rotateX(-Math.PI / 2)
+
+  const position = geometry.attributes.position
+  const colors = new Float32Array(position.count * 3)
+  const color = new THREE.Color()
+
+  for (let index = 0; index < position.count; index++) {
+    const coordU = position.getX(index) / half
+    const value = position.getZ(index) / half
+    const x = Math.sign(coordU) * coordU * coordU * half
+    const z = Math.sign(value) * value * value * half
+    const y = groundHeight(x, z)
+    position.setXYZ(index, x, y, z)
+
+    sandColor(x, z, y, color).toArray(colors, index * 3)
+  }
+
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  geometry.computeVertexNormals()
+
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide,
+
+    clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, 0, -1), BUNKER.sectionZ)],
+  })
+
+  const desert = new THREE.Mesh(geometry, material)
+  desert.receiveShadow = true
+  return desert
+}
