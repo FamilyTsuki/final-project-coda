@@ -46,3 +46,52 @@ export function useScenePrefs(): ScenePrefs {
   return useSyncExternalStore(subscribe, () => prefs)
 }
 
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
+
+function subscribeReduced(listener: () => void) {
+  const query = window.matchMedia(REDUCED_QUERY)
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
+}
+
+export function useReducedMotion(): boolean {
+  const system = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED_QUERY).matches,
+  )
+  const { motion } = useScenePrefs()
+  return system || !motion
+}
+
+export function prefersReducedMotion(): boolean {
+  return (
+    document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCED_QUERY).matches
+  )
+}
+
+let sceneReady = false
+
+export function setSceneReady(value: boolean) {
+  if (sceneReady === value) {
+    return
+  }
+  sceneReady = value
+  listeners.forEach((fn) => fn())
+}
+
+export function useSceneReady(): boolean {
+  return useSyncExternalStore(subscribe, () => sceneReady)
+}
+
+let webgl: boolean | null = null
+export function supportsWebGL(): boolean {
+  if (webgl === null) {
+    try {
+      const canvas = document.createElement('canvas')
+      webgl = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+    } catch {
+      webgl = false
+    }
+  }
+  return webgl
+}
