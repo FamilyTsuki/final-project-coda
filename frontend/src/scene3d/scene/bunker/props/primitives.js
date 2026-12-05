@@ -68,3 +68,83 @@ export function createBeacon(mats) {
   return { object: beacon, beams }
 }
 
+export function createDoor(mats) {
+  const door = new THREE.Group()
+  const W = 2.1
+  const H = 3.1
+  for (const x of [-(W / 2 + 0.12), W / 2 + 0.12])
+    door.add(at(box(0.24, H + 0.3, 0.25, mats.brass), x, (H + 0.3) / 2, 0))
+  door.add(at(box(W + 0.48, 0.3, 0.25, mats.brass), 0, H + 0.15, 0))
+  door.add(at(box(W, H, 0.12, mats.iron), 0, H / 2, 0))
+  for (const y of [0.5, H - 0.5]) door.add(at(box(W, 0.14, 0.16, mats.copper), 0, y, 0.02))
+  const porthole = at(
+    new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 6, 16), mats.brass),
+    0,
+    H * 0.7,
+    0.08,
+  )
+  const glass = at(cyl(0.28, 0.28, 0.04, mats.porthole, 16), 0, H * 0.7, 0.07)
+  glass.rotation.x = Math.PI / 2
+  const wheel = at(
+    new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 6, 12), mats.brass),
+    0.55,
+    H * 0.42,
+    0.1,
+  )
+  door.add(porthole, glass, wheel)
+  return door
+}
+
+export function createPlaque(text, width, height, mats) {
+  const material = new THREE.MeshStandardMaterial({
+    map: plaqueTexture(text, width / height),
+    metalness: 0.5,
+    roughness: 0.5,
+  })
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), material)
+}
+
+export function createSulfurGauge(mats, threshold) {
+  const H = 4
+  const gauge = new THREE.Group()
+  gauge.add(at(cyl(1.0, 1.1, 0.5, mats.brass, 14), 0, 0.25, 0))
+
+  const fluidGeometry = new THREE.CylinderGeometry(0.55, 0.55, 1, 16)
+  fluidGeometry.translate(0, 0.5, 0)
+  const fluid = at(new THREE.Mesh(fluidGeometry, mats.sulfur), 0, 0.5, 0)
+  gauge.add(fluid)
+  gauge.add(at(cyl(0.65, 0.65, H, mats.glass, 16), 0, 0.5 + H / 2, 0))
+
+  const mark = at(
+    new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.05, 6, 20), mats.danger),
+    0,
+    0.5 + H * threshold,
+    0,
+  )
+  mark.rotation.x = Math.PI / 2
+  gauge.add(mark)
+  gauge.add(at(cyl(0.8, 0.75, 0.3, mats.brass, 14), 0, 0.65 + H, 0))
+  gauge.add(at(cyl(0.12, 0.12, 2, mats.copper, 8), 0, 1.8 + H, 0))
+
+  const dial = new THREE.Group()
+  dial.position.set(1.4, 2.4, 0.2)
+  const face = cyl(0.55, 0.55, 0.1, mats.dialFace, 20)
+  face.rotation.x = Math.PI / 2
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.06, 6, 20), mats.brass)
+  const needleGeometry = new THREE.BoxGeometry(0.05, 0.42, 0.03)
+  needleGeometry.translate(0, 0.2, 0)
+  const needle = at(new THREE.Mesh(needleGeometry, mats.danger), 0, 0, 0.08)
+  dial.add(face, rim, needle, at(cyl(0.05, 0.05, 2.4, mats.iron, 6), 0, -1.2, -0.1))
+  gauge.add(dial)
+
+  const plaque = createPlaque('SOUFRE', 1.6, 0.4, mats)
+  gauge.add(at(plaque, 0, 0.25, 1.12))
+
+  return {
+    object: gauge,
+    update(level) {
+      fluid.scale.y = Math.max(0.01, level * H)
+      needle.rotation.z = lerp(2.3, -2.3, level)
+    },
+  }
+}
