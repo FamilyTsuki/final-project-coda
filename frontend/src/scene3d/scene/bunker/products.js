@@ -177,3 +177,29 @@ const MODELS = {
   ],
 }
 
+const FLAT = new Set([
+  'carte-zone',
+  'machette',
+  'viande-sechee',
+  'cle-molette',
+  'boussole',
+  'carreaux',
+])
+
+export function createProductModel(id, mats) {
+  const group = new THREE.Group()
+  const parts = new THREE.Group()
+  const make = MODELS[id]
+  if (make) {
+    make(mats).forEach((part) => parts.add(part))
+  } else {
+    parts.add(at(box(0.3, 0.3, 0.3, mats.wood), 0, 0.15, 0))
+  }
+  if (FLAT.has(id)) {
+    parts.rotation.x = 1.0
+    parts.position.set(0, 0.18, -0.05)
+    group.add(at(box(0.36, 0.3, 0.04, mats.woodDark), 0, 0.15, -0.12).rotateX(-0.35))
+  }
+  group.add(parts)
+  return group
+}
