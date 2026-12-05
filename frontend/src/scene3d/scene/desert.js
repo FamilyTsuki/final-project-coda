@@ -1,0 +1,26 @@
+import * as THREE from 'three'
+import { PALETTE, DOOR, BUNKER } from './config.js'
+import { fbm, lerp, smoothstep } from './math.js'
+
+const DOOR_SLOPE = Math.tan(DOOR.tilt)
+
+export function groundHeight(x, z) {
+  const distance = Math.hypot(x, z)
+
+  const far = smoothstep(40, 400, distance)
+
+  let height = (fbm(x * 0.0035 + 11, z * 0.0035 - 7, 4) - 0.5) * 36 * far
+  height += Math.sin((x * 0.6 + z) * 0.012 + fbm(x * 0.004, z * 0.004) * 5) * 6 * far
+  height += (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 2.2
+
+  const doorDistance = Math.hypot(x - DOOR.x, z - DOOR.z)
+  let plane = -(z - DOOR.z) * DOOR_SLOPE
+  if (plane < 0) {
+    plane *= lerp(1, 0.35, smoothstep(14, 28, doorDistance))
+  }
+
+  const weight = 1 - smoothstep(14, 30, doorDistance)
+  return lerp(height, plane, weight)
+}
+
+const SAND_LIGHT = new THREE.Color(PALETTE.sandLight)
