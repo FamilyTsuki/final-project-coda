@@ -56,3 +56,77 @@ export function createFurnace(mats) {
   return furnace
 }
 
+export function createSteam(count = 160, height = 3) {
+  const positions = new Float32Array(count * 3)
+  const ages = new Float32Array(count)
+  for (let index = 0; index < count; index++) ages[index] = Math.random() * height
+  const geometry = new THREE.BufferGeometry()
+  const attribute = new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('position', attribute)
+  const material = new THREE.PointsMaterial({
+    color: '#e8dccb',
+    size: 0.6,
+    map: dotTexture(),
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  })
+  const points = new THREE.Points(geometry, material)
+  points.frustumCulled = false
+
+  const seeds = Array.from({ length: count }, () => [
+    Math.random() * 6.28,
+    0.6 + Math.random() * 0.6,
+  ])
+  function update(dt, t, reducedMotion) {
+    if (reducedMotion) {
+      return
+    }
+    for (let index = 0; index < count; index++) {
+      ages[index] += dt * seeds[index][1]
+      if (ages[index] > height) {
+        ages[index] = 0
+      }
+      const first = ages[index]
+      positions[index * 3] = Math.sin(seeds[index][0] + t * 0.7) * first * 0.35
+      positions[index * 3 + 1] = first
+      positions[index * 3 + 2] = Math.cos(seeds[index][0]) * first * 0.3
+    }
+    attribute.needsUpdate = true
+  }
+  update(0, 0, false)
+  return { object: points, update }
+}
+
+export function createConsole(screenMat, mats) {
+  const desk = new THREE.Group()
+  desk.add(at(box(2.2, 0.9, 0.8, mats.iron), 0, 0.45, 0))
+  const slope = at(box(2.2, 0.08, 0.6, mats.pipeDark), 0, 0.95, 0.05)
+  slope.rotation.x = 0.35
+  desk.add(slope)
+  for (const x of [-0.7, 0, 0.7]) {
+    desk.add(at(box(0.6, 0.45, 0.12, mats.iron), x, 1.45, -0.25))
+    desk.add(at(box(0.5, 0.35, 0.02, screenMat), x, 1.45, -0.18))
+  }
+  for (let index = 0; index < 6; index++) {
+    let keyMat = mats.brass
+    if (index % 2) {
+      keyMat = mats.danger
+    }
+    desk.add(at(cyl(0.03, 0.03, 0.05, keyMat, 6), -0.8 + index * 0.3, 1.0, 0.25))
+  }
+  return desk
+}
+
+export function createSandbags(count, mats) {
+  const bags = new THREE.Group()
+  for (let index = 0; index < count; index++) {
+    const row = Math.floor(index / 4)
+    const bag = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.45, 2, 6), mats.sandbag)
+    bag.rotation.z = Math.PI / 2
+    bag.position.set((index % 4) * 0.62 - 0.93 + (row % 2) * 0.31, 0.18 + row * 0.33, 0)
+    bags.add(bag)
+  }
+  return bags
+}
+
