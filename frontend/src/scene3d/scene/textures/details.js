@@ -70,3 +70,28 @@ export function woodTexture() {
   })
 }
 
+export function brushedTexture() {
+  return canvasTexture(256, 256, (ctx, size) => {
+    const rng = mulberry32(55)
+    ctx.fillStyle = '#eee8dc'
+    ctx.fillRect(0, 0, s, size)
+    for (let y = 0; y < size; y++) {
+      let streakColor = '90,70,40'
+      if (rng() < 0.5) {
+        streakColor = '255,255,255'
+      }
+      ctx.fillStyle = `rgba(${streakColor},${rng() * 0.12})`
+      ctx.fillRect(0, y, s, 1)
+    }
+    for (let index = 0; index < 10; index++) {
+      const x = rng() * size
+      const y = rng() * size
+      const radius = 6 + rng() * 18
+      const group = ctx.createRadialGradient(x, y, 0, x, y, radius)
+      group.addColorStop(0, 'rgba(60,110,80,0.25)')
+      group.addColorStop(1, 'rgba(60,110,80,0)')
+      ctx.fillStyle = group
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
+    }
+  })
+}
