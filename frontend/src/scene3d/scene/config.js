@@ -64,3 +64,17 @@ export const BUNKER = {
 export const levelFloorY = (index) => BUNKER.firstTop - BUNKER.levelHeight * (index + 1)
 export const levelCeilingY = (index) => levelFloorY(index) + BUNKER.levelHeight - BUNKER.slab
 
+export const LEVEL_CAMERA_OFFSET = CAMERA.level.dy
+export const levelCameraY = (index) => levelFloorY(index) + LEVEL_CAMERA_OFFSET
+
+export const PAGE_ROOMS = {
+  expeditions: { level: 1, side: 'shop' },
+  dortoirs: { level: 2, side: 'shop' },
+  commandement: { level: 3, side: 'shop' },
+  radio: { level: 3, side: 'side' },
+  archives: { level: 4, side: 'shop' },
+  superviseur: { level: 4, side: 'side', terminal: true },
+  machines: { level: 5, side: 'shop' },
+}
+
+export const OVERSEER_SCREEN = { dy: 3.6, width: 3.6, height: 2.4 }
