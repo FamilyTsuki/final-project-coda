@@ -100,3 +100,57 @@ export function createCounter(width, mats) {
   return counter
 }
 
+export function createBunkBed(mats) {
+  const bed = new THREE.Group()
+  for (const x of [-0.95, 0.95])
+    for (const z of [-0.45, 0.45]) bed.add(at(box(0.06, 2.1, 0.06, mats.iron), x, 1.05, z))
+  for (const y of [0.45, 1.55]) {
+    bed.add(at(box(1.95, 0.08, 0.95, mats.iron), 0, y, 0))
+    bed.add(at(box(1.8, 0.16, 0.85, mats.clothGreen), 0, y + 0.12, 0))
+    bed.add(at(box(0.4, 0.12, 0.6, mats.paper), -0.65, y + 0.26, 0))
+  }
+  return bed
+}
+
+export function createCurtain(width, height, mats) {
+  const geometry = new THREE.PlaneGeometry(width, height, Math.max(2, Math.round(width * 4)), 1)
+  const pos = geometry.attributes.position
+  for (let index = 0; index < pos.count; index++) {
+    if (index % 2) {
+      pos.setZ(index, 0.08)
+    } else {
+      pos.setZ(index, -0.08)
+    }
+  }
+  geometry.computeVertexNormals()
+  const curtain = new THREE.Mesh(geometry, mats.cloth)
+  curtain.position.y = height / 2
+  const group = new THREE.Group()
+  group.add(curtain, at(cyl(0.025, 0.025, width + 0.3, mats.brass, 5), 0, height + 0.05, 0))
+  group.children[1].rotation.z = Math.PI / 2
+  return group
+}
+
+export function createLocker(mats) {
+  const locker = new THREE.Group()
+  locker.add(at(box(0.6, 1.9, 0.5, mats.pipeDark), 0, 0.95, 0))
+  for (const y of [1.6, 1.4]) locker.add(at(box(0.4, 0.03, 0.02, mats.coal), 0, y, 0.26))
+  return locker
+}
+
+export function createChair(mats) {
+  const chair = new THREE.Group()
+  chair.add(at(box(0.45, 0.06, 0.45, mats.wood), 0, 0.48, 0))
+  chair.add(at(box(0.45, 0.5, 0.05, mats.wood), 0, 0.75, -0.2))
+  for (const x of [-0.19, 0.19])
+    for (const z of [-0.19, 0.19]) chair.add(at(box(0.04, 0.48, 0.04, mats.iron), x, 0.24, z))
+  return chair
+}
+
+export function createTable(mats) {
+  const table = new THREE.Group()
+  table.add(at(box(1.4, 0.06, 0.8, mats.wood), 0, 0.85, 0))
+  for (const x of [-0.6, 0.6])
+    for (const z of [-0.32, 0.32]) table.add(at(box(0.06, 0.85, 0.06, mats.iron), x, 0.42, z))
+  return table
+}
