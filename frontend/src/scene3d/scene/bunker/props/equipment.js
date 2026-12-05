@@ -130,3 +130,36 @@ export function createSandbags(count, mats) {
   return bags
 }
 
+export function createTarget(mats) {
+  const target = new THREE.Group()
+  target.add(at(box(0.08, 1.4, 0.08, mats.woodDark), 0, 0.7, 0))
+  const board = at(cyl(0.45, 0.45, 0.06, mats.paper, 14), 0, 1.6, 0)
+  board.rotation.x = Math.PI / 2
+  target.add(board)
+  for (const [radius, mat] of [
+    [0.32, mats.danger],
+    [0.16, mats.coal],
+  ]) {
+    const ring = at(cyl(radius, r, 0.07, mat, 14), 0, 1.6, 0.005)
+    ring.rotation.x = Math.PI / 2
+    target.add(ring)
+  }
+  return target
+}
+
+export function createGenerator(glowMat, mats) {
+  const gen = new THREE.Group()
+  gen.add(at(box(2.6, 0.4, 1.4, mats.iron), 0, 0.2, 0))
+  const drum = at(cyl(0.8, 0.8, 2.2, mats.copper, 12), 0, 1.25, 0)
+  drum.rotation.z = Math.PI / 2
+  gen.add(drum)
+  const coils = []
+  for (const x of [-0.7, 0, 0.7]) {
+    const coil = at(new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 6, 16), glowMat), x, 1.25, 0)
+    coil.rotation.y = Math.PI / 2
+    gen.add(coil)
+    coils.push(coil)
+  }
+  gen.add(at(cyl(0.1, 0.1, 2.5, mats.iron, 6), 1.1, 2.6, 0))
+  return gen
+}
