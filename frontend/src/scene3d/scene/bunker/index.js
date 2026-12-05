@@ -26,3 +26,5 @@ import {
 
 const RED = new THREE.Color(PALETTE.alarm)
 const Z1 = BUNKER.sectionZ - BUNKER.depth
+const SIDE_X = (BUNKER.side[0] + BUNKER.side[1]) / 2
+const ITEM_SCALE = 1.5
