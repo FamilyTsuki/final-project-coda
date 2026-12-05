@@ -8,6 +8,7 @@ import { MAIN_NAV } from '../../config/navigation'
 import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
+import { SceneToggles } from '../../scene3d/SceneToggles'
 import '../../assets/css/ui.css'
 import '../../assets/css/layout.css'
 
@@ -154,6 +155,7 @@ export function TopNav() {
 
         <div className="topnav__tools">
           <SulfurPill />
+          <SceneToggles />
           <CartLink count={count} />
           <UserArea />
         </div>

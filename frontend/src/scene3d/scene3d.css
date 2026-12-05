@@ -1,0 +1,173 @@
+/* =====================================================================
+   Décor 3D (maquette d'équipe feat/templait) en fond de l'application.
+   - Sans 3D (coupée, WebGL absent, chargement), le site garde son look
+     d'origine : ces règles ne s'appliquent que sous html.has-scene3d.
+   - Lisibilité : tout texte posé sur la 3D l'est sur une plaque à 90 %
+     d'opacité. Pire cas mesuré (plaque sur une ampoule #ffe0a8 = #2a2118) :
+     --ink 12,79:1 · --ink-dim 9,29:1 · --ink-muted 5,45:1 · focus 11,12:1.
+   ===================================================================== */
+
+:root {
+  /* Correction a11y : #8a7a64 faisait 4,33:1 sur --card (3,80:1 sur une plaque) */
+  --ink-muted: #a8957a;
+  --plate: rgb(18 12 8 / 90%);
+}
+
+/* ----- Canvas ----- */
+.scene3d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Rouages de chargement, dans un coin : le contenu reste utilisable pendant ce temps */
+.scene3d__loading {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 40;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--copper-frame);
+  border-radius: var(--radius-sm);
+  background: var(--plate);
+  color: var(--ink);
+}
+
+/* ----- Moins de mouvement : système OU bouton « Animations » ----- */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ----- Interrupteurs de confort (menu) ----- */
+.scene-toggles {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.scene-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--brass);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* État activé : fond ET icône différents (pas la couleur seule) */
+.scene-toggle[aria-pressed='true'] {
+  background: #3a2316;
+  border-color: var(--brass-light);
+}
+
+html .scene-toggle:focus-visible {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   Avec la 3D : les fonds opaques s'effacent, le texte passe sur plaques
+   ===================================================================== */
+html.has-scene3d :is(.site, .page, .home__hero, .home__comptoir, .comptoir, .login, .profil, .legal) {
+  background: transparent;
+}
+
+/* Le contenu passe au-dessus du canvas (topnav : déjà sticky, z-index 30) */
+html.has-scene3d :is(.site, .page) > :is(main, footer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pages internes : plaque sombre sous le contenu, le bunker reste visible autour */
+html.has-scene3d .page__main {
+  background: var(--plate);
+  border-inline: 3px solid transparent;
+  border-image: var(--copper-brushed) 1;
+}
+
+/* ----- Accueil : surface ----- */
+html.has-scene3d .home__content {
+  padding: var(--space-5) var(--space-6);
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--plate), var(--plate)) padding-box,
+    var(--copper-brushed) border-box;
+}
+
+/* Titre du ciel de la maquette (Syncopate), désormais en HTML */
+html.has-scene3d :is(.home__title, .home__subtitle) {
+  color: var(--brass-light); /* ≥ 11,73:1 sur la plaque */
+  font-family: var(--font-display);
+}
+
+html.has-scene3d .home__title {
+  font-weight: 700;
+}
+
+html.has-scene3d .home__scroll-hint {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: 2px solid var(--brass);
+  border-radius: var(--radius-sm);
+  background: var(--plate);
+  color: var(--ink);
+}
+
+html.has-scene3d .home__hero :focus-visible {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 3px;
+}
+
+/* ----- Le Comptoir (niveau −1) ----- */
+html.has-scene3d .comptoir__title {
+  width: fit-content;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-5);
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--plate), var(--plate)) padding-box,
+    var(--copper-brushed) border-box;
+}
+
+/* Le libellé du tri doit rester lisible sur la 3D */
+html.has-scene3d .comptoir_toolbar {
+  width: fit-content;
+  margin-left: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--plate);
+}
+
+/* Cartes : plaques opaques au cadre de cuivre brossé */
+html.has-scene3d .comptoir__card {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#1a120d, #1a120d) padding-box,
+    var(--copper-brushed) border-box;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+}
+
+/* Pied de page : copyright trop pâle dans la feuille d'origine (4,28:1) */
+html .footer__copy {
+  color: var(--ink-muted);
+}

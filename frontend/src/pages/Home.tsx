@@ -6,6 +6,7 @@ import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { prefersReducedMotion } from '../scene3d/prefs'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -71,18 +72,18 @@ export function Home() {
   useEffect(() => {
     if (!hash) return
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    target?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }, [hash])
 
   const scrollToNext = () => {
-    nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+    nextSectionRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
   return (
     <div className="home">
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
-      <section className="home__section home__hero" id="surface">
+      {/* data-camera-stop : arrêts de la caméra du décor 3D (scene3d) */}
+      <section className="home__section home__hero" id="surface" data-camera-stop="surface">
         {/*
           ZONE DÉCOR : à remplir par la personne en charge des visuels
           (ciel, soleil, immeubles, dunes, engrenage...).
@@ -105,6 +106,8 @@ export function Home() {
       <section
         className="home__section home__comptoir"
         id="comptoir"
+        data-camera-stop="0"
+        data-camera-view="wide"
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}
