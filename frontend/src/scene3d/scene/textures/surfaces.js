@@ -71,3 +71,53 @@ function drawGrime(ctx, s, rng, amount = 1) {
   }
 }
 
+export function grimeTexture() {
+  return canvasTexture(256, 256, (ctx, size) => {
+    ctx.fillStyle = '#e8e2d8'
+    ctx.fillRect(0, 0, s, size)
+    drawGrime(ctx, s, mulberry32(77))
+  })
+}
+
+export function wallPlateTexture() {
+  const texture = canvasTexture(512, 512, (ctx, size) => {
+    const rng = mulberry32(31)
+    ctx.fillStyle = '#ece6dc'
+    ctx.fillRect(0, 0, s, size)
+
+    for (const [px, py] of [
+      [0, 0],
+      [256, 0],
+      [0, 256],
+      [256, 256],
+    ]) {
+      ctx.fillStyle = `rgba(0,0,0,${rng() * 0.08})`
+      ctx.fillRect(px, py, 256, 256)
+    }
+
+    for (let index = 0; index < 26; index++) {
+      ctx.fillStyle = 'rgba(110,70,40,0.35)'
+      ctx.beginPath()
+      const x = rng() * size
+      const y = rng() * size
+      for (let step = 0; step < 6; step++)
+        ctx.lineTo(x + (rng() - 0.5) * 22, y + (rng() - 0.5) * 14)
+      ctx.fill()
+    }
+    drawGrime(ctx, s, rng, 2)
+
+    ctx.fillStyle = 'rgba(30,20,12,0.6)'
+    for (const point of [0, 255]) {
+      ctx.fillRect(0, p, s, 3)
+      ctx.fillRect(point, 0, 3, size)
+    }
+    for (let index = 10; index < size; index += 24) {
+      for (const line of [10, 245, 266, 501]) {
+        rivet(ctx, i, line)
+        rivet(ctx, line, index)
+      }
+    }
+  })
+  texture.repeat.set(1 / 4, 1 / 4)
+  return texture
+}
