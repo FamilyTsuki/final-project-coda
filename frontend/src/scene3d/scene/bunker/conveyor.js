@@ -104,3 +104,95 @@ export function createConveyor(floorY, mats) {
   }
 }
 
+function signTexture(text) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#071407'
+  ctx.fillRect(0, 0, 512, 128)
+  ctx.font = 'bold 72px "Courier New", monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.shadowColor = '#7dff6a'
+  ctx.shadowBlur = 18
+  ctx.fillStyle = '#c8ffb8'
+  ctx.fillText(text.split('').join(' '), 256, 68, 480)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+export function createTerminal(screenMat, mats) {
+  const terminal = new THREE.Group()
+  const body = new THREE.Group()
+  body.add(at(box(1.1, 1.0, 0.8, mats.iron), 0, 0.5, 0))
+  body.add(at(box(1.2, 0.08, 0.9, mats.brass), 0, 1.02, 0))
+  const keyboard = at(box(0.9, 0.06, 0.35, mats.pipeDark), 0, 1.1, 0.2)
+  keyboard.rotation.x = 0.25
+  body.add(keyboard)
+  for (let index = 0; index < 12; index++)
+    body.add(
+      at(
+        box(0.06, 0.03, 0.06, mats.brass),
+        -0.33 + (index % 6) * 0.13,
+        1.15,
+        0.13 + Math.floor(index / 6) * 0.12,
+      ),
+    )
+  const head = new THREE.Group()
+  head.position.set(0, 1.55, -0.12)
+  head.rotation.x = -0.12
+  head.add(box(0.95, 0.75, 0.6, mats.brass))
+  head.add(at(box(0.76, 0.56, 0.02, screenMat), 0, 0, 0.31))
+  for (const [x, y] of [
+    [-0.42, 0.32],
+    [0.42, 0.32],
+    [-0.42, -0.32],
+    [0.42, -0.32],
+  ])
+    head.add(at(cyl(0.03, 0.03, 0.04, mats.copper, 6), x, y, 0.3).rotateX(Math.PI / 2))
+  body.add(head)
+  terminal.add(body)
+
+  const signMaterial = new THREE.MeshBasicMaterial({
+    map: signTexture('CATALOGUE'),
+    toneMapped: false,
+  })
+  terminal.add(at(box(1.5, 0.42, 0.06, mats.brass), 0, 2.45, -0.15))
+  terminal.add(at(new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.34), signMaterial), 0, 2.45, -0.11))
+  for (const x of [-0.5, 0.5])
+    terminal.add(at(cyl(0.025, 0.025, 0.4, mats.brass, 6), x, 2.05, -0.2))
+
+  const glowMaterial = new THREE.MeshBasicMaterial({
+    color: '#7dff6a',
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  })
+  const parts = []
+  body.traverse((child) => {
+    if (child.isMesh) {
+      parts.push(child)
+    }
+  })
+  for (const part of parts) {
+    const shell = new THREE.Mesh(part.geometry, glowMaterial)
+    shell.scale.setScalar(1.08)
+    part.add(shell)
+  }
+  const light = new THREE.PointLight('#7dff6a', 5, 4, 1.5)
+  light.position.set(0, 1.6, 0.8)
+  terminal.add(light)
+
+  return {
+    object: terminal,
+    setGlow(level) {
+      glowMaterial.opacity = 0.12 + 0.5 * level
+      light.intensity = 4 + 8 * level
+    },
+  }
+}
