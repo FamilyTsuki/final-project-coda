@@ -13,7 +13,7 @@ type OrderSummaryProps = {
 
 export function OrderSummary({ totals, discountLabel, children, footer }: OrderSummaryProps) {
   return (
-    <CopperPanel title="Récapitulatif" as="aside" className="order-summary">
+    <CopperPanel title="Récapitulatif" as="section" className="order-summary">
       <dl className="order-summary__rows">
         <div className="order-summary__row">
           <dt>Sous-total</dt>
