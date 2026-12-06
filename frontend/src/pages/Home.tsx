@@ -6,9 +6,12 @@ import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { prefersReducedMotion, useSceneReady } from '../scene3d/prefs'
+import { ShopLevel } from '../scene3d/BunkerShop'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
+  const inBunker = useSceneReady()
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
   const [cartMessage, setCartMessage] = useState('')
@@ -47,9 +50,7 @@ export function Home() {
       const result = await toggleProductLike(item.id)
       setItems((prev) =>
         prev.map((p) =>
-          p.id === result.produit_id
-            ? { ...p, likes: result.likesCount, liked: result.liked }
-            : p,
+          p.id === result.produit_id ? { ...p, likes: result.likesCount, liked: result.liked } : p,
         ),
       )
     } catch (err) {
@@ -57,7 +58,7 @@ export function Home() {
         navigate('/login')
         return
       }
-      setError("Impossible de liker ce produit pour le moment")
+      setError('Impossible de liker ce produit pour le moment')
     }
   }
 
@@ -69,20 +70,25 @@ export function Home() {
   }
 
   useEffect(() => {
+    if (!cartMessage) return
+    const timer = setTimeout(() => setCartMessage(''), 8000)
+    return () => clearTimeout(timer)
+  }, [cartMessage])
+
+  useEffect(() => {
     if (!hash) return
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    target?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }, [hash])
 
   const scrollToNext = () => {
-    nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+    nextSectionRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
   return (
     <div className="home">
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
-      <section className="home__section home__hero" id="surface">
+      <section className="home__section home__hero" id="surface" data-camera-stop="surface">
         {/*
           ZONE DÉCOR : à remplir par la personne en charge des visuels
           (ciel, soleil, immeubles, dunes, engrenage...).
@@ -103,15 +109,28 @@ export function Home() {
 
       {/* ===== SECTION 2 : LE COMPTOIR ===== */}
       <section
-        className="home__section home__comptoir"
+        className={`home__section home__comptoir${inBunker ? ' home__level' : ''}`}
         id="comptoir"
+        tabIndex={-1}
+        data-camera-stop="0"
+        data-camera-view={inBunker ? 'zoom' : 'wide'}
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}
-        {cartMessage && <p role="status">{cartMessage}</p>}
-        {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
-        )}
+        <p role="status" className="home__cart-message">
+          {cartMessage}
+        </p>
+        {items.length > 0 &&
+          (inBunker ? (
+            <ShopLevel
+              items={items}
+              onAddToCart={handleAddToCart}
+              onLike={handleLike}
+              message={cartMessage}
+            />
+          ) : (
+            <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
+          ))}
       </section>
     </div>
   )
