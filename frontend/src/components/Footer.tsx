@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { NavLink } from 'react-router'
+import { SceneToggles } from '../scene3d/SceneToggles'
 import '../assets/css/Footer.css'
 
 // Année calculée une seule fois, au chargement du site
@@ -11,12 +12,14 @@ export function Footer() {
         <nav aria-label="Liens du pied de page">
           <ul className="footer__links">
             <li>
-              <Link to="/mentions-legales" className="footer__link">
+              <NavLink to="/mentions-legales" className="footer__link">
                 Mentions légales
-              </Link>
+              </NavLink>
             </li>
           </ul>
         </nav>
+
+        <SceneToggles place="footer" />
 
         <p className="footer__copy">© {YEAR} Comptoir des Cendres</p>
       </div>

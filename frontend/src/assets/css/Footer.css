@@ -7,7 +7,9 @@
   background: #0e0906;
   /* double filet laiton en haut */
   border-top: 1px solid #8a6a2a;
-  box-shadow: inset 0 3px 0 #130d09, inset 0 4px 0 #4a3520;
+  box-shadow:
+    inset 0 3px 0 #130d09,
+    inset 0 4px 0 #4a3520;
   color: #c8b693;
   font-family: 'Special Elite', 'Courier New', monospace;
 }
@@ -45,6 +47,12 @@
 .footer__link:hover {
   color: #f6e7c8;
   border-bottom-color: #d4a83a;
+}
+
+.footer__link.active {
+  padding-bottom: calc(0.2rem - 1px);
+  border-bottom: 2px solid #d4a83a;
+  color: #f6e7c8;
 }
 
 .footer__link:focus-visible {
