@@ -110,3 +110,26 @@ export function Machines() {
   )
 }
 
+export function Superviseur() {
+  return (
+    <Frame>
+      <RoomShell id="superviseur" tone={TONES.superviseur}>
+        <rect x="380" y="250" width="840" height="470" fill="#0a0604" />
+        <rect x="410" y="276" width="780" height="420" fill="#0f5a3a" className="decor2d__screen" />
+        {Array.from({ length: 35 }, (_, index) => (
+          <rect key={index} x="410" y={278 + index * 12} width="780" height="5" fill="#0a3a26" />
+        ))}
+        <ellipse cx="800" cy="330" rx="200" ry="90" fill="#8affc8" opacity="0.18" />
+        {[0, 1, 2, 3, 4].map((index) => {
+          let ledFill = '#3a2a20'
+          if (index % 2) {
+            ledFill = '#e04020'
+          }
+          return (
+            <rect key={index} x={590 + index * 100} y="740" width="16" height="10" fill={ledFill} />
+          )
+        })}
+      </RoomShell>
+    </Frame>
+  )
+}
