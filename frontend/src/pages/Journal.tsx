@@ -38,7 +38,10 @@ function JournalTimeline({ entries }: { entries: JournalEntry[] }) {
       {entries.map((entry) => {
         const style = entry.categorie ? CATEGORY_STYLE[entry.categorie] : null
         return (
-          <li key={entry.id} className={`timeline__item timeline__item--${entry.categorie ?? 'colonie'}`}>
+          <li
+            key={entry.id}
+            className={`timeline__item timeline__item--${entry.categorie ?? 'colonie'}`}
+          >
             <time className="timeline__time" dateTime={entry.date_action}>
               {formatTime(entry.date_action)}
             </time>
@@ -61,7 +64,9 @@ function LiveStats() {
   if (stats.error && stats.data === null) {
     return <p className="empty-state">Statistiques en direct indisponibles.</p>
   }
-  if (stats.data === null) return null
+  if (stats.data === null) {
+    return null
+  }
   const rows = [
     { label: 'Transactions du jour', value: stats.data.transactions_jour },
     { label: 'Alertes (24 h)', value: stats.data.alertes_24h },
@@ -89,11 +94,20 @@ export function Journal() {
 
   return (
     <section className="journal" aria-labelledby="journal-title">
-      <PageHeader kicker="Flux public de la colonie" title="Journal des survivants" titleId="journal-title" />
+      <PageHeader
+        kicker="Flux public de la colonie"
+        title="Journal des survivants"
+        titleId="journal-title"
+      />
 
       <div className="journal__layout">
         <CopperPanel className="journal__feed">
-          <FilterChips label="Filtrer le journal" options={FILTERS} value={filter} onChange={setFilter} />
+          <FilterChips
+            label="Filtrer le journal"
+            options={FILTERS}
+            value={filter}
+            onChange={setFilter}
+          />
           <div aria-live="polite" aria-busy={journal.loading}>
             <AsyncContent
               data={journal.data}
@@ -111,10 +125,15 @@ export function Journal() {
         </CopperPanel>
 
         <div className="journal__aside">
-          <CopperPanel as="aside" title="En direct">
+          <CopperPanel as="section" title="En direct">
             <p className="journal__live">
-              <span className={`live-dot${journal.error ? ' live-dot--off' : ''}`} aria-hidden="true" />
-              {journal.error ? 'Flux interrompu' : `Actualisation toutes les ${REFRESH_MS / 1000} s`}
+              <span
+                className={`live-dot${journal.error ? ' live-dot--off' : ''}`}
+                aria-hidden="true"
+              />
+              {journal.error
+                ? 'Flux interrompu'
+                : `Actualisation toutes les ${REFRESH_MS / 1000} s`}
             </p>
             <LiveStats />
           </CopperPanel>
