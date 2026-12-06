@@ -108,3 +108,35 @@ export function Radio() {
   )
 }
 
+export function Archives() {
+  return (
+    <Frame>
+      <RoomShell id="archives" tone={TONES.bunker}>
+        {[360, 560, 760].map((x) => (
+          <g key={x}>
+            <rect x={x} y="470" width="180" height="230" fill="#1a0d05" />
+            {[530, 590, 650].map((y) => (
+              <g key={y}>
+                <rect x={x} y={y} width="180" height="7" fill="#a0632c" />
+                {Array.from({ length: 9 }, (_, index) => (
+                  <rect
+                    key={index}
+                    x={x + 6 + index * 19}
+                    y={y - 32}
+                    width="15"
+                    height="32"
+                    fill={['#c8a062', '#e8dcc0', '#a8783a'][index % 3]}
+                  />
+                ))}
+              </g>
+            ))}
+          </g>
+        ))}
+        <Door x={1060} width={150} height={240} />
+        <Crate x={1150} y={760} size={52} />
+        <Block x={1230} y={800} width={150} height={14} color="#6a3a16" />
+        <rect x="1250" y="784" width="60" height="10" fill="#e8dcc0" />
+      </RoomShell>
+    </Frame>
+  )
+}
