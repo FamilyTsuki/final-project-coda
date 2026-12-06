@@ -20,7 +20,9 @@ export function Register() {
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (loading) return
+    if (loading) {
+      return
+    }
 
     if (password !== confirmPassword) {
       setMessage('Les mots de passe ne correspondent pas')
@@ -40,7 +42,9 @@ export function Register() {
         navigate('/verify', { state: location.state })
         return
       }
-      if (result.user) setUser(result.user)
+      if (result.user) {
+        setUser(result.user)
+      }
       navigate(redirectTarget(location.state), { replace: true })
     } catch (err) {
       setMessage((err as Error).message || "Erreur lors de l'inscription")
@@ -55,6 +59,7 @@ export function Register() {
       <div className="login__decor" aria-hidden="true" />
 
       <section className="login__card">
+        <p className="login__eyebrow">Sas d’entrée · contrôle des identités</p>
         <h1 className="login__title">Inscription</h1>
 
         <form className="login__form" onSubmit={handleSubmit}>
