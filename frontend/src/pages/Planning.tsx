@@ -37,7 +37,10 @@ export function Planning() {
   const [selected, setSelected] = useState<Date>(today)
   const [month, setMonth] = useState<Date>(() => startOfMonth(today))
 
-  const days = useMemo(() => (view === 'mois' ? buildMonthGrid(month) : buildWeek(selected)), [view, month, selected])
+  const days = useMemo(
+    () => (view === 'mois' ? buildMonthGrid(month) : buildWeek(selected)),
+    [view, month, selected],
+  )
   const months = useMemo(() => [...new Set(days.map(monthKey))], [days])
 
   const events = useAsync<ColonyEvent[]>(
@@ -70,26 +73,45 @@ export function Planning() {
 
   return (
     <section className="planning" aria-labelledby="planning-title">
-      <PageHeader kicker="Éphémérides & notes de quart" title="Chronomètre de la colonie" titleId="planning-title" />
+      <PageHeader
+        kicker="Éphémérides & notes de quart"
+        title="Chronomètre de la colonie"
+        titleId="planning-title"
+      />
 
       <div className="planning__layout">
         <CopperPanel className="planning__calendar">
           <div className="planning__toolbar">
             <div className="planning__period">
-              <Button variant="ghost" size="sm" onClick={() => navigate(-1)} aria-label={view === 'mois' ? 'Mois précédent' : 'Semaine précédente'}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate(-1)}
+                aria-label={view === 'mois' ? 'Mois précédent' : 'Semaine précédente'}
+              >
                 ‹
               </Button>
               <h2 className="planning__month" aria-live="polite">
                 {periodLabel}
               </h2>
-              <Button variant="ghost" size="sm" onClick={() => navigate(1)} aria-label={view === 'mois' ? 'Mois suivant' : 'Semaine suivante'}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate(1)}
+                aria-label={view === 'mois' ? 'Mois suivant' : 'Semaine suivante'}
+              >
                 ›
               </Button>
               <Button variant="ghost" size="sm" onClick={goToday}>
                 Aujourd’hui
               </Button>
             </div>
-            <FilterChips label="Choisir la vue" options={VIEW_OPTIONS} value={view} onChange={setView} />
+            <FilterChips
+              label="Choisir la vue"
+              options={VIEW_OPTIONS}
+              value={view}
+              onChange={setView}
+            />
           </div>
 
           {events.error && (
@@ -126,12 +148,13 @@ export function Planning() {
               </li>
             ))}
             <li>
-              <i className="fa-solid fa-gauge-high legend-pressure" aria-hidden="true" /> Jour de haute pression
+              <i className="fa-solid fa-gauge-high legend-pressure" aria-hidden="true" /> Jour de
+              haute pression
             </li>
           </ul>
         </CopperPanel>
 
-        <CopperPanel as="aside" title="Notes de quart" className="planning__notes">
+        <CopperPanel as="section" title="Notes de quart" className="planning__notes">
           <p className="planning__date">{dayLabel(selected)}</p>
           <ShiftNotes date={selected} />
           <h3 className="planning__subtitle">Événements du jour</h3>
@@ -140,7 +163,10 @@ export function Planning() {
           ) : (
             <ul className="day-events">
               {dayEvents.map((event) => (
-                <li key={event.id} className={`day-events__item day-events__item--${eventTone(event)}`}>
+                <li
+                  key={event.id}
+                  className={`day-events__item day-events__item--${eventTone(event)}`}
+                >
                   <time dateTime={event.date_debut}>{formatTime(event.date_debut)}</time>
                   <span>{event.titre}</span>
                 </li>
