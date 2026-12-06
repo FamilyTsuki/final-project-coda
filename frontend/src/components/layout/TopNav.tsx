@@ -8,11 +8,14 @@ import { MAIN_NAV } from '../../config/navigation'
 import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
+import { SceneToggles } from '../../scene3d/SceneToggles'
 import '../../assets/css/ui.css'
 import '../../assets/css/layout.css'
 
 function isSectionActive(section: string, pathname: string, hash: string): boolean {
-  if (pathname !== '/') return false
+  if (pathname !== '/') {
+    return false
+  }
   return hash === `#${section}` || (hash === '' && section === 'comptoir')
 }
 
@@ -21,20 +24,29 @@ function SulfurPill() {
   const zone = level === null ? 'unknown' : sulfurZone(level)
   const text = level === null ? '—' : `${Math.round(level)} %`
   return (
-    <Link
-      to="/moniteur"
-      className={`sulfur-pill sulfur-pill--${zone}`}
-      aria-label={level === null ? 'Taux de soufre indisponible, ouvrir le moniteur' : `Taux de soufre ${text}, ouvrir le moniteur`}
-    >
+    <p className={`sulfur-pill sulfur-pill--${zone}`}>
       <span className="sulfur-pill__dot" aria-hidden="true" />
+      <span className="visually-hidden">
+        Taux de soufre : {level === null ? 'indisponible' : text}
+      </span>
       <span aria-hidden="true">Soufre {text}</span>
-    </Link>
+    </p>
   )
 }
 
+function currentProps(active: boolean) {
+  return active ? { 'aria-current': 'page' as const } : {}
+}
+
 function CartLink({ count }: { count: number }) {
+  const active = /^\/(panier|commande|factures)(\/|$)/.test(useLocation().pathname)
   return (
-    <Link to="/panier" className="topnav__cart" aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}>
+    <Link
+      to="/panier"
+      className={`topnav__cart${active ? ' active' : ''}`}
+      {...currentProps(active)}
+      aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}
+    >
       <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
       <span className="topnav__cart-label" aria-hidden="true">
         Panier
@@ -50,17 +62,29 @@ function CartLink({ count }: { count: number }) {
 
 function UserArea() {
   const { user } = useAuth()
+  const { pathname } = useLocation()
   if (!user) {
+    const active = ['/login', '/register', '/verify'].includes(pathname)
     return (
-      <Link to="/login" className="btn btn--ghost btn--sm topnav__login">
+      <Link
+        to="/login"
+        className={`btn btn--ghost btn--sm topnav__login${active ? ' active' : ''}`}
+        {...currentProps(active)}
+      >
         Connexion
       </Link>
     )
   }
   const target = hasPermission(user.role, 'dashboard:access') ? '/admin' : '/profil'
   const label = roleLabel(user.role)
+  const active = pathname === target || pathname.startsWith(`${target}/`)
   return (
-    <Link to={target} className="topnav__user" aria-label={`Mon compte : ${user.pseudo}, ${label}`}>
+    <Link
+      to={target}
+      className={`topnav__user${active ? ' active' : ''}`}
+      {...currentProps(active)}
+      aria-label={`Mon compte : ${user.pseudo}, ${label}`}
+    >
       <span className="topnav__avatar" aria-hidden="true">
         {initials(user.pseudo)}
       </span>
@@ -80,12 +104,18 @@ export function TopNav() {
   const open = openOn === location.pathname
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      return
+    }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenOn(null)
+      if (event.key === 'Escape') {
+        setOpenOn(null)
+      }
     }
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpenOn(null)
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setOpenOn(null)
+      }
     }
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('pointerdown', onPointerDown)
@@ -99,7 +129,11 @@ export function TopNav() {
 
   return (
     <header className="topnav" ref={headerRef}>
-      <Link to="/" className="topnav__brand" aria-label="Le Comptoir des Cendres, retour à la surface">
+      <Link
+        to="/"
+        className="topnav__brand"
+        aria-label="Le Comptoir des Cendres, retour à la surface"
+      >
         <GearIcon className="topnav__logo" />
         <span className="topnav__brand-text" aria-hidden="true">
           LE COMPTOIR DES CENDRES
@@ -154,6 +188,7 @@ export function TopNav() {
 
         <div className="topnav__tools">
           <SulfurPill />
+          <SceneToggles />
           <CartLink count={count} />
           <UserArea />
         </div>
