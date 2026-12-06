@@ -25,7 +25,8 @@ const SUBJECTS = [
 const FAQ = [
   {
     question: 'Comment suivre ma commande ?',
-    answer: 'Chaque étape de votre commande apparaît dans le Journal des survivants et sur votre facture.',
+    answer:
+      'Chaque étape de votre commande apparaît dans le Journal des survivants et sur votre facture.',
   },
   {
     question: 'Puis-je payer en troc ?',
@@ -33,11 +34,13 @@ const FAQ = [
   },
   {
     question: 'Pourquoi les prix changent-ils ?',
-    answer: 'La bourse du cuivre ajuste les prix selon les consultations et les achats de la colonie.',
+    answer:
+      'La bourse du cuivre ajuste les prix selon les consultations et les achats de la colonie.',
   },
   {
     question: 'Comment devenir éditeur ?',
-    answer: 'Écrivez-nous en choisissant « Mon compte citoyen » : le Grand Conseil étudie chaque demande.',
+    answer:
+      'Écrivez-nous en choisissant « Mon compte citoyen » : le Grand Conseil étudie chaque demande.',
   },
 ] as const
 
@@ -58,11 +61,21 @@ function isSubject(value: string): value is ContactSubject {
 
 function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {}
-  if (values.nom.trim().length < 2) errors.nom = 'Indiquez votre nom.'
-  if (!EMAIL_PATTERN.test(values.email.trim())) errors.email = 'Adresse de télégraphe invalide.'
-  if (values.contenu.trim().length < 10) errors.contenu = 'Votre missive doit contenir au moins 10 caractères.'
-  if (values.numero.trim() && !ORDER_PATTERN.test(values.numero.trim())) errors.numero = 'Format attendu : CV-2026-0142.'
-  if (!values.consentement) errors.consentement = 'Votre accord est nécessaire pour traiter la demande.'
+  if (values.nom.trim().length < 2) {
+    errors.nom = 'Indiquez votre nom.'
+  }
+  if (!EMAIL_PATTERN.test(values.email.trim())) {
+    errors.email = 'Adresse de télégraphe invalide.'
+  }
+  if (values.contenu.trim().length < 10) {
+    errors.contenu = 'Votre missive doit contenir au moins 10 caractères.'
+  }
+  if (values.numero.trim() && !ORDER_PATTERN.test(values.numero.trim())) {
+    errors.numero = 'Format attendu : CV-2026-0142.'
+  }
+  if (!values.consentement) {
+    errors.consentement = 'Votre accord est nécessaire pour traiter la demande.'
+  }
   return errors
 }
 
@@ -88,7 +101,9 @@ export function Contact() {
     const found = validate(values)
     setErrors(found)
     setResult(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      return
+    }
     setPending(true)
     try {
       await sendContactMessage({
@@ -110,7 +125,11 @@ export function Contact() {
 
   return (
     <section className="contact" aria-labelledby="contact-title">
-      <PageHeader kicker="Contact · missives au comptoir" title="Bureau de poste" titleId="contact-title" />
+      <PageHeader
+        kicker="Contact · missives au comptoir"
+        title="Bureau de poste"
+        titleId="contact-title"
+      />
 
       <div className="contact__layout">
         <CopperPanel title="Écrire une missive">
@@ -142,7 +161,9 @@ export function Contact() {
               options={SUBJECTS}
               value={values.sujet}
               onChange={(event) => {
-                if (isSubject(event.target.value)) update('sujet', event.target.value)
+                if (isSubject(event.target.value)) {
+                  update('sujet', event.target.value)
+                }
               }}
             />
             <TextAreaField
@@ -169,7 +190,8 @@ export function Contact() {
               aria-invalid={errors.consentement ? true : undefined}
               onChange={(event) => update('consentement', event.target.checked)}
             >
-              J’accepte que mon nom et mon adresse email soient utilisés uniquement pour répondre à cette missive.
+              J’accepte que mon nom et mon adresse email soient utilisés uniquement pour répondre à
+              cette missive.
             </CheckboxField>
             {errors.consentement && (
               <p className="field__error" role="alert">
@@ -185,7 +207,7 @@ export function Contact() {
         </CopperPanel>
 
         <div className="contact__aside">
-          <CopperPanel as="aside" title="Questions fréquentes">
+          <CopperPanel as="section" title="Questions fréquentes">
             <div className="faq">
               {FAQ.map((item) => (
                 <details key={item.question} className="faq__item">
