@@ -1,0 +1,162 @@
+:root {
+  --ink-muted: #a8957a;
+  --plate: rgb(18 12 8 / 90%);
+}
+
+.scene3d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.scene3d--visible {
+  opacity: 1;
+}
+
+.scene3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene3d__loading {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 40;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--copper-frame);
+  border-radius: var(--radius-sm);
+  background: var(--plate);
+  color: var(--ink);
+}
+
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+.scene-toggles {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (min-width: 1200px) {
+  .scene-toggles--menu {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .scene-toggles--footer {
+    display: none;
+  }
+}
+
+html .scene-toggles--footer .scene-toggle {
+  min-height: 24px;
+  padding-block: 0;
+  font-size: 0.8rem;
+}
+
+.scene-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--brass);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scene-toggle[aria-pressed='true'] {
+  background: #3a2316;
+  border-color: var(--brass-light);
+}
+
+html .scene-toggle:focus-visible {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 3px;
+}
+
+html.has-scene-decor
+  :is(.site, .page, .home__hero, .home__comptoir, .comptoir, .login, .profil, .legal) {
+  background: transparent;
+}
+
+html.has-scene-decor :is(.site, .page) > :is(main, footer) {
+  position: relative;
+  z-index: 1;
+}
+
+html.has-scene-decor {
+  --rivet: var(--brass-light) 0 2.5px, #3a2412 3px 4px, transparent 4.5px;
+  --rivets:
+    radial-gradient(circle at 12px 12px, var(--rivet)),
+    radial-gradient(circle at calc(100% - 12px) 12px, var(--rivet)),
+    radial-gradient(circle at 12px calc(100% - 12px), var(--rivet)),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--rivet));
+}
+
+html.has-scene-decor :is(.page__main, .login__card, .profil__card, .legal__card, .verify2fa) {
+  border: 3px solid transparent;
+  background:
+    var(--rivets),
+    linear-gradient(var(--plate), var(--plate)) padding-box,
+    var(--copper-brushed) border-box;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 24px 60px rgb(0 0 0 / 65%);
+}
+
+html.has-scene-decor .page__main {
+  width: calc(100% - 2 * var(--space-4));
+  max-width: 64rem;
+  margin: var(--space-4) auto;
+  padding-inline: clamp(var(--space-4), 3vw, var(--space-6));
+  padding-bottom: var(--space-6);
+}
+
+@media (max-width: 600px) {
+  html.has-scene-decor .page__main {
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: var(--space-4);
+  }
+}
+
+html.has-scene-decor .verify2fa {
+  margin-block: var(--space-6);
+  padding: var(--space-5);
+}
+
+html.has-scene-decor .legal {
+  background: transparent;
+}
+
+html.has-scene-decor .home__content {
+  padding: var(--space-5) var(--space-6);
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--plate), var(--plate)) padding-box,
+    var(--copper-brushed) border-box;
+}
+
+html.has-scene-decor :is(.home__title, .home__subtitle) {
+  color: var(--brass-light);
+  font-family: var(--font-display);
+}
