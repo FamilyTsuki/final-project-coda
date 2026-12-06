@@ -3,7 +3,11 @@
   flex-direction: column;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 70% 55% at 0% 0%, color-mix(in srgb, var(--copper-1) 45%, transparent), transparent 70%),
+    radial-gradient(
+      ellipse 70% 55% at 0% 0%,
+      color-mix(in srgb, var(--copper-1) 45%, transparent),
+      transparent 70%
+    ),
     var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
@@ -44,12 +48,15 @@
 
 .site__content:focus,
 .page__main:focus,
+.home__comptoir:focus,
 .admin-shell__main:focus {
   outline: none;
 }
 
 body.alert-red .page {
-  box-shadow: inset 0 0 0 6px var(--alert), inset 0 0 60px color-mix(in srgb, var(--alert) 45%, transparent);
+  box-shadow:
+    inset 0 0 0 6px var(--alert),
+    inset 0 0 60px color-mix(in srgb, var(--alert) 45%, transparent);
 }
 
 .panel__heading {
@@ -178,6 +185,16 @@ body.alert-red .page {
   border-bottom-color: var(--brass);
 }
 
+.topnav__cart.active,
+.topnav__user.active {
+  box-shadow: inset 0 -2px 0 var(--brass);
+}
+
+.topnav__login.active {
+  text-decoration: underline 2px var(--brass);
+  text-underline-offset: 4px;
+}
+
 .topnav__tools {
   display: flex;
   flex-direction: column;
@@ -202,9 +219,15 @@ body.alert-red .page {
   white-space: nowrap;
 }
 
-.sulfur-pill--ok { --pill-color: var(--ok); }
-.sulfur-pill--warn { --pill-color: var(--warn); }
-.sulfur-pill--danger { --pill-color: var(--alert); }
+.sulfur-pill--ok {
+  --pill-color: var(--ok);
+}
+.sulfur-pill--warn {
+  --pill-color: var(--warn);
+}
+.sulfur-pill--danger {
+  --pill-color: var(--alert);
+}
 
 .sulfur-pill__dot {
   width: 10px;
