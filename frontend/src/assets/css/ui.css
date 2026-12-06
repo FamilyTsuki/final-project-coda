@@ -27,7 +27,7 @@
   top: var(--space-2);
 }
 
-:where(.page, .site) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(.page, .site) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--brass-light);
   outline-offset: 2px;
 }
@@ -46,7 +46,9 @@
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.15s ease, background-color 0.15s ease;
+  transition:
+    filter 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .btn:disabled,
@@ -287,12 +289,24 @@ textarea.field__control {
   white-space: nowrap;
 }
 
-.badge--ok { --badge-color: var(--ok); }
-.badge--warn { --badge-color: var(--warn); }
-.badge--danger { --badge-color: var(--danger); }
-.badge--info { --badge-color: var(--info); }
-.badge--copper { --badge-color: var(--copper-3); }
-.badge--muted { --badge-color: var(--ink-muted); }
+.badge--ok {
+  --badge-color: var(--ok);
+}
+.badge--warn {
+  --badge-color: var(--warn);
+}
+.badge--danger {
+  --badge-color: var(--danger);
+}
+.badge--info {
+  --badge-color: var(--info);
+}
+.badge--copper {
+  --badge-color: var(--copper-3);
+}
+.badge--muted {
+  --badge-color: var(--ink-muted);
+}
 
 .chips {
   display: flex;
@@ -377,9 +391,15 @@ textarea.field__control {
   font-size: var(--fs-small);
 }
 
-.status--error { --status-color: var(--danger); }
-.status--success { --status-color: var(--ok); }
-.status--warning { --status-color: var(--warn); }
+.status--error {
+  --status-color: var(--danger);
+}
+.status--success {
+  --status-color: var(--ok);
+}
+.status--warning {
+  --status-color: var(--warn);
+}
 
 .empty-state {
   margin: 0;
@@ -407,9 +427,15 @@ textarea.field__control {
   transform: rotate(180deg);
 }
 
-.trend--up { color: var(--trend-up); }
-.trend--down { color: var(--trend-down); }
-.trend--flat { color: var(--ink-dim); }
+.trend--up {
+  color: var(--trend-up);
+}
+.trend--down {
+  color: var(--trend-down);
+}
+.trend--flat {
+  color: var(--ink-dim);
+}
 
 .like {
   display: inline-flex;

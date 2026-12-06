@@ -3,6 +3,7 @@
 .monitor__layout,
 .contact__layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
 }
@@ -157,19 +158,27 @@
 
 .calendar__event--ravitaillement,
 .legend-dot--ravitaillement,
-.day-events__item--ravitaillement { --event-color: var(--ok); }
+.day-events__item--ravitaillement {
+  --event-color: var(--ok);
+}
 
 .calendar__event--maintenance,
 .legend-dot--maintenance,
-.day-events__item--maintenance { --event-color: var(--copper-2); }
+.day-events__item--maintenance {
+  --event-color: var(--copper-2);
+}
 
 .calendar__event--couvre_feu,
 .legend-dot--couvre_feu,
-.day-events__item--couvre_feu { --event-color: var(--danger); }
+.day-events__item--couvre_feu {
+  --event-color: var(--danger);
+}
 
 .calendar__event--conseil,
 .legend-dot--conseil,
-.day-events__item--conseil { --event-color: var(--brass); }
+.day-events__item--conseil {
+  --event-color: var(--brass);
+}
 
 .calendar__more {
   display: none;
@@ -313,10 +322,18 @@
   border-bottom: 1px solid color-mix(in srgb, var(--copper-frame) 30%, transparent);
 }
 
-.timeline__item--commerce { --dot-color: var(--ok); }
-.timeline__item--bourse { --dot-color: var(--brass); }
-.timeline__item--chaudiere { --dot-color: var(--copper-2); }
-.timeline__item--alerte { --dot-color: var(--danger); }
+.timeline__item--commerce {
+  --dot-color: var(--ok);
+}
+.timeline__item--bourse {
+  --dot-color: var(--brass);
+}
+.timeline__item--chaudiere {
+  --dot-color: var(--copper-2);
+}
+.timeline__item--alerte {
+  --dot-color: var(--danger);
+}
 
 .timeline__time {
   color: var(--ink-dim);
@@ -475,9 +492,15 @@
   stroke-width: 16;
 }
 
-.sulfur-gauge__zone--ok { stroke: var(--ok); }
-.sulfur-gauge__zone--warn { stroke: var(--warn); }
-.sulfur-gauge__zone--danger { stroke: var(--alert); }
+.sulfur-gauge__zone--ok {
+  stroke: var(--ok);
+}
+.sulfur-gauge__zone--warn {
+  stroke: var(--warn);
+}
+.sulfur-gauge__zone--danger {
+  stroke: var(--alert);
+}
 
 .sulfur-gauge__needle {
   stroke: var(--brass-light);
@@ -500,9 +523,15 @@
   color: var(--ok);
 }
 
-.sulfur-gauge--warn .sulfur-gauge__verdict { color: var(--warn); }
-.sulfur-gauge--danger .sulfur-gauge__verdict { color: var(--alert); }
-.sulfur-gauge--unknown .sulfur-gauge__verdict { color: var(--ink-muted); }
+.sulfur-gauge--warn .sulfur-gauge__verdict {
+  color: var(--warn);
+}
+.sulfur-gauge--danger .sulfur-gauge__verdict {
+  color: var(--alert);
+}
+.sulfur-gauge--unknown .sulfur-gauge__verdict {
+  color: var(--ink-muted);
+}
 
 .monitor__stats {
   display: grid;
