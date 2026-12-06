@@ -37,6 +37,7 @@ export function Login() {
       <div className="login__decor" aria-hidden="true" />
 
       <section className="login__card">
+        <p className="login__eyebrow">Sas d’entrée · contrôle des identités</p>
         <h1 className="login__title">Connexion</h1>
 
         <form className="login__form" onSubmit={handleSubmit}>
