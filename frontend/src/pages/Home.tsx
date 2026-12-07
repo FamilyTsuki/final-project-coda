@@ -73,10 +73,20 @@ export function Home() {
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    target?.focus({ preventScroll: true })
   }, [hash])
 
   const scrollToNext = () => {
-    nextSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const section = nextSectionRef.current
+    if (!section) {
+      return
+    }
+    let behavior: ScrollBehavior = 'smooth'
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      behavior = 'auto'
+    }
+    section.scrollIntoView({ behavior })
+    section.focus({ preventScroll: true })
   }
 
   return (
@@ -105,6 +115,8 @@ export function Home() {
       <section
         className="home__section home__comptoir"
         id="comptoir"
+        tabIndex={-1}
+        aria-label="Le Comptoir"
         ref={nextSectionRef}
       >
         {error && <p role="alert">{error}</p>}

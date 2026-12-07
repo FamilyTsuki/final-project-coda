@@ -85,7 +85,6 @@
 }
 
 .login__field input:focus {
-  outline: none;
   border-color: #f6e7c8;
   box-shadow: 0 0 0 1px #f6e7c8;
 }
