@@ -53,15 +53,16 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
 
       <h2 className="comptoir__title">LE COMPTOIR</h2>
 
-      <div className='comptoir_toolbar'>
-        <label htmlFor='comptoir-sort' className='comptoir_sort-label'></label>
+      <div className="comptoir_toolbar">
+        <label htmlFor="comptoir-sort" className="comptoir_sort-label">
+          Trier par
+        </label>
         <select
           id="comptoir-sort"
-          className='comptoir__sort-select'
+          className="comptoir__sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          aria-label="Trier les produits du comptoir">
-
+        >
           <option value="default">Par défaut</option>
           <option value="likes">Les plus likés</option>
           <option value="price-asc">Prix croissant</option>
@@ -75,14 +76,10 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
           const trend = trendLabel(item.trend)
           return (
             <li key={item.id} className="comptoir__card">
-              {item.image && (
-                <img className="comptoir__image" src={item.image} alt="" />
-              )}
+              {item.image && <img className="comptoir__image" src={item.image} alt="" />}
 
               <h3 className="comptoir__name">{item.name}</h3>
-              {item.description && (
-                <p className="comptoir__description">{item.description}</p>
-              )}
+              {item.description && <p className="comptoir__description">{item.description}</p>}
 
               <div className="comptoir__price-row">
                 <span className="comptoir__price">
@@ -103,7 +100,9 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
                   aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
                 >
                   <span aria-hidden="true">
-                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" /></span>{''}
+                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
+                  </span>
+                  {''}
                   <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button
