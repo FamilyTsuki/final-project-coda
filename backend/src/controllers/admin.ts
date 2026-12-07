@@ -10,7 +10,11 @@ const userSummary = {
   select: { id: true, pseudo: true, email: true },
 } as const;
 
-//lister les citoyens
+// ============================================================================
+// UTILISATEURS
+// ============================================================================
+
+// GET /api/admin/users — Lister tous les citoyens
 export const getAllUsers = async (
   _req: Request,
   res: Response,
@@ -28,7 +32,7 @@ export const getAllUsers = async (
   res.json(users);
 };
 
-//changer le rôle
+// PATCH /api/admin/users/:id/role — Changer le rôle d'un citoyen
 export const updateUserRole = async (
   req: Request,
   res: Response,
@@ -80,7 +84,7 @@ export const updateUserRole = async (
   res.json(updated);
 };
 
-// supprimer un citoyen
+// DELETE /api/admin/users/:id — Supprimer un citoyen
 export const deleteUser = async (
   req: Request,
   res: Response,
@@ -129,7 +133,11 @@ export const deleteUser = async (
   res.status(204).send();
 };
 
-//Consulte les logs d'accès (connexions, inscriptions, déconnexions...)
+// ============================================================================
+// LOGS (ACCÈS, SÉCURITÉ, AUDIT BACK-OFFICE)
+// ============================================================================
+
+// GET /api/admin/logs — Consulter les logs d'accès (connexions, inscriptions, 2FA, déconnexions)
 export const getAccessLogs = async (
   req: Request,
   res: Response,
@@ -155,7 +163,7 @@ export const getAccessLogs = async (
   res.json(logs);
 };
 
-//Consulte les incidents de sécurité (401 / 403)
+// GET /api/admin/logs/securite — Consulter les incidents de sécurité (401 / 403)
 export const getSecurityLogs = async (
   req: Request,
   res: Response,
@@ -175,7 +183,7 @@ export const getSecurityLogs = async (
   res.json(logs);
 };
 
-//Consulte l'audit des actions du back-office
+// GET /api/admin/logs/actions — Consulter l'audit des actions du back-office
 export const getAdminActionLogs = async (
   req: Request,
   res: Response,
@@ -195,6 +203,10 @@ export const getAdminActionLogs = async (
   res.json(logs);
 };
 
+// ============================================================================
+// CODES PROMO
+// ============================================================================
+
 const CODE_PATTERN = /^[A-Z0-9-]{3,50}$/;
 
 function formatDiscount(row: {
@@ -213,7 +225,7 @@ function formatDiscount(row: {
   };
 }
 
-// GET /api/admin/discounts
+// GET /api/admin/discounts — Lister tous les codes promo
 export const getAllDiscounts = async (
   _req: Request,
   res: Response,
@@ -224,7 +236,7 @@ export const getAllDiscounts = async (
   res.json(rows.map(formatDiscount));
 };
 
-// POST /api/admin/discounts
+// POST /api/admin/discounts — Créer un nouveau code promo
 export const createDiscount = async (
   req: Request,
   res: Response,
@@ -309,7 +321,7 @@ export const createDiscount = async (
   res.status(201).json(formatDiscount(created));
 };
 
-// PATCH /api/admin/discounts/:id
+// PATCH /api/admin/discounts/:id — Activer / désactiver un code promo
 export const updateDiscount = async (
   req: Request,
   res: Response,
@@ -356,6 +368,11 @@ export const updateDiscount = async (
   res.json(formatDiscount(updated));
 };
 
+// ============================================================================
+// LOGS BOURSE DU CUIVRE & COMMANDES
+// ============================================================================
+
+// GET /api/admin/logs/prix — Consulter l'historique global des variations de prix
 export const getPriceHistoryLogs = async (
   _req: Request,
   res: Response,
@@ -370,3 +387,19 @@ export const getPriceHistoryLogs = async (
   });
   res.json(logs);
 };
+
+// GET /api/admin/logs/commandes — Consulter l'historique global des statuts de commandes
+export const getOrderStatusLogs = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  const logs = await prisma.boutique__historique_commandes.findMany({
+    include: {
+      comptes__users: userSummary,
+      boutique__commandes: { select: { id: true, total: true, statut: true } },
+    },
+    orderBy: { date_changement: "desc" },
+    take: LOGS_LIMIT,
+  });
+  res.json(logs);
+}; 
