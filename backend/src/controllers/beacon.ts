@@ -41,5 +41,21 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
             break;
         }
 
+        // Enregistre une action d'audit back-office dans comptes__logs_actions (réservé Éditeur / Admin)
+        case "audit": {
+            if (!isStaff) {
+                res.status(403).end();
+                return;
+            }
+            await logAdminAction(req, {
+                action: (payload.action as AdminAction) || "MODIFICATION",
+                entite: (payload.entite as LogEntity) || "produit",
+                entiteId: typeof payload.entiteId === "number" ? payload.entiteId : null,
+                details: typeof payload.details === "object" && payload.details !== null
+                    ? (payload.details as Record<string, unknown>) : undefined,
+            });
+            break;
+        }
+
     }
 }
