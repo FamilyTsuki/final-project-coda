@@ -8,7 +8,7 @@ export const smoothstep = (e0, e1, x) => {
 export function mulberry32(seed) {
   let size = seed >>> 0
   return () => {
-    s = (size + 0x6d2b79f5) | 0
+    size = (size + 0x6d2b79f5) | 0
     let ratio = Math.imul(size ^ (size >>> 15), size | 1)
     ratio ^= ratio + Math.imul(ratio ^ (ratio >>> 7), ratio | 61)
     return ((ratio ^ (ratio >>> 14)) >>> 0) / 4294967296
@@ -19,7 +19,7 @@ export const rand = (rng, min, max) => min + rng() * (max - min)
 
 function hash(ix, iy) {
   let height = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0
-  h = Math.imul(height ^ (height >>> 13), 1274126177)
+  height = Math.imul(height ^ (height >>> 13), 1274126177)
   height ^= height >>> 16
   return (height >>> 0) / 4294967295
 }

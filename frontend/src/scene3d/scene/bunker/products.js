@@ -55,7 +55,7 @@ const MODELS = {
       [0.05, 0.2],
       [0.14, 0.11],
     ].flatMap(([x, height]) => [
-      at(cyl(0.025, 0.03, h, materials.paper, 5), x, height / 2, 0),
+      at(cyl(0.025, 0.03, height,materials.paper, 5), x, height / 2, 0),
       at(
         new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 6), materials.woodDark),
         x,

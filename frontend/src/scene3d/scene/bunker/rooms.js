@@ -12,8 +12,8 @@ export function roomOutline({ x0, y0, x1, y1, radius = 0 }, target = new THREE.S
   target.moveTo(x0, y0)
   target.lineTo(x1, y0)
   if (radiusVal > 0) {
-    target.absarc(x1 - radiusVal, y1 - radiusVal, r, 0, Math.PI / 2, false)
-    target.absarc(x0 + radiusVal, y1 - radiusVal, r, Math.PI / 2, Math.PI, false)
+    target.absarc(x1 - radiusVal, y1 - radiusVal, radiusVal,0, Math.PI / 2, false)
+    target.absarc(x0 + radiusVal, y1 - radiusVal, radiusVal,Math.PI / 2, Math.PI, false)
   } else {
     target.lineTo(x1, y1)
     target.lineTo(x0, y1)

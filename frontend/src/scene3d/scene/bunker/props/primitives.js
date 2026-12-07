@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { lerp } from '../../math.js'
 import { gearGeometry } from '../../shapes.js'
 import { plaqueTexture } from '../../textures.js'
 

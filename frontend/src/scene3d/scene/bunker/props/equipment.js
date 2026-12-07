@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { dotTexture } from '../../textures.js'
 import { at, box, cyl } from './primitives.js'
 
 export function createWorkbench(mats) {
@@ -140,7 +141,7 @@ export function createTarget(mats) {
     [0.32, mats.danger],
     [0.16, mats.coal],
   ]) {
-    const ring = at(cyl(radius, r, 0.07, mat, 14), 0, 1.6, 0.005)
+    const ring = at(cyl(radius, radius, 0.07, mat, 14), 0, 1.6, 0.005)
     ring.rotation.x = Math.PI / 2
     target.add(ring)
   }

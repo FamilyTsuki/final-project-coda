@@ -15,7 +15,7 @@ function rivet(ctx, x, y) {
 export function grateTexture() {
   return canvasTexture(128, 128, (ctx, size) => {
     ctx.fillStyle = '#2b231c'
-    ctx.fillRect(0, 0, s, size)
+    ctx.fillRect(0, 0, size, size)
     ctx.fillStyle = '#463a2e'
     for (let y = 4; y < size; y += 12) {
       let startX = 10
@@ -33,12 +33,12 @@ export function grateTexture() {
       }
     }
     ctx.fillStyle = '#17120d'
-    ctx.fillRect(0, 0, s, 2)
+    ctx.fillRect(0, 0, size, 2)
     ctx.fillRect(0, 0, 2, size)
   })
 }
 
-function drawGrime(ctx, s, rng, amount = 1) {
+export function drawGrime(ctx, size, rng, amount = 1) {
   for (let index = 0; index < 40 * amount; index++) {
     const x = rng() * size
     const y = rng() * size
@@ -74,8 +74,8 @@ function drawGrime(ctx, s, rng, amount = 1) {
 export function grimeTexture() {
   return canvasTexture(256, 256, (ctx, size) => {
     ctx.fillStyle = '#e8e2d8'
-    ctx.fillRect(0, 0, s, size)
-    drawGrime(ctx, s, mulberry32(77))
+    ctx.fillRect(0, 0, size, size)
+    drawGrime(ctx, size, mulberry32(77))
   })
 }
 
@@ -83,7 +83,7 @@ export function wallPlateTexture() {
   const texture = canvasTexture(512, 512, (ctx, size) => {
     const rng = mulberry32(31)
     ctx.fillStyle = '#ece6dc'
-    ctx.fillRect(0, 0, s, size)
+    ctx.fillRect(0, 0, size, size)
 
     for (const [px, py] of [
       [0, 0],
@@ -104,16 +104,16 @@ export function wallPlateTexture() {
         ctx.lineTo(x + (rng() - 0.5) * 22, y + (rng() - 0.5) * 14)
       ctx.fill()
     }
-    drawGrime(ctx, s, rng, 2)
+    drawGrime(ctx, size, rng, 2)
 
     ctx.fillStyle = 'rgba(30,20,12,0.6)'
     for (const point of [0, 255]) {
-      ctx.fillRect(0, p, s, 3)
+      ctx.fillRect(0, point, size, 3)
       ctx.fillRect(point, 0, 3, size)
     }
     for (let index = 10; index < size; index += 24) {
       for (const line of [10, 245, 266, 501]) {
-        rivet(ctx, i, line)
+        rivet(ctx, index, line)
         rivet(ctx, line, index)
       }
     }

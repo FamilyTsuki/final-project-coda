@@ -34,7 +34,7 @@ export function dotTexture() {
     group.addColorStop(0, 'rgba(255,255,255,1)')
     group.addColorStop(1, 'rgba(255,255,255,0)')
     ctx.fillStyle = group
-    ctx.fillRect(0, 0, w, boxWidth)
+    ctx.fillRect(0, 0, boxWidth, boxWidth)
   })
 }
 

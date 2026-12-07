@@ -197,7 +197,7 @@ export function createBunker(opts) {
     })
   }
 
-  function itemAnchor(index, k, lift, out) {
+  function itemAnchor(index, step, lift, out) {
     const belt = belts[index]
     const model = belt?.models.get(getShop().order[step])
     if (!model) {

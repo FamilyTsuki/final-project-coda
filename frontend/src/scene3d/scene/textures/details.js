@@ -1,5 +1,6 @@
 import { mulberry32 } from '../math.js'
 import { canvasTexture } from './canvas.js'
+import { drawGrime } from './surfaces.js'
 
 export function plaqueTexture(text, aspect) {
   const width = 1024
@@ -49,7 +50,7 @@ export function woodTexture() {
     for (let point = 0; point < 4; point++) {
       const tone = 200 + rng() * 40
       ctx.fillStyle = `rgb(${tone},${tone * 0.86},${tone * 0.72})`
-      ctx.fillRect(0, point * plank, s, plank)
+      ctx.fillRect(0, point * plank, size, plank)
       ctx.strokeStyle = 'rgba(80,50,25,0.3)'
       for (let step = 0; step < 9; step++) {
         const y = point * plank + rng() * plank
@@ -64,9 +65,9 @@ export function woodTexture() {
       ctx.ellipse(rng() * size, point * plank + plank / 2, 5, 3, 0, 0, Math.PI * 2)
       ctx.fill()
       ctx.fillStyle = 'rgba(30,18,8,0.7)'
-      ctx.fillRect(0, point * plank, s, 2)
+      ctx.fillRect(0, point * plank, size, 2)
     }
-    drawGrime(ctx, s, rng, 0.6)
+    drawGrime(ctx, size, rng, 0.6)
   })
 }
 
@@ -74,14 +75,14 @@ export function brushedTexture() {
   return canvasTexture(256, 256, (ctx, size) => {
     const rng = mulberry32(55)
     ctx.fillStyle = '#eee8dc'
-    ctx.fillRect(0, 0, s, size)
+    ctx.fillRect(0, 0, size, size)
     for (let y = 0; y < size; y++) {
       let streakColor = '90,70,40'
       if (rng() < 0.5) {
         streakColor = '255,255,255'
       }
       ctx.fillStyle = `rgba(${streakColor},${rng() * 0.12})`
-      ctx.fillRect(0, y, s, 1)
+      ctx.fillRect(0, y, size, 1)
     }
     for (let index = 0; index < 10; index++) {
       const x = rng() * size
