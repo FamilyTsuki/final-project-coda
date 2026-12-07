@@ -49,7 +49,7 @@ html .footer__copy {
 }
 
 html.has-scene3d:has(.home__level) {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
 }
 
 html.has-scene3d :is(.home__hero, .home__level) {

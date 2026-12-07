@@ -91,11 +91,18 @@ export function createCameraStops({ camera, options, target }) {
       onScroll()
       return
     }
+    let maxScroll = document.documentElement.scrollHeight - window.innerHeight
+    if (maxScroll < 0) {
+      maxScroll = 0
+    }
     stops = [...document.querySelectorAll('[data-camera-stop]')]
       .map((element) => {
         const key = element.dataset.cameraStop
         const rect = element.getBoundingClientRect()
         let scroll = rect.top + window.scrollY + rect.height / 2 - window.innerHeight / 2
+        if (scroll > maxScroll) {
+          scroll = maxScroll
+        }
         if (key === 'surface') {
           scroll = 0
         }
