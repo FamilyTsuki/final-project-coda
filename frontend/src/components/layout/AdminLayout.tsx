@@ -5,9 +5,11 @@ import { TopNav } from './TopNav'
 import { AdminSidebar } from './AdminSidebar'
 import { RequireAuth } from '../guards/RequireAuth'
 import { Footer } from '../Footer'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import '../../assets/css/layout.css'
 
 export function AdminLayout() {
+  useDocumentTitle()
   return (
     <RequireAuth permission="dashboard:access">
       <div className="page page--admin">
