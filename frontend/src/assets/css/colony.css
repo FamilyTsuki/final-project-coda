@@ -493,6 +493,7 @@
 .sulfur-gauge__value {
   margin: var(--space-2) 0 0;
   font-size: 2.4rem;
+  font-weight: 700;
 }
 
 .sulfur-gauge__verdict {
