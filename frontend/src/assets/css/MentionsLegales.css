@@ -181,15 +181,6 @@
   outline-offset: 3px;
 }
 
-/* Information à compléter par l'équipe : bien visible */
-.legal__todo {
-  padding: 0.05rem 0.4rem;
-  background: rgba(224, 112, 92, 0.12);
-  border: 1px dashed #e0705c;
-  color: #f0a090;
-  font-size: 0.85em;
-}
-
 /* ===== TABLETTE ET PC ===== */
 @media (min-width: 600px) {
   .legal__card {
