@@ -57,5 +57,23 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
             break;
         }
 
+        // Enregistre une variation de prix de la Bourse du cuivre dans boutique_historique_prix
+        case "bourse": {
+            if (
+                typeof payload.produitId === "number" &&
+                typeof payload.ancienPrix === "number" &&
+                typeof payload.nouveauPrix === "number"
+            ) {
+                await logPriceChange({
+                    produitId: payload.produitId,
+                    ancienPrix: payload.ancienPrix,
+                    nouveauPrix: payload.nouveauPrix,
+                    ancienStock: typeof payload.ancienStock === "number" ? payload.ancienStock : 0,
+                    nouveauStock: typeof payload.nouveauStock === "number" ? payload.nouveauStock : 0,
+                    userId: user?.id ?? null,
+                });
+            }
+            break;
+        }
     }
 }
