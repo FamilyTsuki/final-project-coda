@@ -1,4 +1,4 @@
-import '../assets/css/MentionsLegales.css'
+nimport '../assets/css/MentionsLegales.css'
 
 // Sommaire : id de la section (pour l'ancre) + titre
 const SECTIONS = [
