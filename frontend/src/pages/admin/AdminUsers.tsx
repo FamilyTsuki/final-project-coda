@@ -28,6 +28,7 @@ export function AdminUsers() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all')
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const [returnFocusId, setReturnFocusId] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
 
   const filtered = useMemo(() => {
@@ -61,6 +62,7 @@ export function AdminUsers() {
       users.setData((previous) => (previous ?? []).filter((entry) => entry.id !== target.id))
       setConfirmDeleteId(null)
       setFeedback({ tone: 'success', text: `Le compte de ${target.pseudo} a été supprimé.` })
+      document.getElementById('contenu-admin')?.focus()
     } catch (caught) {
       setFeedback({ tone: 'error', text: errorMessage(caught) })
     } finally {
@@ -115,8 +117,12 @@ export function AdminUsers() {
               <Button
                 variant="ghost"
                 size="sm"
+                autoFocus
                 disabled={pendingId === row.id}
-                onClick={() => setConfirmDeleteId(null)}
+                onClick={() => {
+                  setConfirmDeleteId(null)
+                  setReturnFocusId(row.id)
+                }}
                 aria-label={`Annuler la suppression de ${row.pseudo}`}
               >
                 Annuler
@@ -124,12 +130,20 @@ export function AdminUsers() {
             </div>
           )
         }
+        let focusBack = false
+        if (returnFocusId === row.id) {
+          focusBack = true
+        }
         return (
           <Button
             variant="danger"
             size="sm"
+            autoFocus={focusBack}
             disabled={pendingId === row.id}
-            onClick={() => setConfirmDeleteId(row.id)}
+            onClick={() => {
+              setReturnFocusId(null)
+              setConfirmDeleteId(row.id)
+            }}
             aria-label={`Supprimer le compte de ${row.pseudo}`}
           >
             Supprimer
