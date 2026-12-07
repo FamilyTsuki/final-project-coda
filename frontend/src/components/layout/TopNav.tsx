@@ -76,13 +76,20 @@ export function TopNav() {
   const { count } = useCart()
   const location = useLocation()
   const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === location.pathname
 
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenOn(null)
+      if (event.key !== 'Escape') {
+        return
+      }
+      setOpenOn(null)
+      if (headerRef.current?.contains(document.activeElement)) {
+        toggleRef.current?.focus()
+      }
     }
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpenOn(null)
@@ -107,6 +114,7 @@ export function TopNav() {
       </Link>
 
       <button
+        ref={toggleRef}
         type="button"
         className="topnav__toggle"
         aria-expanded={open}

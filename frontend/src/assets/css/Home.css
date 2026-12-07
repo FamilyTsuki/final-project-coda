@@ -33,6 +33,10 @@
 }
 
 /* Fond temporaire de la section Comptoir */
+.home__comptoir:focus {
+  outline: none;
+}
+
 .home__comptoir {
   align-items: stretch;
   background: #130d09;

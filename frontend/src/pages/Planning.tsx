@@ -104,7 +104,7 @@ export function Planning() {
               {events.error}
             </StatusMessage>
           )}
-          {events.loading && events.data === null ? (
+          {events.loading && events.data === null && events.error === null ? (
             <GearSpinner label="Lecture des éphémérides…" />
           ) : (
             <MonthCalendar

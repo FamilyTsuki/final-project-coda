@@ -197,7 +197,6 @@
 }
 
 .field__control:focus {
-  outline: none;
   border: 2px solid var(--brass-light);
   padding: 0 calc(var(--space-3) - 1px);
 }
