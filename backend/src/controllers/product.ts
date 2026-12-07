@@ -167,6 +167,7 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
     entiteId: id,
     details: { nom: product.nom, prix: product.prix, stock: product.stock },
   });
+  await logJournal(`Retrait du comptoir : « ${product.nom} » n'est plus disponible.`, req.user?.id);
 
   res.status(204).send();
 };
@@ -216,6 +217,13 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
   const likesCount = await prisma.boutique__like.count({
     where: { produit_id: produitId },
   });
+
+  if (liked && [5, 10, 20].includes(likesCount)) {
+    await logJournal(
+      `Pression populaire : « ${product.nom} » atteint ${likesCount} votes au Comptoir !`,
+      userId,
+    );
+  }
 
   res.status(liked ? 201 : 200).json({
     user_id: userId,
