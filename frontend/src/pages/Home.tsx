@@ -93,7 +93,7 @@ export function Home() {
 
         <div className="home__content">
           <h1 className="home__title">COMPTOIR</h1>
-          <p className="home__subtitle">DES CENDRES</p>
+          <h2 className="home__subtitle">DES CENDRES</h2>
         </div>
 
         <button type="button" className="home__scroll-hint" onClick={scrollToNext}>

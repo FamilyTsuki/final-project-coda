@@ -36,7 +36,7 @@ export function SulfurGauge({ level }: { level: number | null }) {
         <line x1={CENTER.x} y1={CENTER.y} x2={needle.x} y2={needle.y} className="sulfur-gauge__needle" />
         <circle cx={CENTER.x} cy={CENTER.y} r="7" className="sulfur-gauge__hub" />
       </svg>
-      <p className="sulfur-gauge__value">{level === null ? '— %' : `${Math.round(value)} %`}</p>
+      <h1 className="sulfur-gauge__value">{level === null ? '— %' : `${Math.round(value)} %`}</h1>
       <p className="sulfur-gauge__verdict">{level === null ? 'Relevé indisponible' : sulfurVerdict(value)}</p>
     </div>
   )
