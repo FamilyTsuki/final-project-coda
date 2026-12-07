@@ -12,6 +12,7 @@ import {
     createDiscount,
     updateDiscount,
     getPriceHistoryLogs,
+    getOrderStatusLogs,
 } from "../controllers/admin.js"
 
 const router = Router();
@@ -28,5 +29,7 @@ router.get("/discounts", requirePermission("promos:manage"), getAllDiscounts);
 router.post("/discounts", requirePermission("promos:manage"), createDiscount);
 router.patch("/discounts/:id", requirePermission("promos:manage"), updateDiscount);
 router.get("/logs/prix", requirePermission("logs:read"), getPriceHistoryLogs);
+router.get("/logs/commandes", requirePermission("logs:read"), getOrderStatusLogs);
+
 
 export default router;
