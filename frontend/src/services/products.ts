@@ -9,6 +9,7 @@ export type Product = {
   stock: number;
   likesCount: number;
   likedByMe?: boolean;
+  priceTrend: 'up' | 'down' | 'stable';
 };
 
 export type LikeResponse = {

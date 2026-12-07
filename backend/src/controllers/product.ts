@@ -25,21 +25,34 @@ const parseId = (raw: string | string[] | undefined): number | null => {
 // GET /api/products
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
   const userId = req.user?.id;
-
   const products = await prisma.boutique__produits.findMany({
     include: {
       _count: { select: { boutique__like: true } },
       boutique__like: userId ? { where: { user_id: userId }, select: { user_id: true } } : false,
+      boutique__historique_prix: {
+        take: 1,
+        orderBy: [{ date_changement: "desc" }, { id: "desc" }],
+        select: { ancien_prix: true, nouveau_prix: true },
+      },
     },
-    orderBy: { id: "asc" },
+    orderBy: [{ boutique__like: { _count: "desc" } }, { id: "asc" }],
   });
 
-  const formatted = products.map(({ _count, boutique__like, ...products }) => ({
-    ...products,
-    likesCount: _count.boutique__like,
-    likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
-  }));
+  const formatted = products.map(({ _count, boutique__like, boutique__historique_prix, ...product }) => {
+    const latestPriceChange = boutique__historique_prix[0];
+    const priceDifference = latestPriceChange
+      ? latestPriceChange.nouveau_prix - latestPriceChange.ancien_prix
+      : 0;
+    const priceTrend =
+      Math.abs(priceDifference) < 100 ? "stable" : priceDifference > 0 ? "up" : "down";
 
+    return {
+      ...product,
+      likesCount: _count.boutique__like,
+      likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
+      priceTrend,
+    };
+  });
   res.json(formatted);
 };
 
@@ -57,24 +70,7 @@ export const getProduct = async (req: Request, res: Response): Promise<void> => 
     return;
   }
 
-  // Bourse du cuivre 
-  const nouveauPrix = Math.max(product.prix + 1, Math.round(product.prix * 1.01));
-
-  const updated = await prisma.boutique__produits.update({
-    where: { id },
-    data: { prix: nouveauPrix },
-  });
-
-  await logPriceChange({
-    produitId: id,
-    ancienPrix: product.prix,
-    nouveauPrix: updated.prix,
-    ancienStock: product.stock,
-    nouveauStock: updated.stock,
-    userId: req.user?.id ?? null,
-  });
-
-  res.json(updated);
+  res.json(product);
 };
 
 // POST /api/products

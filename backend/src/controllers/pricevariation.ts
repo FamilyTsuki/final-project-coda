@@ -6,21 +6,8 @@ export function calculateStockPriceVariation(
   stockYesterday: number,
   stockToday: number,
 ): number {
-  const difference = stockYesterday - stockToday;
-  let percentage = 0;
-
-  if (difference > 0) {
-    const soldRatio = difference / Math.max(stockYesterday, 1);
-    percentage = 5 + Math.min(10, Math.ceil(soldRatio * 10));
-  } else if (difference < 0) {
-    const restockRatio = -difference / Math.max(stockYesterday, 1);
-    percentage = -(5 + Math.min(10, Math.ceil(restockRatio * 10)));
-  }
-
-  if (stockToday <= 5) percentage = Math.max(percentage, 10);
-  if (stockToday >= 30) percentage = Math.min(percentage, -10);
-
-  const adjustedPrice = price * (1 + percentage / 100);
+  const difference = stockYesterday / Math.max(stockToday, 1);
+  const adjustedPrice = price * difference;
   return Math.max(1, Math.round(adjustedPrice / 100) * 100);
 }
 
