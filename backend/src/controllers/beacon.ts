@@ -92,5 +92,17 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
             }
             break;
         }
+
+        // Enregistre un événement public dans le Journal des survivants (colonie__journal)
+        case "journal": {
+            if (typeof payload.message === "string" && payload.message.trim()) {
+                await logJournal(payload.message.trim(), user?.id ?? null);
+            }
+            break;
+        }
+        default:
+            res.status(400).json({ error: "Catégorie de log inconnue" });
+            return;
     }
-}
+    res.status(204).end();
+}; 
