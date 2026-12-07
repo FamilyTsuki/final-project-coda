@@ -1,10 +1,4 @@
-import type { ReactNode } from 'react'
 import '../assets/css/MentionsLegales.css'
-
-// Repère visible pour les informations que l'équipe doit encore renseigner
-function ToFill({ children }: { children: ReactNode }) {
-  return <span className="legal__todo">{children}</span>
-}
 
 // Sommaire : id de la section (pour l'ancre) + titre
 const SECTIONS = [
@@ -29,7 +23,7 @@ export function MentionsLegales() {
               Mentions légales
             </h1>
             <p className="legal__updated">
-              Dernière mise à jour : <ToFill>JJ/MM/AAAA</ToFill>
+              Dernière mise à jour : <time dateTime="2026-12-07">07/12/2026</time>
             </p>
           </header>
 
@@ -54,27 +48,21 @@ export function MentionsLegales() {
             <dl className="legal__list">
               <div>
                 <dt>Responsable</dt>
-                <dd>
-                  <ToFill>Nom de l'équipe ou des membres</ToFill>
-                </dd>
+                <dd>Alban, Arthur, Cillian, Eliott, Félix, Mahé, Raphaël et Thomas</dd>
               </div>
               <div>
                 <dt>Établissement</dt>
-                <dd>
-                  <ToFill>Nom et adresse de l'école</ToFill>
-                </dd>
+                <dd>École CODA, projet de fin d'année 2026-2027</dd>
               </div>
               <div>
                 <dt>Contact</dt>
                 <dd>
-                  <ToFill>Adresse email de contact</ToFill>
+                  <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>
                 </dd>
               </div>
               <div>
                 <dt>Directeur de la publication</dt>
-                <dd>
-                  <ToFill>Nom du responsable de la publication</ToFill>
-                </dd>
+                <dd>Alban</dd>
               </div>
             </dl>
           </section>
@@ -84,20 +72,12 @@ export function MentionsLegales() {
             <dl className="legal__list">
               <div>
                 <dt>Hébergeur</dt>
-                <dd>
-                  <ToFill>Nom de l'hébergeur</ToFill>
-                </dd>
+                <dd>Serveur personnel d'Alban (auto-hébergement)</dd>
               </div>
               <div>
-                <dt>Adresse</dt>
+                <dt>Contact</dt>
                 <dd>
-                  <ToFill>Adresse postale de l'hébergeur</ToFill>
-                </dd>
-              </div>
-              <div>
-                <dt>Téléphone</dt>
-                <dd>
-                  <ToFill>Numéro de téléphone de l'hébergeur</ToFill>
+                  <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>
                 </dd>
               </div>
             </dl>
@@ -128,18 +108,22 @@ export function MentionsLegales() {
               </li>
             </ul>
             <p>
+              Lorsque vous écrivez au Bureau de poste (formulaire de contact), nous enregistrons
+              votre nom, votre adresse email et votre message, uniquement pour vous répondre.
+            </p>
+            <p>
               Pour la sécurité du site, les connexions sont enregistrées dans un journal
               (adresse IP, navigateur utilisé, date et heure).
             </p>
             <p>
               Ces données servent uniquement à faire fonctionner votre compte et à protéger le
-              site. Elles ne sont ni vendues ni transmises à des tiers. Durée de conservation :{' '}
-              <ToFill>durée à définir</ToFill>.
+              site. Elles ne sont ni vendues ni transmises à des tiers. Elles sont conservées
+              jusqu'à la fin du projet de formation, puis entièrement supprimées.
             </p>
             <p>
               Conformément au RGPD, vous disposez d'un droit d'accès, de rectification,
               d'effacement et d'opposition sur vos données. Pour l'exercer, écrivez à{' '}
-              <ToFill>adresse email de contact</ToFill>. Vous pouvez aussi adresser une
+              <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>. Vous pouvez aussi adresser une
               réclamation à la{' '}
               <a href="https://www.cnil.fr" target="_blank" rel="noreferrer">
                 CNIL
