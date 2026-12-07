@@ -35,15 +35,7 @@ export function SulfurGauge({ level }: { level: number | null }) {
     }
   }, [zone, value])
   return (
-    <div
-      className={`sulfur-gauge sulfur-gauge--${zone}`}
-      role="meter"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={level === null ? undefined : Math.round(value)}
-      aria-valuetext={level === null ? 'Relevé indisponible' : `${Math.round(value)} %, ${sulfurVerdict(value)}`}
-      aria-label="Relevé actuel du taux de soufre"
-    >
+    <div className={`sulfur-gauge sulfur-gauge--${zone}`} {...a11y}>
       <svg viewBox="0 0 200 120" aria-hidden="true">
         <path d={arc(0, SULFUR_WARNING)} className="sulfur-gauge__zone sulfur-gauge__zone--ok" />
         <path d={arc(SULFUR_WARNING, SULFUR_THRESHOLD)} className="sulfur-gauge__zone sulfur-gauge__zone--warn" />
@@ -51,7 +43,7 @@ export function SulfurGauge({ level }: { level: number | null }) {
         <line x1={CENTER.x} y1={CENTER.y} x2={needle.x} y2={needle.y} className="sulfur-gauge__needle" />
         <circle cx={CENTER.x} cy={CENTER.y} r="7" className="sulfur-gauge__hub" />
       </svg>
-      <h1 className="sulfur-gauge__value">{level === null ? '— %' : `${Math.round(value)} %`}</h1>
+      <p className="sulfur-gauge__value">{level === null ? '— %' : `${Math.round(value)} %`}</p>
       <p className="sulfur-gauge__verdict">{level === null ? 'Relevé indisponible' : sulfurVerdict(value)}</p>
     </div>
   )
