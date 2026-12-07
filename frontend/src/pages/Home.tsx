@@ -6,6 +6,7 @@ import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { sendLogBeacon } from '../services/beaconLogger'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -64,7 +65,15 @@ export function Home() {
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
     addItem(item.id)
-      .then(() => setCartMessage(`${item.name} a rejoint votre panier.`))
+      .then(() => {
+        setCartMessage(`${item.name} a rejoint votre panier.`)
+        const nouveauPrix = Math.max(item.price + 1, Math.round(item.price * 1.01))
+        sendLogBeacon('bourse', {
+          produitId: item.id,
+          ancienPrix: item.price,
+          nouveauPrix,
+        })
+      })
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
 
