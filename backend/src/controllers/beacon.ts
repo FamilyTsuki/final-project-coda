@@ -21,4 +21,16 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
     const user = req.user;
     const isStaff = user?.role === ROLES.ADMIN || user?.role === ROLES.EDITEUR;
 
+    switch (category) {
+        case "auth": {
+            const action = typeof payload.action === "string" ? payload.action : "evenement_client";
+            const details = typeof payload.details === "string" ? payload.details : undefined;
+            await logAccess(req, action, user?.id ?? null, {
+                succes: typeof payload.succes === "boolean" ? payload.succes : true,
+                details,
+            });
+            break;
+        }
+
+    }
 }
