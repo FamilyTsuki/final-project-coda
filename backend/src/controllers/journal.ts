@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 
+// ============================================================================
+// CATÉGORISATION DES ENTRÉES DU JOURNAL
+// ============================================================================
+
 export type JournalCategory = "commerce" | "bourse" | "chaudiere" | "alerte" | "colonie";
 
 const CATEGORY_KEYWORDS: { category: JournalCategory; keywords: string[] }[] = [
@@ -14,6 +18,7 @@ const DEFAULT_CATEGORY: JournalCategory = "colonie";
 
 const VALID_CATEGORIES: JournalCategory[] = ["commerce", "bourse", "chaudiere", "alerte", "colonie"];
 
+// Déduit la catégorie d'un message à partir de ses mots-clés
 function inferCategory(message: string): JournalCategory {
   const text = message.toLowerCase();
 
@@ -27,12 +32,18 @@ function inferCategory(message: string): JournalCategory {
   return DEFAULT_CATEGORY;
 }
 
+// Vérifie que la catégorie demandée en query appartient aux valeurs autorisées
 function isValidCategory(value: unknown): value is JournalCategory {
   return typeof value === "string" && VALID_CATEGORIES.includes(value as JournalCategory);
 }
 
+// ============================================================================
+// ÉCRITURE DANS LE JOURNAL
+// ============================================================================
+
 const MAX_MESSAGE_LENGTH = 255;
 
+// Enregistre une nouvelle entrée dans colonie__journal (sans jamais faire échouer l'appelant)
 export async function recordJournalEntry(message: string, userId?: number | null): Promise<void> {
   try {
     await prisma.colonie__journal.create({
@@ -46,7 +57,12 @@ export async function recordJournalEntry(message: string, userId?: number | null
   }
 }
 
+// ============================================================================
+// LECTURE DU JOURNAL PUBLIC
+// ============================================================================
+
 const JOURNAL_LIMIT = 50;
+const JOURNAL_MAX_LIMIT = 100;
 const BATCH_SIZE = 200;
 
 type JournalEntry = {
@@ -54,18 +70,28 @@ type JournalEntry = {
   message: string;
   date_action: string;
   categorie: JournalCategory;
+  comptes__users: { id: number; pseudo: string; role: string } | null;
 };
 
-async function findJournalEntries(categoryFilter: JournalCategory | null): Promise<JournalEntry[]> {
+// Récupère les dernières entrées (avec filtrage par catégorie et limite configurable)
+async function findJournalEntries(
+  categoryFilter: JournalCategory | null,
+  limit: number,
+): Promise<JournalEntry[]> {
   const entries: JournalEntry[] = [];
   let lastId: number | undefined;
 
-  while (entries.length < JOURNAL_LIMIT) {
+  while (entries.length < limit) {
     const rows = await prisma.colonie__journal.findMany({
       orderBy: [{ date_action: "desc" }, { id: "desc" }],
-      take: categoryFilter ? BATCH_SIZE : JOURNAL_LIMIT,
+      take: categoryFilter ? BATCH_SIZE : limit,
       ...(lastId !== undefined && { cursor: { id: lastId }, skip: 1 }),
-      select: { id: true, message: true, date_action: true },
+      select: {
+        id: true,
+        message: true,
+        date_action: true,
+        comptes__users: { select: { id: true, pseudo: true, role: true } },
+      },
     });
 
     for (const row of rows) {
@@ -79,14 +105,15 @@ async function findJournalEntries(categoryFilter: JournalCategory | null): Promi
         message: row.message,
         date_action: row.date_action.toISOString(),
         categorie,
+        comptes__users: row.comptes__users,
       });
 
-      if (entries.length === JOURNAL_LIMIT) {
+      if (entries.length === limit) {
         break;
       }
     }
 
-    const reachedEnd = rows.length < (categoryFilter ? BATCH_SIZE : JOURNAL_LIMIT);
+    const reachedEnd = rows.length < (categoryFilter ? BATCH_SIZE : limit);
     if (!categoryFilter || reachedEnd) {
       break;
     }
@@ -97,18 +124,25 @@ async function findJournalEntries(categoryFilter: JournalCategory | null): Promi
   return entries;
 }
 
+// GET /api/journal?categorie=...&limit=50 — Flux public des dernières actions de la colonie
 export async function getJournal(req: Request, res: Response): Promise<void> {
   const requestedCategory = req.query.categorie;
   const categoryFilter = isValidCategory(requestedCategory) ? requestedCategory : null;
+  const limit = Math.min(Math.max(Number(req.query.limit) || JOURNAL_LIMIT, 1), JOURNAL_MAX_LIMIT);
 
-  const entries = await findJournalEntries(categoryFilter);
+  const entries = await findJournalEntries(categoryFilter, limit);
 
   res.json(entries);
 }
 
+// ============================================================================
+// STATISTIQUES DU JOURNAL
+// ============================================================================
+
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 
+// GET /api/journal/stats — Compteurs publics (transactions du jour, alertes 24h, notes de quart)
 export async function getJournalStats(_req: Request, res: Response): Promise<void> {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
