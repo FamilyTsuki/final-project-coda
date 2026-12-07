@@ -253,6 +253,21 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
   res.json(formatOrder(commande));
 };
 
+// GET /api/orders/:orderId/history
+export const getOrderHistory = async (req: Request, res: Response): Promise<void> => {
+  const commande = await loadAuthorizedOrder(req, res, true);
+  if (!commande) return;
+
+  const history = await prisma.boutique__historique_commandes.findMany({
+    where: { commande_id: commande.id },
+    include: {
+      comptes__users: { select: { id: true, pseudo: true, role: true } },
+    },
+    orderBy: { date_changement: "asc" },
+  });
+  res.json(history);
+}
+
 // POST /api/orders/:orderId/pay
 export const payOrder = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, false);
