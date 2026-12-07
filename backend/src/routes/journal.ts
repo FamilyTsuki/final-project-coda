@@ -6,4 +6,5 @@ const router = Router();
 router.get("/", getJournal);
 router.get("/stats", getJournalStats);
 
+
 export default router;
