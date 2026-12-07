@@ -22,6 +22,7 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
     const isStaff = user?.role === ROLES.ADMIN || user?.role === ROLES.EDITEUR;
 
     switch (category) {
+        // Enregistre un événement d'authentification / session côté client dans comptes__logs_acces
         case "auth": {
             const action = typeof payload.action === "string" ? payload.action : "evenement_client";
             const details = typeof payload.details === "string" ? payload.details : undefined;
@@ -29,6 +30,14 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
                 succes: typeof payload.succes === "boolean" ? payload.succes : true,
                 details,
             });
+            break;
+        }
+
+        // Enregistre un incident de sécurité signalé par le client dans comptes__logs_securite
+        case "securite": {
+            const type = (payload.type as SecurityIncident) || SECURITY_INCIDENTS.ACCES_REFUSE;
+            const details = typeof payload.details === "string" ? payload.details : "signalement client";
+            await logSecurity(req, type, details);
             break;
         }
 
