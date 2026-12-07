@@ -1,5 +1,7 @@
 import { SULFUR_THRESHOLD, SULFUR_WARNING, sulfurVerdict, sulfurZone } from '../../utils/sulfur'
 import '../../assets/css/colony.css'
+import { useEffect, useRef } from 'react'
+import { sendLogBeacon } from '../../services/beaconLogger'
 
 const RADIUS = 80
 const CENTER = { x: 100, y: 100 }
@@ -33,17 +35,43 @@ export function SulfurGauge({ level }: { level: number | null }) {
       'aria-label': 'Relevé actuel du taux de soufre',
     }
   }
+  const wasDangerRef = useRef(false)
+
+  useEffect(() => {
+    if (zone === 'danger' && !wasDangerRef.current) {
+      wasDangerRef.current = true
+      sendLogBeacon('journal', {
+        message: `Alerte Rouge : pic de soufre à ${Math.round(value)} % détecté sur le moniteur !`,
+      })
+    } else if (zone !== 'danger') {
+      wasDangerRef.current = false
+    }
+  }, [zone, value])
   return (
     <div className={`sulfur-gauge sulfur-gauge--${zone}`} {...a11y}>
       <svg viewBox="0 0 200 120" aria-hidden="true">
         <path d={arc(0, SULFUR_WARNING)} className="sulfur-gauge__zone sulfur-gauge__zone--ok" />
-        <path d={arc(SULFUR_WARNING, SULFUR_THRESHOLD)} className="sulfur-gauge__zone sulfur-gauge__zone--warn" />
-        <path d={arc(SULFUR_THRESHOLD, 100)} className="sulfur-gauge__zone sulfur-gauge__zone--danger" />
-        <line x1={CENTER.x} y1={CENTER.y} x2={needle.x} y2={needle.y} className="sulfur-gauge__needle" />
+        <path
+          d={arc(SULFUR_WARNING, SULFUR_THRESHOLD)}
+          className="sulfur-gauge__zone sulfur-gauge__zone--warn"
+        />
+        <path
+          d={arc(SULFUR_THRESHOLD, 100)}
+          className="sulfur-gauge__zone sulfur-gauge__zone--danger"
+        />
+        <line
+          x1={CENTER.x}
+          y1={CENTER.y}
+          x2={needle.x}
+          y2={needle.y}
+          className="sulfur-gauge__needle"
+        />
         <circle cx={CENTER.x} cy={CENTER.y} r="7" className="sulfur-gauge__hub" />
       </svg>
       <p className="sulfur-gauge__value">{level === null ? '— %' : `${Math.round(value)} %`}</p>
-      <p className="sulfur-gauge__verdict">{level === null ? 'Relevé indisponible' : sulfurVerdict(value)}</p>
+      <p className="sulfur-gauge__verdict">
+        {level === null ? 'Relevé indisponible' : sulfurVerdict(value)}
+      </p>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import orderRouter from "./routes/order.js";
 import cookieParser from "cookie-parser";
 import contactRouter from "./routes/contact.js";
 import journalRouter from "./routes/journal.js";
+import beaconRouter from "./routes/beacon.js";
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/api/cart", cartRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/journal", journalRouter);
+app.use("/api/logs", beaconRouter);
 
 // Route 404
 app.use((_req: Request, res: Response) => {
