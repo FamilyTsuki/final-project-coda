@@ -75,5 +75,22 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
             }
             break;
         }
+
+        // Enregistre un changement de statut de commande dans boutique__historique_commandes
+        case "commande": {
+            if (
+                user &&
+                typeof payload.commandeId === "number" &&
+                typeof payload.nouveauStatut === "string"
+            ) {
+                await logOrderStatus({
+                    commandeId: payload.commandeId,
+                    ancienStatut: typeof payload.ancienStatut === "string" ? payload.ancienStatut : null,
+                    nouveauStatut: payload.nouveauStatut,
+                    userId: user.id,
+                });
+            }
+            break;
+        }
     }
 }
