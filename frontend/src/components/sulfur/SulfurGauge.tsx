@@ -1,5 +1,8 @@
 import { SULFUR_THRESHOLD, SULFUR_WARNING, sulfurVerdict, sulfurZone } from '../../utils/sulfur'
 import '../../assets/css/colony.css'
+import { useEffect, useRef } from 'react'
+import { sendLogBeacon } from '../../services/beaconLogger'
+
 
 const RADIUS = 80
 const CENTER = { x: 100, y: 100 }
@@ -19,6 +22,18 @@ export function SulfurGauge({ level }: { level: number | null }) {
   const value = level === null ? 0 : Math.min(Math.max(level, 0), 100)
   const needle = polar(value, RADIUS - 14)
   const zone = level === null ? 'unknown' : sulfurZone(level)
+  const wasDangerRef = useRef(false)
+
+  useEffect(() => {
+    if (zone === 'danger' && !wasDangerRef.current) {
+      wasDangerRef.current = true
+      sendLogBeacon('journal', {
+        message: `Alerte Rouge : pic de soufre à ${Math.round(value)} % détecté sur le moniteur !`,
+      })
+    } else if (zone !== 'danger') {
+      wasDangerRef.current = false
+    }
+  }, [zone, value])
   return (
     <div
       className={`sulfur-gauge sulfur-gauge--${zone}`}
