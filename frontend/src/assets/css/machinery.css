@@ -1,0 +1,168 @@
+.home--machinery {
+  --mach-margin: 200px;
+  --mach-rivet: radial-gradient(
+    circle,
+    var(--brass-light) 0 3px,
+    var(--copper-1) 3.5px 4.5px,
+    transparent 5px
+  );
+
+  position: relative;
+  isolation: isolate;
+
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10px 10px, #24170e 0 3px, transparent 3.5px),
+    linear-gradient(#1c130c 0 2px, transparent 2px),
+    linear-gradient(90deg, #1c130c 0 2px, transparent 2px);
+  background-size:
+    90px 70px,
+    180px 140px,
+    180px 140px;
+}
+
+.home--machinery .home__hero,
+.home--machinery .home__comptoir,
+.home--machinery .comptoir {
+  background: transparent;
+}
+
+.home--machinery .home__section {
+  padding-inline: var(--mach-margin);
+}
+
+.machinery {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.machinery > svg {
+  position: absolute;
+  top: 0;
+}
+
+.machinery__side--left {
+  left: 0;
+}
+
+.machinery__side--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.home--machinery .home__content {
+  max-width: calc(100% - 2rem);
+  margin-top: 14vh;
+  padding: 2.5rem clamp(1.5rem, 5vw, 4.5rem);
+  border: 4px solid var(--brass);
+  border-radius: 4px;
+  background:
+    var(--mach-rivet) left 8px top 8px / 12px 12px no-repeat,
+    var(--mach-rivet) right 8px top 8px / 12px 12px no-repeat,
+    var(--mach-rivet) left 8px bottom 8px / 12px 12px no-repeat,
+    var(--mach-rivet) right 8px bottom 8px / 12px 12px no-repeat,
+    var(--panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.home--machinery .home__scroll-hint {
+  padding: 0.75rem 1.25rem;
+  border: 2px solid var(--copper-frame);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.home--machinery .home__scroll-hint:hover {
+  background: var(--brass-light);
+}
+
+.home--machinery .home__scroll-hint:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.home--machinery .home__comptoir {
+  padding-top: 4.5rem;
+}
+
+.home--machinery .home__walkway {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .home--machinery {
+    --mach-margin: calc(34px + 0.5rem);
+  }
+
+  .home--machinery .comptoir {
+    padding-inline: 0.25rem;
+  }
+
+  .home--machinery .home__content {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .home--machinery .home__title {
+    font-size: clamp(1.6rem, 8vw, 3.5rem);
+    letter-spacing: 0.06em;
+  }
+
+  .home--machinery .home__scroll-hint {
+    font-size: 0.8rem;
+  }
+}
+
+.mach-spin {
+  animation: mach-spin 30s linear infinite;
+}
+
+.mach-flow {
+  stroke-dasharray: 24 70;
+  animation: mach-flow 6s linear infinite;
+}
+
+.mach-reverse {
+  animation-direction: reverse;
+}
+
+.mach-needle {
+  animation: mach-needle 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes mach-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mach-flow {
+  to {
+    stroke-dashoffset: -188;
+  }
+}
+
+@keyframes mach-needle {
+  from {
+    transform: rotate(-120deg);
+  }
+
+  to {
+    transform: rotate(60deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machinery * {
+    animation: none !important;
+  }
+}
