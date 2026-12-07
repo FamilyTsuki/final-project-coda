@@ -24,7 +24,11 @@ function SulfurPill() {
     <Link
       to="/moniteur"
       className={`sulfur-pill sulfur-pill--${zone}`}
-      aria-label={level === null ? 'Taux de soufre indisponible, ouvrir le moniteur' : `Taux de soufre ${text}, ouvrir le moniteur`}
+      aria-label={
+        level === null
+          ? 'Taux de soufre indisponible, ouvrir le moniteur'
+          : `Taux de soufre ${text}, ouvrir le moniteur`
+      }
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
       <span aria-hidden="true">Soufre {text}</span>
@@ -34,7 +38,11 @@ function SulfurPill() {
 
 function CartLink({ count }: { count: number }) {
   return (
-    <Link to="/panier" className="topnav__cart" aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}>
+    <Link
+      to="/panier"
+      className="topnav__cart"
+      aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}
+    >
       <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
       <span className="topnav__cart-label" aria-hidden="true">
         Panier
@@ -92,7 +100,8 @@ export function TopNav() {
       }
     }
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpenOn(null)
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target))
+        setOpenOn(null)
     }
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('pointerdown', onPointerDown)
@@ -106,12 +115,22 @@ export function TopNav() {
 
   return (
     <header className="topnav" ref={headerRef}>
-      <Link to="/" className="topnav__brand" aria-label="Le Comptoir des Cendres, retour à la surface">
+      <Link
+        to="/"
+        className="topnav__brand"
+        aria-label="Le Comptoir des Cendres, retour à la surface"
+      >
         <GearIcon className="topnav__logo" />
         <span className="topnav__brand-text" aria-hidden="true">
           LE COMPTOIR DES CENDRES
         </span>
       </Link>
+
+      <div className="topnav__quick">
+        <SulfurPill />
+        <CartLink count={count} />
+        <UserArea />
+      </div>
 
       <button
         ref={toggleRef}
