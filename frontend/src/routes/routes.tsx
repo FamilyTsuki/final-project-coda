@@ -29,6 +29,7 @@ import {
   AdminOrders,
   AdminDiscounts,
   AdminTelegraphe,
+  AdminReception,
 } from './lazyPages.ts'
 
 export const router = createBrowserRouter([
@@ -136,6 +137,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="chat:access">
             <AdminTelegraphe />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'reception',
+        element: (
+          <RequireAuth permission="reception:read">
+            <AdminReception />
           </RequireAuth>
         ),
       },

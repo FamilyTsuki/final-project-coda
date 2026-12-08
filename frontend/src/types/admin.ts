@@ -48,3 +48,12 @@ export type DiscountInput = {
   pourcentage: number
   date_expiration: string | null
 }
+
+export type ContactMessage = {
+  id: number
+  nom: string
+  email: string
+  sujet: string
+  contenu: string
+  date_envoi: string
+}

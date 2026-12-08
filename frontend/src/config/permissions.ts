@@ -20,6 +20,7 @@ export const PERMISSIONS = {
   'dashboard:access': ['editeur', 'admin'],
   'users:manage': ['admin'],
   'logs:read': ['admin'],
+  'reception:read': ['editeur', 'admin'],
 } as const satisfies Record<string, readonly Role[]>
 
 export type Permission = keyof typeof PERMISSIONS

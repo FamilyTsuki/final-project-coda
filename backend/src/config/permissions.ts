@@ -21,6 +21,7 @@ export const PERMISSIONS = {
     "shifts:write": [UTILISATEUR, EDITEUR, ADMIN],
     "chat:access": [EDITEUR, ADMIN],
     "contact:send": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
+    "reception:read": [EDITEUR, ADMIN],
     "journal:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
 
     //admin & sécure

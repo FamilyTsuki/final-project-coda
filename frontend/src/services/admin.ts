@@ -2,6 +2,7 @@ import { http } from './http'
 import type {
   AdminStats,
   AdminUser,
+  ContactMessage,
   DiscountCode,
   DiscountInput,
   PaginatedOrders,
@@ -47,4 +48,8 @@ export function createDiscount(input: DiscountInput): Promise<DiscountCode> {
 
 export function setDiscountActive(discountId: number, actif: boolean): Promise<DiscountCode> {
   return http.patch<DiscountCode>(`/admin/discounts/${discountId}`, { actif })
+}
+
+export function fetchContactMessages(signal?: AbortSignal): Promise<ContactMessage[]> {
+  return http.get<ContactMessage[]>('/contact', undefined, signal)
 }
