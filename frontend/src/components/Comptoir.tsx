@@ -1,6 +1,7 @@
 import '../assets/css/Comptoir.css'
 import likeIcon from '../assets/images/like-steampunk.png'
 import { useMemo, useState } from 'react'
+import { PlateSelect, type PlateOption } from './ui/PlateSelect'
 
 export interface CatalogItem {
   id: number
@@ -27,6 +28,13 @@ function trendLabel(trend: number) {
 
 type SortOption = 'default' | 'likes' | 'price-asc' | 'price-desc'
 
+const SORT_OPTIONS: PlateOption[] = [
+  { value: 'default', label: 'Par défaut' },
+  { value: 'likes', label: 'Les plus likés' },
+  { value: 'price-asc', label: 'Prix croissant' },
+  { value: 'price-desc', label: 'Prix décroissant' },
+]
+
 export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   const [sortBy, setSortBy] = useState<SortOption>('default')
 
@@ -51,22 +59,17 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       */}
       <div className="comptoir__decor" aria-hidden="true" />
 
-      <h2 className="comptoir__title">LE COMPTOIR</h2>
+      <h2 className="comptoir__title">Le Comptoir</h2>
 
-      <div className='comptoir_toolbar'>
-        <label htmlFor='comptoir-sort' className='comptoir_sort-label'></label>
-        <select
-          id="comptoir-sort"
-          className='comptoir__sort-select'
+      <div className="comptoir_toolbar">
+        <PlateSelect
+          label="Trier par"
+          options={SORT_OPTIONS}
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as SortOption)}
-          aria-label="Trier les produits du comptoir">
-
-          <option value="default">Par défaut</option>
-          <option value="likes">Les plus likés</option>
-          <option value="price-asc">Prix croissant</option>
-          <option value="price-desc">Prix décroissant</option>
-        </select>
+          onChange={(choice) => setSortBy(choice as SortOption)}
+          labelClassName="comptoir_sort-label"
+          buttonClassName="comptoir__sort-select"
+        />
       </div>
 
       {/* Une carte par produit */}
@@ -75,14 +78,10 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
           const trend = trendLabel(item.trend)
           return (
             <li key={item.id} className="comptoir__card">
-              {item.image && (
-                <img className="comptoir__image" src={item.image} alt="" />
-              )}
+              {item.image && <img className="comptoir__image" src={item.image} alt="" />}
 
               <h3 className="comptoir__name">{item.name}</h3>
-              {item.description && (
-                <p className="comptoir__description">{item.description}</p>
-              )}
+              {item.description && <p className="comptoir__description">{item.description}</p>}
 
               <div className="comptoir__price-row">
                 <span className="comptoir__price">
@@ -103,7 +102,9 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
                   aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
                 >
                   <span aria-hidden="true">
-                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" /></span>{''}
+                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
+                  </span>
+                  {''}
                   <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button

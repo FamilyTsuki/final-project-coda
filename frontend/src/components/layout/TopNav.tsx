@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
 import { hasPermission, roleLabel } from '../../config/permissions'
 import { MAIN_NAV } from '../../config/navigation'
@@ -24,7 +25,11 @@ function SulfurPill() {
     <Link
       to="/moniteur"
       className={`sulfur-pill sulfur-pill--${zone}`}
-      aria-label={level === null ? 'Taux de soufre indisponible, ouvrir le moniteur' : `Taux de soufre ${text}, ouvrir le moniteur`}
+      aria-label={
+        level === null
+          ? 'Taux de soufre indisponible, ouvrir le moniteur'
+          : `Taux de soufre ${text}, ouvrir le moniteur`
+      }
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
       <span aria-hidden="true">Soufre {text}</span>
@@ -34,7 +39,11 @@ function SulfurPill() {
 
 function CartLink({ count }: { count: number }) {
   return (
-    <Link to="/panier" className="topnav__cart" aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}>
+    <Link
+      to="/panier"
+      className="topnav__cart"
+      aria-label={`Panier, ${count} article${count > 1 ? 's' : ''}`}
+    >
       <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
       <span className="topnav__cart-label" aria-hidden="true">
         Panier
@@ -72,8 +81,33 @@ function UserArea() {
   )
 }
 
+function MotionToggle({ reduced, onToggle }: { reduced: boolean; onToggle: () => void }) {
+  let label = 'Mettre en pause les animations'
+  let iconClass = 'fa-solid fa-pause'
+  if (reduced) {
+    label = 'Réactiver les animations'
+    iconClass = 'fa-solid fa-play'
+  }
+  return (
+    <button
+      type="button"
+      className="topnav__motion"
+      aria-pressed={reduced}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+    >
+      <i className={iconClass} aria-hidden="true" />
+      <span className="topnav__motion-label" aria-hidden="true">
+        {label}
+      </span>
+    </button>
+  )
+}
+
 export function TopNav() {
   const { count } = useCart()
+  const { reduced: reducedMotion, toggle: toggleReducedMotion } = useReducedMotion()
   const location = useLocation()
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -92,7 +126,8 @@ export function TopNav() {
       }
     }
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpenOn(null)
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target))
+        setOpenOn(null)
     }
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('pointerdown', onPointerDown)
@@ -106,12 +141,23 @@ export function TopNav() {
 
   return (
     <header className="topnav" ref={headerRef}>
-      <Link to="/" className="topnav__brand" aria-label="Le Comptoir des Cendres, retour à la surface">
+      <Link
+        to="/"
+        className="topnav__brand"
+        aria-label="Le Comptoir des Cendres, retour à la surface"
+      >
         <GearIcon className="topnav__logo" />
         <span className="topnav__brand-text" aria-hidden="true">
           LE COMPTOIR DES CENDRES
         </span>
       </Link>
+
+      <div className="topnav__quick">
+        <SulfurPill />
+        <CartLink count={count} />
+        <UserArea />
+        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
+      </div>
 
       <button
         ref={toggleRef}
@@ -164,6 +210,7 @@ export function TopNav() {
           <SulfurPill />
           <CartLink count={count} />
           <UserArea />
+          <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         </div>
       </div>
     </header>
