@@ -9,7 +9,7 @@ export const INVENTORY_MOTIFS = {
 
 //kit de départ
 const STARTER_KIT_ITEMS: { nom: string; quantite: number }[] = [
-   { nom: "Bidon d'huile de rouage", quantite: 1 },
+   { nom: "Bidon d'huile de rouage « Multi-Usage »", quantite: 1 },
    { nom: "Café torréfié aux racines de chicorée", quantite: 2 },
    { nom: "Sifflet d'alerte à double tonalité", quantite: 1 },
 ];
