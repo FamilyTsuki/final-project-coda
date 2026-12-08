@@ -14,7 +14,6 @@ const SECTIONS = [
 export function MentionsLegales() {
   return (
     <div className="legal">
-
       <div className="legal__main">
         <article className="legal__card" aria-labelledby="legal-title">
           <header className="legal__header">
@@ -57,7 +56,13 @@ export function MentionsLegales() {
               <div>
                 <dt>Contact</dt>
                 <dd>
+<<<<<<< HEAD
                   <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>
+=======
+                  <a href="mailto:pourpre.cendres.vapeur@gmail.com">
+                    pourpre.cendres.vapeur@gmail.com
+                  </a>
+>>>>>>> bb17ffa572f70415c79854024186bd2b09998ed0
                 </dd>
               </div>
               <div>
@@ -77,7 +82,13 @@ export function MentionsLegales() {
               <div>
                 <dt>Contact</dt>
                 <dd>
+<<<<<<< HEAD
                   <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>
+=======
+                  <a href="mailto:pourpre.cendres.vapeur@gmail.com">
+                    pourpre.cendres.vapeur@gmail.com
+                  </a>
+>>>>>>> bb17ffa572f70415c79854024186bd2b09998ed0
                 </dd>
               </div>
             </dl>
@@ -87,8 +98,8 @@ export function MentionsLegales() {
             <h2>Propriété intellectuelle</h2>
             <p>
               L'ensemble des contenus du site (textes, visuels, logos, univers « Comptoir des
-              Cendres ») est la propriété de leurs auteurs. Toute reproduction, totale ou
-              partielle, sans autorisation préalable est interdite.
+              Cendres ») est la propriété de leurs auteurs. Toute reproduction, totale ou partielle,
+              sans autorisation préalable est interdite.
             </p>
             <p>
               Les icônes proviennent de <strong>Font Awesome Free</strong>, sous licence CC BY 4.0
@@ -110,6 +121,7 @@ export function MentionsLegales() {
             <p>
               Lorsque vous écrivez au Bureau de poste (formulaire de contact), nous enregistrons
               votre nom, votre adresse email et votre message, uniquement pour vous répondre.
+<<<<<<< HEAD
             </p>
             <p>
               Pour la sécurité du site, les connexions sont enregistrées dans un journal
@@ -125,6 +137,23 @@ export function MentionsLegales() {
               d'effacement et d'opposition sur vos données. Pour l'exercer, écrivez à{' '}
               <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>. Vous pouvez aussi adresser une
               réclamation à la{' '}
+=======
+            </p>
+            <p>
+              Pour la sécurité du site, les connexions sont enregistrées dans un journal (adresse
+              IP, navigateur utilisé, date et heure).
+            </p>
+            <p>
+              Ces données servent uniquement à faire fonctionner votre compte et à protéger le site.
+              Elles ne sont ni vendues ni transmises à des tiers. Elles sont conservées jusqu'à la
+              fin du projet de formation, puis entièrement supprimées.
+            </p>
+            <p>
+              Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement
+              et d'opposition sur vos données. Pour l'exercer, écrivez à{' '}
+              <a href="mailto:pourpre.cendres.vapeur@gmail.com">pourpre.cendres.vapeur@gmail.com</a>
+              . Vous pouvez aussi adresser une réclamation à la{' '}
+>>>>>>> bb17ffa572f70415c79854024186bd2b09998ed0
               <a href="https://www.cnil.fr" target="_blank" rel="noreferrer">
                 CNIL
               </a>
@@ -139,17 +168,17 @@ export function MentionsLegales() {
               connectez. Il sert uniquement à vous garder connecté et expire au bout d'une heure.
             </p>
             <p>
-              Ce cookie est <strong>strictement nécessaire</strong> au fonctionnement du site :
-              il n'est pas utilisé pour de la publicité ni pour des statistiques, et ne demande
-              donc pas votre consentement.
+              Ce cookie est <strong>strictement nécessaire</strong> au fonctionnement du site : il
+              n'est pas utilisé pour de la publicité ni pour des statistiques, et ne demande donc
+              pas votre consentement.
             </p>
           </section>
 
           <section className="legal__section" id="responsabilite">
             <h2>Responsabilité</h2>
             <p>
-              Comptoir des Cendres est un projet pédagogique : les produits présentés et la
-              monnaie utilisée (les jetons) sont fictifs. Aucune vente réelle n'est effectuée.
+              Comptoir des Cendres est un projet pédagogique : les produits présentés et la monnaie
+              utilisée (les jetons) sont fictifs. Aucune vente réelle n'est effectuée.
             </p>
             <p>
               L'éditeur s'efforce de fournir des informations exactes, mais ne peut garantir
@@ -160,13 +189,12 @@ export function MentionsLegales() {
           <section className="legal__section" id="droit">
             <h2>Droit applicable</h2>
             <p>
-              Les présentes mentions légales sont soumises au droit français. En cas de litige,
-              les tribunaux français sont seuls compétents.
+              Les présentes mentions légales sont soumises au droit français. En cas de litige, les
+              tribunaux français sont seuls compétents.
             </p>
           </section>
         </article>
       </div>
-
     </div>
   )
 }
