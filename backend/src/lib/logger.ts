@@ -58,6 +58,7 @@ export const LOG_ENTITIES = {
   CODE_PROMO: "code_promo",
   COMMANDE: "commande",
   EVENEMENT: "evenement",
+  MESSAGE_CHAT: "message_chat",
 } as const;
 export type LogEntity = (typeof LOG_ENTITIES)[keyof typeof LOG_ENTITIES];
 
@@ -160,14 +161,17 @@ export async function logAdminAction(
   );
 }
 
-/** Bourse du cuivre : enregistre une variation de prix (ignorée si le prix ne change pas). */
+/** Bourse du cuivre : ignore les prix identiques sauf pour les changements de stock. */
 export async function logPriceChange(params: {
   produitId: number;
   ancienPrix: number;
   nouveauPrix: number;
+  ancienStock: number;
+  nouveauStock: number;
   userId?: number | null; // null = variation automatique (système / visiteur)
+  logUnchanged?: boolean;
 }): Promise<void> {
-  if (params.ancienPrix === params.nouveauPrix) return;
+  if (params.ancienPrix === params.nouveauPrix && !params.logUnchanged) return;
 
   await safeLog("historique prix", () =>
     prisma.boutique__historique_prix.create({
@@ -175,6 +179,8 @@ export async function logPriceChange(params: {
         produit_id: params.produitId,
         ancien_prix: params.ancienPrix,
         nouveau_prix: params.nouveauPrix,
+        ancien_stock: params.ancienStock,
+        nouveau_stock: params.nouveauStock,
         user_id: params.userId ?? null,
       },
     }),

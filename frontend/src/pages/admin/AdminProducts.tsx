@@ -13,6 +13,7 @@ import { PriceTrend } from '../../components/ui/PriceTrend'
 import { StatusMessage } from '../../components/ui/StatusMessage'
 import { ProductEditor } from '../../components/admin/ProductEditor'
 import '../../assets/css/admin.css'
+import { sendLogBeacon } from '../../services/beaconLogger'
 
 const LOW_STOCK = 10
 
@@ -62,10 +63,22 @@ export function AdminProducts() {
       const saved = await updateProduct(editor.product.id, input)
       replaceProducts((products) => products.map((entry) => (entry.id === saved.id ? { ...entry, ...saved } : entry)))
       setFeedback(`« ${saved.nom} » a été mis à jour.`)
+      sendLogBeacon('audit', {
+        action: 'MODIFICATION',
+        entite: 'produit',
+        entiteId: saved.id,
+        details: { source: 'admin-ui', nom: saved.nom },
+      })
     } else {
       const saved = await createProduct(input)
       replaceProducts((products) => [...products, saved])
       setFeedback(`« ${saved.nom} » a rejoint le catalogue.`)
+      sendLogBeacon('audit', {
+        action: 'CREATION',
+        entite: 'produit',
+        entiteId: saved.id,
+        details: { source: 'admin-ui', nom: saved.nom },
+      })
     }
     closeEditor()
   }
@@ -74,6 +87,12 @@ export function AdminProducts() {
     await deleteProduct(product.id)
     replaceProducts((products) => products.filter((entry) => entry.id !== product.id))
     setFeedback(`« ${product.nom} » a été retiré du catalogue.`)
+    sendLogBeacon('audit', {
+      action: 'SUPPRESSION',
+      entite: 'produit',
+      entiteId: product.id,
+      details: { source: 'admin-ui', nom: product.nom },
+    })
     closeEditor()
   }
 

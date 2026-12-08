@@ -42,7 +42,15 @@ export function ProductEditor({ product, categories, onSave, onDelete, onClose }
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
+    const opener = document.activeElement
     headingRef.current?.focus()
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus()
+        return
+      }
+      document.getElementById('contenu-admin')?.focus()
+    }
   }, [])
 
   useEffect(() => {

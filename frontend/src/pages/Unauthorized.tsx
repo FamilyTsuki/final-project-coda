@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext'
 import { ButtonLink } from '../components/ui/Button'
 import type { AccessDeniedState } from '../components/guards/RequireAuth'
 import '../assets/css/colony.css'
+import { useEffect } from 'react'
+import { sendLogBeacon } from '../services/beaconLogger'
 
 function isAccessDeniedState(value: unknown): value is AccessDeniedState {
   return typeof value === 'object' && value !== null && 'reason' in value && 'from' in value
@@ -13,6 +15,14 @@ export function Unauthorized() {
   const location = useLocation()
   const state: unknown = location.state
   const forbidden = isAccessDeniedState(state) ? state.reason === 'forbidden' : user !== null
+  const fromPath = isAccessDeniedState(state) ? state.from : location.pathname
+
+  useEffect(() => {
+    sendLogBeacon('securite', {
+      type: forbidden ? 'ACCES_REFUSE' : 'NON_AUTHENTIFIE',
+      details: `Accès refusé sur la route front ${fromPath}`,
+    })
+  }, [forbidden, fromPath])
 
   return (
     <section className="error-page" aria-labelledby="unauthorized-title">

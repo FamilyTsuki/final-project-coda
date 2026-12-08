@@ -1,0 +1,793 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 5454" width="390" height="5454">
+<title>Maquette A mobile — 1. Rails fins</title>
+<desc>Les colonnes de A deviennent deux rails de 34 px : un tuyau de cuivre et un de laiton avec flux lumineux, engrenages à demi cachés par le bord, petits manomètres, vannes et voyants. Chaque carte est branchée au rail par un piquage.</desc>
+
+<style>
+  .spin { animation: spin 30s linear infinite; }
+  .spin-rev { animation: spin 30s linear infinite reverse; }
+  .needle { animation: needle 3.5s ease-in-out infinite alternate; }
+  .valve { animation: valve 9s ease-in-out infinite alternate; }
+  .flow { animation: flow 3s linear infinite; }
+  .flow-up { animation: flow 3s linear infinite reverse; }
+  .chain { animation: chain 4s linear infinite; }
+  .blink { animation: blink 2.4s steps(1) infinite; }
+  .flicker { animation: flicker 7s steps(1) infinite; }
+  .glow { animation: glow 4s ease-in-out infinite alternate; }
+  .steam { opacity: 0; transform-box: fill-box; transform-origin: center; animation: steam 7s ease-out infinite; }
+  .piston { animation: piston 4s ease-in-out infinite; }
+  .capsule-down { animation: down 9s linear infinite; }
+  .bucket-up { animation: up 12s linear infinite; }
+  .level { transform-box: fill-box; transform-origin: bottom; animation: level 8s ease-in-out infinite alternate; }
+  .tread { animation: tread 1.2s linear infinite; }
+  .sway { animation: sway 5s ease-in-out infinite alternate; }
+  .d1 { animation-delay: -1.2s; } .d2 { animation-delay: -2.5s; } .d3 { animation-delay: -3.7s; }
+  .d4 { animation-delay: -5s; } .d5 { animation-delay: -6.1s; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes needle { from { transform: rotate(-120deg); } to { transform: rotate(60deg); } }
+  @keyframes valve { from { transform: rotate(0deg); } to { transform: rotate(200deg); } }
+  @keyframes flow { to { stroke-dashoffset: -188; } }
+  @keyframes chain { to { stroke-dashoffset: -80; } }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: .2; } }
+  @keyframes flicker { 0% { opacity: 1; } 61% { opacity: .5; } 63% { opacity: 1; } 88% { opacity: .7; } 90% { opacity: 1; } }
+  @keyframes glow { from { opacity: .45; } to { opacity: 1; } }
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(0) scale(.3); }
+    15% { opacity: .5; }
+    100% { opacity: 0; transform: translateY(-170px) scale(2.2); }
+  }
+  @keyframes piston { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-38px); } }
+  @keyframes down { from { transform: translateY(-200px); } to { transform: translateY(3100px); } }
+  @keyframes up { from { transform: translateY(0); } to { transform: translateY(-320px); } }
+  @keyframes level { from { transform: scaleY(.3); } to { transform: scaleY(.95); } }
+  @keyframes tread { to { stroke-dashoffset: -40; } }
+  @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+    .steam { opacity: .3; }
+  }
+</style>
+
+
+<defs>
+  <linearGradient id="copper-v" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4a2410"/><stop offset=".4" stop-color="#b8733a"/>
+    <stop offset=".6" stop-color="#e9a66a"/><stop offset="1" stop-color="#4a2410"/>
+  </linearGradient>
+  <linearGradient id="copper-h" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e9a66a"/><stop offset=".45" stop-color="#b8733a"/><stop offset="1" stop-color="#4a2410"/>
+  </linearGradient>
+  <linearGradient id="brass-v" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5a4214"/><stop offset=".45" stop-color="#c9a03a"/>
+    <stop offset=".6" stop-color="#f6d98b"/><stop offset="1" stop-color="#5a4214"/>
+  </linearGradient>
+  <linearGradient id="brass-h" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f6d98b"/><stop offset=".5" stop-color="#c9a03a"/><stop offset="1" stop-color="#5a4214"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6d98b"/><stop offset=".5" stop-color="#c9a03a"/><stop offset="1" stop-color="#7a5a1c"/>
+  </linearGradient>
+  <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b8733a"/><stop offset=".5" stop-color="#9a5e2e"/><stop offset="1" stop-color="#6e3a18"/>
+  </linearGradient>
+  <radialGradient id="face" cx=".45" cy=".4" r=".6">
+    <stop offset="0" stop-color="#fbf2dc"/><stop offset="1" stop-color="#d9c4a0"/>
+  </radialGradient>
+  <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffcf7d" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7d" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffcf7d" stop-opacity=".2"/><stop offset="1" stop-color="#ffcf7d" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#cfe9ef" stop-opacity=".25"/><stop offset=".3" stop-color="#cfe9ef" stop-opacity=".05"/>
+    <stop offset="1" stop-color="#cfe9ef" stop-opacity=".18"/>
+  </linearGradient>
+  <pattern id="rivets" width="180" height="140" patternUnits="userSpaceOnUse">
+    <rect x="1" y="1" width="178" height="138" fill="none" stroke="#2e1e13" stroke-width="2"/>
+    <g fill="#3d2818"><circle cx="10" cy="10" r="3"/><circle cx="90" cy="10" r="3"/><circle cx="170" cy="10" r="3"/>
+    <circle cx="10" cy="130" r="3"/><circle cx="90" cy="130" r="3"/><circle cx="170" cy="130" r="3"/></g>
+  </pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#9a5e2e" stroke-width="1" stroke-opacity=".45"/>
+  </pattern>
+  <pattern id="hazard" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="14" height="28" fill="#d8a32e"/><rect x="14" width="14" height="28" fill="#1a1006"/>
+  </pattern>
+</defs>
+
+<rect width="390" height="5454" fill="#120c08"/>
+<rect y="56" width="390" height="5258" fill="url(#rivets)" opacity=".22"/>
+<rect x="0" y="56" width="34" height="5258" fill="#0d0805"/>
+<rect x="32" y="56" width="2" height="5258" fill="url(#brass-v)" opacity=".7"/>
+<g transform="translate(0 420)"><g class="spin" style="animation-duration:22s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 980)"><g class="spin-rev" style="animation-duration:28s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 1540)"><g class="spin" style="animation-duration:34s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 2100)"><g class="spin-rev" style="animation-duration:22s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 2660)"><g class="spin" style="animation-duration:28s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 3220)"><g class="spin-rev" style="animation-duration:34s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 3780)"><g class="spin" style="animation-duration:22s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 4340)"><g class="spin-rev" style="animation-duration:28s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 4900)"><g class="spin" style="animation-duration:34s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<rect x="5.0" y="56" width="14" height="5258" fill="url(#copper-v)"/>
+<rect x="-1.0" y="136" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="516" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="896" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="1276" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="1656" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2036" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2416" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2796" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3176" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3556" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3936" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="4316" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="4696" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="5076" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<line class="flow " x1="12" y1="56" x2="12" y2="5314" stroke="#ffbf66" stroke-opacity=".5" stroke-width="3.9" stroke-linecap="round" stroke-dasharray="24 70"/>
+<rect x="22.0" y="56" width="8" height="5258" fill="url(#brass-v)"/>
+<rect x="16.0" y="136" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="656" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="1176" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="1696" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="2216" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="2736" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="3256" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="3776" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="4296" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="4816" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<line class="flow-up d2" x1="26" y1="56" x2="26" y2="5314" stroke="#ffbf66" stroke-opacity=".5" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="24 70"/>
+<g transform="translate(20 760)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d1" style="animation-duration:3s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 1190)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="1620" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d3" cx="20" cy="1620" r="8" fill="#7fc06a"/>
+<g transform="translate(20 2050)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d4" style="animation-duration:6s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 2480)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="2910" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d1" cx="20" cy="2910" r="8" fill="#7fc06a"/>
+<g transform="translate(20 3340)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d2" style="animation-duration:5s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 3770)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="4200" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d4" cx="20" cy="4200" r="8" fill="#7fc06a"/>
+<g transform="translate(20 4630)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d5" style="animation-duration:4s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 5060)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<g transform="translate(390 0) scale(-1 1)"><rect x="0" y="56" width="34" height="5258" fill="#0d0805"/>
+<rect x="32" y="56" width="2" height="5258" fill="url(#brass-v)" opacity=".7"/>
+<g transform="translate(0 680)"><g class="spin" style="animation-duration:22s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 1240)"><g class="spin-rev" style="animation-duration:28s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 1800)"><g class="spin" style="animation-duration:34s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 2360)"><g class="spin-rev" style="animation-duration:22s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 2920)"><g class="spin" style="animation-duration:28s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 3480)"><g class="spin-rev" style="animation-duration:34s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 4040)"><g class="spin" style="animation-duration:22s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 4600)"><g class="spin-rev" style="animation-duration:28s">
+  <circle r="40" fill="none" stroke="url(#brass)" stroke-width="9.6" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="36.0" fill="url(#brass)"/>
+  <circle r="26.4" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="5.2">
+    <line x1="-26.4" y1="0" x2="26.4" y2="0"/>
+    <line x1="-13.2" y1="-22.8" x2="13.2" y2="22.8"/>
+    <line x1="-13.2" y1="22.8" x2="13.2" y2="-22.8"/>
+  </g>
+  <circle r="8.8" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.8" fill="#1c120b"/>
+</g></g>
+<g transform="translate(0 5160)"><g class="spin" style="animation-duration:34s">
+  <circle r="30" fill="none" stroke="url(#copper)" stroke-width="7.2" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="27.0" fill="url(#copper)"/>
+  <circle r="19.8" fill="#1c120b"/>
+  <g stroke="url(#copper)" stroke-width="3.9">
+    <line x1="-19.8" y1="0" x2="19.8" y2="0"/>
+    <line x1="-9.9" y1="-17.1" x2="9.9" y2="17.1"/>
+    <line x1="-9.9" y1="17.1" x2="9.9" y2="-17.1"/>
+  </g>
+  <circle r="6.6" fill="url(#copper)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="2.1" fill="#1c120b"/>
+</g></g>
+<rect x="5.0" y="56" width="14" height="5258" fill="url(#copper-v)"/>
+<rect x="-1.0" y="136" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="516" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="896" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="1276" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="1656" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2036" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2416" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="2796" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3176" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3556" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="3936" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="4316" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="4696" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="-1.0" y="5076" width="26" height="12" rx="2" fill="url(#brass-h)"/>
+<line class="flow " x1="12" y1="56" x2="12" y2="5314" stroke="#ffbf66" stroke-opacity=".5" stroke-width="3.9" stroke-linecap="round" stroke-dasharray="24 70"/>
+<rect x="22.0" y="56" width="8" height="5258" fill="url(#brass-v)"/>
+<rect x="16.0" y="136" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="656" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="1176" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="1696" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="2216" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="2736" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="3256" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="3776" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="4296" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<rect x="16.0" y="4816" width="20" height="12" rx="2" fill="url(#brass-h)"/>
+<line class="flow-up d2" x1="26" y1="56" x2="26" y2="5314" stroke="#ffbf66" stroke-opacity=".5" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="24 70"/>
+<g transform="translate(20 1020)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d1" style="animation-duration:3s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 1450)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="1880" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d3" cx="20" cy="1880" r="8" fill="#7fc06a"/>
+<g transform="translate(20 2310)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d4" style="animation-duration:6s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 2740)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="3170" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d1" cx="20" cy="3170" r="8" fill="#7fc06a"/>
+<g transform="translate(20 3600)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d2" style="animation-duration:5s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<g transform="translate(20 4030)"><g class="valve">
+  <circle r="10" fill="none" stroke="#b3261e" stroke-width="6"/>
+  <path d="M-10 0 H10 M0 -10 V10 M-7.0 -7.0 L7.0 7.0 M-7.0 7.0 L7.0 -7.0" stroke="#b3261e" stroke-width="4"/>
+  <circle r="7" fill="url(#brass)"/></g></g>
+<circle cx="20" cy="4460" r="13" fill="#2a1410" stroke="url(#brass)" stroke-width="4"/><circle class="blink d4" cx="20" cy="4460" r="8" fill="#7fc06a"/>
+<g transform="translate(20 4890)">
+  <circle r="19" fill="url(#brass)"/><circle r="11" fill="url(#face)"/>
+  <circle r="5" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-2.1 2.1 A3 3 0 0 1 -3.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle d5" style="animation-duration:4s"><path d="M0 0 L-3 -4 L0 -5 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g></g>
+<rect x="30" y="1094.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="1090.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="1458.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="1454.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="30" y="1822.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="1818.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="2186.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="2182.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="30" y="2550.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="2546.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="2914.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="2910.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="30" y="3278.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="3274.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="3642.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="3638.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="30" y="4006.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="4002.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="4370.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="4366.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="30" y="4734.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="42" y="4730.0" width="4" height="20" fill="url(#brass-v)"/>
+<rect x="344" y="5098.0" width="16" height="12" fill="url(#copper-h)"/>
+<rect x="344" y="5094.0" width="4" height="20" fill="url(#brass-v)"/>
+<circle class="steam d1" cx="26" cy="1600" r="16" fill="#f3e7cc"/><circle class="steam d2" cx="32" cy="1600" r="14" fill="#f3e7cc"/><circle class="steam d3" cx="26" cy="1600" r="12" fill="#f3e7cc"/><circle class="steam d1" cx="364" cy="2700" r="16" fill="#f3e7cc"/><circle class="steam d2" cx="370" cy="2700" r="14" fill="#f3e7cc"/><circle class="steam d3" cx="364" cy="2700" r="12" fill="#f3e7cc"/><circle class="steam d1" cx="26" cy="3900" r="16" fill="#f3e7cc"/><circle class="steam d2" cx="32" cy="3900" r="14" fill="#f3e7cc"/><circle class="steam d3" cx="26" cy="3900" r="12" fill="#f3e7cc"/>
+<g>
+  <line x1="86" y1="56" x2="86" y2="88" stroke="#3a2616" stroke-width="3"/>
+<circle class="flicker d1" cx="86" cy="112" r="70" fill="url(#lamp)"/>
+<path d="M68 88 H104 L108 100 H64 Z" fill="url(#brass)"/>
+<circle class="flicker d1" cx="86" cy="116" r="12" fill="#ffe2a0"/>
+<path d="M70 100 C62 126 72 140 86 142 C100 140 110 126 102 100 M86 100 V142" fill="none" stroke="#c9a03a" stroke-width="2.5"/>
+  <line x1="304" y1="56" x2="304" y2="88" stroke="#3a2616" stroke-width="3"/>
+<circle class="flicker d3" cx="304" cy="112" r="70" fill="url(#lamp)"/>
+<path d="M286 88 H322 L326 100 H282 Z" fill="url(#brass)"/>
+<circle class="flicker d3" cx="304" cy="116" r="12" fill="#ffe2a0"/>
+<path d="M288 100 C280 126 290 140 304 142 C318 140 328 126 320 100 M304 100 V142" fill="none" stroke="#c9a03a" stroke-width="2.5"/>
+  <rect x="52" y="170" width="286" height="150" rx="5" fill="#140e09" stroke="url(#brass)" stroke-width="3"/>
+  <rect x="60" y="178" width="270" height="134" rx="2" fill="none" stroke="#9a5e2e" stroke-width="1.2"/>
+  <g fill="url(#brass)"><circle cx="63" cy="181" r="3.5"/><circle cx="327" cy="181" r="3.5"/>
+  <circle cx="63" cy="309" r="3.5"/><circle cx="327" cy="309" r="3.5"/></g>
+  <text x="195.0" y="252" text-anchor="middle" fill="#ffe2b0" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="38" letter-spacing="3">COMPTOIR</text>
+  <text x="195.0" y="290" text-anchor="middle" fill="#ffe2b0" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="14" letter-spacing="4">DES CENDRES</text>
+  <rect x="45.0" y="596" width="300" height="38" rx="19" fill="#f3e7cc"/>
+  <text x="195.0" y="620" text-anchor="middle" fill="#4a2a1a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">Faites défiler pour descendre ↓</text>
+</g>
+<rect x="0" y="687.0" width="390" height="26" fill="url(#copper-h)"/>
+<rect x="60" y="681.0" width="12" height="38" rx="2" fill="url(#brass-v)"/>
+<rect x="300" y="681.0" width="12" height="38" rx="2" fill="url(#brass-v)"/>
+<line class="flow" x1="0" y1="700" x2="390" y2="700" stroke="#ffbf66" stroke-opacity=".45" stroke-width="7.3" stroke-linecap="round" stroke-dasharray="24 70"/>
+<rect x="46" y="726.0" width="298" height="12" fill="url(#brass-h)"/>
+<rect x="106" y="720.0" width="12" height="24" rx="2" fill="url(#brass-v)"/>
+<g transform="translate(195.0 700)">
+  <circle r="30" fill="url(#brass)"/><circle r="22" fill="url(#face)"/>
+  <circle r="16" fill="none" stroke="#2a1c10" stroke-width="5" pathLength="40" stroke-dasharray=".25 1.75" transform="rotate(135)"/>
+  <path d="M-9.8 9.8 A14 14 0 0 1 -14.0 4" fill="none" stroke="#b3261e" stroke-width="4"/>
+  <g class="needle " style="animation-duration:3.5s"><path d="M0 0 L-3 -4 L0 -16 L3 -4 Z" fill="#b3261e"/></g>
+  <circle r="4" fill="#2a1c10"/>
+</g>
+<circle class="steam d1" cx="96" cy="690" r="16" fill="#f3e7cc"/><circle class="steam d2" cx="102" cy="690" r="14" fill="#f3e7cc"/><circle class="steam d3" cx="96" cy="690" r="12" fill="#f3e7cc"/>
+<circle class="steam d1" cx="294" cy="690" r="16" fill="#f3e7cc"/><circle class="steam d2" cx="300" cy="690" r="14" fill="#f3e7cc"/><circle class="steam d3" cx="294" cy="690" r="12" fill="#f3e7cc"/>
+<g>
+  <text x="195.0" y="806" text-anchor="middle" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24" letter-spacing="4">LE COMPTOIR</text>
+  <path d="M85.0 822 H305.0" stroke="url(#brass-h)" stroke-width="3"/>
+  <circle cx="195.0" cy="823" r="5" fill="url(#brass)"/>
+  <text x="46" y="878" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Trier par</text>
+  <rect x="132" y="852" width="212" height="44" rx="3" fill="url(#copper)" stroke="#c9a03a" stroke-width="2"/>
+  <circle cx="143" cy="863" r="3" fill="#f6dc95"/><circle cx="333" cy="863" r="3" fill="#f6dc95"/>
+  <circle cx="143" cy="885" r="3" fill="#f6dc95"/><circle cx="333" cy="885" r="3" fill="#f6dc95"/>
+  <text x="158" y="879" fill="#fff1e6" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Par défaut</text>
+  <text x="320" y="879" text-anchor="end" fill="#fff1e6" font-family="'Special Elite', 'Courier New', monospace" font-size="12">▼</text>
+</g>
+<g>
+  <rect x="46" y="930" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="939" r="3.5"/><circle cx="335" cy="939" r="3.5"/>
+  <circle cx="55" cy="1261" r="3.5"/><circle cx="335" cy="1261" r="3.5"/></g>
+  <rect x="62" y="948" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="948" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="1007" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="1007" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="1100" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">FILTRE À AIR</text>
+  <text x="64" y="1126" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Cartouche de rechange</text>
+  <text x="64" y="1170" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">120<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="1168" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +3 %</text>
+  <line x1="62" y1="1190" x2="328" y2="1190" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="1208" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 1223 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="#e0553f" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="1235" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">3</text>
+  <rect x="196" y="1208" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="1235" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="1294" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="1303" r="3.5"/><circle cx="335" cy="1303" r="3.5"/>
+  <circle cx="55" cy="1625" r="3.5"/><circle cx="335" cy="1625" r="3.5"/></g>
+  <rect x="62" y="1312" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="1312" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="1371" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="1371" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="1464" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">RATION VAPEUR</text>
+  <text x="64" y="1490" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Repas chaud scellé</text>
+  <text x="64" y="1534" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">45<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="1532" text-anchor="end" fill="#f0a890" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▼ baisse -2 %</text>
+  <line x1="62" y1="1554" x2="328" y2="1554" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="1572" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 1587 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="1599" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">10</text>
+  <rect x="196" y="1572" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="1599" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="1658" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="1667" r="3.5"/><circle cx="335" cy="1667" r="3.5"/>
+  <circle cx="55" cy="1989" r="3.5"/><circle cx="335" cy="1989" r="3.5"/></g>
+  <rect x="62" y="1676" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="1676" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="1735" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="1735" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="1828" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">BOUGIE DE SUIF</text>
+  <text x="64" y="1854" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">8 h de lumière</text>
+  <text x="64" y="1898" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">12<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="1896" text-anchor="end" fill="#9b8970" font-family="'Special Elite', 'Courier New', monospace" font-size="13">■ stable</text>
+  <line x1="62" y1="1918" x2="328" y2="1918" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="1936" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 1951 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="1963" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">17</text>
+  <rect x="196" y="1936" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="1963" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="2022" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="2031" r="3.5"/><circle cx="335" cy="2031" r="3.5"/>
+  <circle cx="55" cy="2353" r="3.5"/><circle cx="335" cy="2353" r="3.5"/></g>
+  <rect x="62" y="2040" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="2040" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="2099" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="2099" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="2192" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">BOULONS X50</text>
+  <text x="64" y="2218" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Acier trempé, filetés</text>
+  <text x="64" y="2262" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">30<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="2260" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +5 %</text>
+  <line x1="62" y1="2282" x2="328" y2="2282" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="2300" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 2315 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="#e0553f" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="2327" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">24</text>
+  <rect x="196" y="2300" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="2327" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="2386" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="2395" r="3.5"/><circle cx="335" cy="2395" r="3.5"/>
+  <circle cx="55" cy="2717" r="3.5"/><circle cx="335" cy="2717" r="3.5"/></g>
+  <rect x="62" y="2404" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="2404" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="2463" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="2463" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="2556" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">LAMPE À HUILE</text>
+  <text x="64" y="2582" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Mèche réglable</text>
+  <text x="64" y="2626" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">85<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="2624" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +1 %</text>
+  <line x1="62" y1="2646" x2="328" y2="2646" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="2664" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 2679 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="2691" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">31</text>
+  <rect x="196" y="2664" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="2691" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="2750" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="2759" r="3.5"/><circle cx="335" cy="2759" r="3.5"/>
+  <circle cx="55" cy="3081" r="3.5"/><circle cx="335" cy="3081" r="3.5"/></g>
+  <rect x="62" y="2768" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="2768" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="2827" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="2827" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="2920" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">GOURDE CUIVRE</text>
+  <text x="64" y="2946" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">1 litre, étanche</text>
+  <text x="64" y="2990" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">60<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="2988" text-anchor="end" fill="#9b8970" font-family="'Special Elite', 'Courier New', monospace" font-size="13">■ stable</text>
+  <line x1="62" y1="3010" x2="328" y2="3010" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="3028" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 3043 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="3055" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">38</text>
+  <rect x="196" y="3028" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="3055" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="3114" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="3123" r="3.5"/><circle cx="335" cy="3123" r="3.5"/>
+  <circle cx="55" cy="3445" r="3.5"/><circle cx="335" cy="3445" r="3.5"/></g>
+  <rect x="62" y="3132" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="3132" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="3191" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="3191" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="3284" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">MASQUE À GAZ</text>
+  <text x="64" y="3310" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Filtre non inclus</text>
+  <text x="64" y="3354" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">240<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="3352" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +8 %</text>
+  <line x1="62" y1="3374" x2="328" y2="3374" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="3392" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 3407 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="#e0553f" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="3419" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">5</text>
+  <rect x="196" y="3392" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="3419" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="3478" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="3487" r="3.5"/><circle cx="335" cy="3487" r="3.5"/>
+  <circle cx="55" cy="3809" r="3.5"/><circle cx="335" cy="3809" r="3.5"/></g>
+  <rect x="62" y="3496" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="3496" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="3555" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="3555" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="3648" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">GRAINES LICHEN</text>
+  <text x="64" y="3674" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Culture en cuve</text>
+  <text x="64" y="3718" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">18<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="3716" text-anchor="end" fill="#f0a890" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▼ baisse -4 %</text>
+  <line x1="62" y1="3738" x2="328" y2="3738" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="3756" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 3771 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="3783" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">12</text>
+  <rect x="196" y="3756" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="3783" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="3842" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="3851" r="3.5"/><circle cx="335" cy="3851" r="3.5"/>
+  <circle cx="55" cy="4173" r="3.5"/><circle cx="335" cy="4173" r="3.5"/></g>
+  <rect x="62" y="3860" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="3860" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="3919" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="3919" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="4012" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">PILE GALVANIQUE</text>
+  <text x="64" y="4038" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Recharge lente</text>
+  <text x="64" y="4082" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">150<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="4080" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +2 %</text>
+  <line x1="62" y1="4102" x2="328" y2="4102" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="4120" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 4135 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="4147" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">19</text>
+  <rect x="196" y="4120" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="4147" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="4206" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="4215" r="3.5"/><circle cx="335" cy="4215" r="3.5"/>
+  <circle cx="55" cy="4537" r="3.5"/><circle cx="335" cy="4537" r="3.5"/></g>
+  <rect x="62" y="4224" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="4224" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="4283" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="4283" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="4376" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">CORDE TRESSÉE</text>
+  <text x="64" y="4402" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">20 m, chanvre</text>
+  <text x="64" y="4446" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">40<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="4444" text-anchor="end" fill="#9b8970" font-family="'Special Elite', 'Courier New', monospace" font-size="13">■ stable</text>
+  <line x1="62" y1="4466" x2="328" y2="4466" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="4484" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 4499 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="#e0553f" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="4511" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">26</text>
+  <rect x="196" y="4484" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="4511" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="4570" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="4579" r="3.5"/><circle cx="335" cy="4579" r="3.5"/>
+  <circle cx="55" cy="4901" r="3.5"/><circle cx="335" cy="4901" r="3.5"/></g>
+  <rect x="62" y="4588" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="4588" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="4647" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="4647" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="4740" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">SAVON DE CENDRE</text>
+  <text x="64" y="4766" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Fabrication locale</text>
+  <text x="64" y="4810" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">9<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="4808" text-anchor="end" fill="#f0a890" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▼ baisse -1 %</text>
+  <line x1="62" y1="4830" x2="328" y2="4830" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="4848" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 4863 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="4875" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">33</text>
+  <rect x="196" y="4848" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="4875" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+<g>
+  <rect x="46" y="4934" width="298" height="340" rx="3" fill="#1d1510" stroke="#9a5e2e" stroke-width="3"/>
+  <g fill="url(#brass)"><circle cx="55" cy="4943" r="3.5"/><circle cx="335" cy="4943" r="3.5"/>
+  <circle cx="55" cy="5265" r="3.5"/><circle cx="335" cy="5265" r="3.5"/></g>
+  <rect x="62" y="4952" width="266" height="118" fill="#130d09" stroke="#3a2616"/>
+  <rect x="62" y="4952" width="266" height="118" fill="url(#hatch)"/>
+  <circle cx="195.0" cy="5011" r="26" fill="none" stroke="#9a5e2e" stroke-width="8" pathLength="24" stroke-dasharray="1 1"/>
+  <circle cx="195.0" cy="5011" r="12" fill="none" stroke="#9a5e2e" stroke-width="3"/>
+  <text x="64" y="5104" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="15" letter-spacing="1">ENGRENAGE N°7</text>
+  <text x="64" y="5130" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="14">Pièce détachée</text>
+  <text x="64" y="5174" fill="#f6dc95" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="24">75<tspan font-family="'Special Elite', 'Courier New', monospace" font-size="14" fill="#d9c4a0"> jetons</tspan></text>
+  <text x="326" y="5172" text-anchor="end" fill="#a9d79a" font-family="'Special Elite', 'Courier New', monospace" font-size="13">▲ hausse +6 %</text>
+  <line x1="62" y1="5194" x2="328" y2="5194" stroke="#3a2616" stroke-width="2"/>
+  <rect x="62" y="5212" width="86" height="42" rx="3" fill="none" stroke="#b8733a" stroke-width="2"/>
+  <path d="M82 5227 c-6 -8 -18 -2 -12 7 l12 10 l12 -10 c6 -9 -6 -15 -12 -7z" fill="none" stroke="#e9a66a" stroke-width="2"/>
+  <text x="108" y="5239" fill="#f4e6c8" font-family="'Special Elite', 'Courier New', monospace" font-size="15">0</text>
+  <rect x="196" y="5212" width="132" height="42" rx="3" fill="url(#brass)" stroke="#7a5a1c" stroke-width="2"/>
+  <text x="262" y="5239" text-anchor="middle" fill="#1a1006" font-family="'Special Elite', 'Courier New', monospace" font-size="16">+ Panier</text>
+</g>
+
+<g>
+  <rect width="390" height="56" fill="#140d07"/>
+  <rect y="54" width="390" height="3" fill="url(#brass-h)"/>
+  <text x="16" y="34" fill="#f4e6c8" font-family="Syncopate, 'Arial Black', Arial, sans-serif" font-size="12" letter-spacing="2">COMPTOIR DES CENDRES</text>
+  <text x="318" y="33" text-anchor="end" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="13">Panier · 3</text>
+  <g transform="translate(358 28)"><g class="spin" style="animation-duration:12s">
+  <circle r="16" fill="none" stroke="url(#brass)" stroke-width="3.8" pathLength="16" stroke-dasharray="1 1"/>
+  <circle r="14.4" fill="url(#brass)"/>
+  <circle r="10.6" fill="#1c120b"/>
+  <g stroke="url(#brass)" stroke-width="2.1">
+    <line x1="-10.6" y1="0" x2="10.6" y2="0"/>
+    <line x1="-5.3" y1="-9.1" x2="5.3" y2="9.1"/>
+    <line x1="-5.3" y1="9.1" x2="5.3" y2="-9.1"/>
+  </g>
+  <circle r="3.5" fill="url(#brass)" stroke="#2a1a0e" stroke-width="2"/>
+  <circle r="1.1" fill="#1c120b"/>
+</g></g>
+</g>
+<g>
+  <rect y="5314" width="390" height="140" fill="#140d07"/>
+  <rect y="5314" width="390" height="3" fill="url(#brass-h)"/>
+  <text x="195.0" y="5364" text-anchor="middle" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="13">Mentions légales · Accessibilité</text>
+  <text x="195.0" y="5388" text-anchor="middle" fill="#d9c4a0" font-family="'Special Elite', 'Courier New', monospace" font-size="13">Contact du secteur Pourpre</text>
+  <text x="195.0" y="5418" text-anchor="middle" fill="#9b8970" font-family="'Special Elite', 'Courier New', monospace" font-size="12">© Comptoir des Cendres — niveau −1</text>
+</g>
+</svg>

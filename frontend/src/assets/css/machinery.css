@@ -1,0 +1,148 @@
+.home--machinery {
+  --mach-margin: 200px;
+
+  position: relative;
+  isolation: isolate;
+
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10px 10px, #24170e 0 3px, transparent 3.5px),
+    linear-gradient(#1c130c 0 2px, transparent 2px),
+    linear-gradient(90deg, #1c130c 0 2px, transparent 2px);
+  background-size:
+    90px 70px,
+    180px 140px,
+    180px 140px;
+}
+
+.home--machinery .home__hero,
+.home--machinery .home__comptoir,
+.home--machinery .comptoir {
+  background: transparent;
+}
+
+.home--machinery .home__section {
+  padding-inline: var(--mach-margin);
+}
+
+.home--machinery .home__hero {
+  min-height: calc(100dvh - var(--nav-height));
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+
+.machinery {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.machinery > svg {
+  position: absolute;
+  top: 0;
+}
+
+.machinery__side--left {
+  left: 0;
+}
+
+.machinery__side--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.home--machinery .home__scroll-hint {
+  position: static;
+  transform: none;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid var(--copper-frame);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.home--machinery .home__scroll-hint:hover {
+  background: var(--brass-light);
+}
+
+.home--machinery .home__scroll-hint:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.home--machinery .home__comptoir {
+  padding-top: 4.5rem;
+}
+
+.home--machinery .home__walkway {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .home--machinery {
+    --mach-margin: calc(34px + 0.5rem);
+  }
+
+  .home--machinery .comptoir {
+    padding-inline: 0.25rem;
+  }
+
+  .home--machinery .home__scroll-hint {
+    font-size: 0.8rem;
+  }
+}
+
+.mach-spin {
+  animation: mach-spin 30s linear infinite;
+}
+
+.mach-flow {
+  stroke-dasharray: 24 70;
+  animation: mach-flow 6s linear infinite;
+}
+
+.mach-reverse {
+  animation-direction: reverse;
+}
+
+.mach-needle {
+  animation: mach-needle 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes mach-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mach-flow {
+  to {
+    stroke-dashoffset: -188;
+  }
+}
+
+@keyframes mach-needle {
+  from {
+    transform: rotate(-120deg);
+  }
+
+  to {
+    transform: rotate(60deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machinery * {
+    animation: none !important;
+  }
+}

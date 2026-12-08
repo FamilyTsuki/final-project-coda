@@ -1,10 +1,11 @@
-import { Navigate, createBrowserRouter } from "react-router";
-import { Home } from "../pages/Home.tsx";
-import { PageLayout } from "../components/layout/PageLayout.tsx";
-import { HeaderLayout } from "../components/layout/HeaderLayout.tsx";
-import { AdminLayout } from "../components/layout/AdminLayout.tsx";
-import { RequireAuth } from "../components/guards/RequireAuth.tsx";
-import { panierAction } from "./panierAction.ts";
+import { Navigate, createBrowserRouter } from 'react-router'
+import { Home } from '../pages/Home.tsx'
+import { PageLayout } from '../components/layout/PageLayout.tsx'
+import { HeaderLayout } from '../components/layout/HeaderLayout.tsx'
+import { AdminLayout } from '../components/layout/AdminLayout.tsx'
+import { RequireAuth } from '../components/guards/RequireAuth.tsx'
+import { RouteError } from '../pages/RouteError.tsx'
+import { panierAction } from './panierAction.ts'
 import {
   Login,
   Register,
@@ -28,27 +29,33 @@ import {
   AdminOrders,
   AdminDiscounts,
   AdminTelegraphe,
-} from "./lazyPages.ts";
+  AdminReception,
+} from './lazyPages.ts'
 
 export const router = createBrowserRouter([
   {
     element: <HeaderLayout />,
+    errorElement: <RouteError />,
     children: [
-      { path: "/", element: <Home /> },
-      { path: "/login", element: <Login /> },
-      { path: "/register", element: <Register /> },
-      { path: "/verify", element: <Verify2FA /> },
-      { path: "/profil", element: <Profil /> },
-      { path: "/mentions-legales", element: <MentionsLegales /> },
+      { path: '/', element: <Home /> },
+      { path: '/login', element: <Login /> },
+      { path: '/register', element: <Register /> },
+      { path: '/verify', element: <Verify2FA /> },
+      { path: '/profil', element: <Profil /> },
+      { path: '/mentions-legales', element: <MentionsLegales /> },
     ],
   },
   {
     element: <PageLayout />,
+    errorElement: <RouteError />,
     children: [
-      { path: "/catalogue", element: <Navigate to={{ pathname: "/", hash: "comptoir" }} replace /> },
-      { path: "/panier", element: <Panier />, action: panierAction },
       {
-        path: "/commande/livraison",
+        path: '/catalogue',
+        element: <Navigate to={{ pathname: '/', hash: 'comptoir' }} replace />,
+      },
+      { path: '/panier', element: <Panier />, action: panierAction },
+      {
+        path: '/commande/livraison',
         element: (
           <RequireAuth permission="orders:create">
             <Livraison />
@@ -56,7 +63,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/commande/:orderId/paiement",
+        path: '/commande/:orderId/paiement',
         element: (
           <RequireAuth permission="orders:create">
             <Paiement />
@@ -64,7 +71,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/commande/:orderId/confirmation",
+        path: '/commande/:orderId/confirmation',
         element: (
           <RequireAuth permission="orders:readOwn">
             <Confirmation />
@@ -72,28 +79,29 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/factures/:orderId",
+        path: '/factures/:orderId',
         element: (
           <RequireAuth permission="orders:readOwn">
             <Facture />
           </RequireAuth>
         ),
       },
-      { path: "/planning", element: <Planning /> },
-      { path: "/journal", element: <Journal /> },
-      { path: "/moniteur", element: <Moniteur /> },
-      { path: "/contact", element: <Contact /> },
-      { path: "/401", element: <Unauthorized /> },
-      { path: "*", element: <NotFound /> },
+      { path: '/planning', element: <Planning /> },
+      { path: '/journal', element: <Journal /> },
+      { path: '/moniteur', element: <Moniteur /> },
+      { path: '/contact', element: <Contact /> },
+      { path: '/401', element: <Unauthorized /> },
+      { path: '*', element: <NotFound /> },
     ],
   },
   {
-    path: "/admin",
+    path: '/admin',
     element: <AdminLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <AdminOverview /> },
       {
-        path: "utilisateurs",
+        path: 'utilisateurs',
         element: (
           <RequireAuth permission="users:manage">
             <AdminUsers />
@@ -101,7 +109,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "produits",
+        path: 'produits',
         element: (
           <RequireAuth permission="products:manage">
             <AdminProducts />
@@ -109,7 +117,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "commandes",
+        path: 'commandes',
         element: (
           <RequireAuth permission="orders:readAll">
             <AdminOrders />
@@ -117,7 +125,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "remises",
+        path: 'remises',
         element: (
           <RequireAuth permission="promos:manage">
             <AdminDiscounts />
@@ -125,13 +133,21 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "telegraphe",
+        path: 'telegraphe',
         element: (
           <RequireAuth permission="chat:access">
             <AdminTelegraphe />
           </RequireAuth>
         ),
       },
+      {
+        path: 'reception',
+        element: (
+          <RequireAuth permission="reception:read">
+            <AdminReception />
+          </RequireAuth>
+        ),
+      },
     ],
   },
-]);
+])

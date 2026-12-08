@@ -9,11 +9,14 @@ const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 initChatSocket(server);
 
-server.listen(PORT, () => {
-    console.log(`Server open http://localhost:${PORT}`);
-    startSulfurSimulation();
-});
+async function startServer(): Promise<void> {
+    server.listen(PORT, () => {
+        console.log(`Server open http://localhost:${PORT}`);
+        startSulfurSimulation();
+    });
+}
 
+void startServer();
 
 
 

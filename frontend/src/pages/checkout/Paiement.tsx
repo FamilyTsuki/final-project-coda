@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useCart } from '../../hooks/useCart'
 import { useAsync } from '../../hooks/useAsync'
@@ -17,10 +17,10 @@ import { AsyncContent } from '../../components/ui/AsyncContent'
 import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
 import '../../assets/css/shop.css'
+import { sendLogBeacon } from '../../services/beaconLogger'
 
 const METHODS: readonly { value: PaymentMethod; title: string; hint: string }[] = [
-  { value: 'jetons', title: 'Jetons de cuivre', hint: 'Débit du solde de votre compte' },
-  { value: 'carte', title: 'Carte de rationnement', hint: 'Paiement par carte de test' },
+  { value: 'carte', title: 'Carte bancaire', hint: 'Paiement par carte de test' },
   { value: 'troc', title: 'Troc', hint: 'Échange à valider au guichet' },
 ]
 
@@ -43,7 +43,7 @@ function validateCard(numero: string, expiration: string, cryptogramme: string):
 function PaymentForm({ order }: { order: Order }) {
   const navigate = useNavigate()
   const { refresh, clearDiscount } = useCart()
-  const [method, setMethod] = useState<PaymentMethod>('jetons')
+  const [method, setMethod] = useState<PaymentMethod>('carte')
   const [numero, setNumero] = useState('')
   const [expiration, setExpiration] = useState('')
   const [cryptogramme, setCryptogramme] = useState('')
@@ -52,6 +52,13 @@ function PaymentForm({ order }: { order: Order }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const totals = orderTotals(order)
+  useEffect(() => {
+    sendLogBeacon('commande', {
+      commandeId: order.id,
+      ancienStatut: order.statut,
+      nouveauStatut: 'paiement_ouvert',
+    })
+  }, [order.id, order.statut])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -69,6 +76,11 @@ function PaymentForm({ order }: { order: Order }) {
       setCryptogramme('')
       clearDiscount()
       await refresh()
+      sendLogBeacon('commande', {
+        commandeId: order.id,
+        ancienStatut: 'paiement_ouvert',
+        nouveauStatut: 'paiement_soumis',
+      })
       navigate(`/commande/${order.id}/confirmation`, { replace: true })
     } catch (caught) {
       setError(errorMessage(caught))

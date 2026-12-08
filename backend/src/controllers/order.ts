@@ -1,13 +1,18 @@
 import type { Request, Response } from "express";
+import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { hasPermission } from "../config/permissions.js";
-import { logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
+import { logJournal, logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
+import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
 
 const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
+const VALID_PAYMENT_METHODS = new Set(["carte", "troc"]);
+const MAX_INVOICE_RETRY = 3;
 
 type DeliverySlot = "matin" | "soir";
+type PaymentMethod = "carte" | "troc";
 
 interface DeliveryInfo {
   destinataire: string;
@@ -26,10 +31,7 @@ class OrderHttpError extends Error {
   }
 }
 
-// Stockage en mémoire des infos de livraison (le schéma SQL actuel ne possède pas ces colonnes)
-const orderDeliveries = new Map<number, DeliveryInfo>();
-
-const orderInclude = {
+export const orderInclude = {
   boutique__code_promos: { select: { code: true, pourcentage: true } },
   comptes__users: { select: { pseudo: true, email: true } },
   boutique__lignes_commande: {
@@ -38,7 +40,7 @@ const orderInclude = {
   },
 } as const;
 
-type LoadedOrder = NonNullable<
+export type LoadedOrder = NonNullable<
   Awaited<
     ReturnType<
       typeof prisma.boutique__commandes.findUnique<{
@@ -54,6 +56,11 @@ function parseOrderId(raw: unknown): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function parsePaymentMethod(raw: unknown): PaymentMethod | null {
+  if (raw === undefined || raw === null) return "carte";
+  return typeof raw === "string" && VALID_PAYMENT_METHODS.has(raw) ? (raw as PaymentMethod) : null;
+}
+
 function parseDelivery(raw: unknown): DeliveryInfo | null {
   if (!raw || typeof raw !== "object") return null;
   const input = raw as Record<string, unknown>;
@@ -65,8 +72,11 @@ function parseDelivery(raw: unknown): DeliveryInfo | null {
 
   if (
     destinataire.length < 2 ||
+    destinataire.length > 100 ||
     !secteur ||
+    secteur.length > 100 ||
     adresse.length < 4 ||
+    adresse.length > 255 ||
     !VALID_SLOTS.has(creneau) ||
     instructions.length > 255
   ) {
@@ -82,7 +92,27 @@ function parseDelivery(raw: unknown): DeliveryInfo | null {
   };
 }
 
-function formatOrder(commande: LoadedOrder) {
+function extractDelivery(commande: LoadedOrder): DeliveryInfo | null {
+  if (
+    !commande.livraison_destinataire ||
+    !commande.livraison_secteur ||
+    !commande.livraison_adresse ||
+    !commande.livraison_creneau ||
+    !VALID_SLOTS.has(commande.livraison_creneau)
+  ) {
+    return null;
+  }
+
+  return {
+    destinataire: commande.livraison_destinataire,
+    secteur: commande.livraison_secteur,
+    adresse: commande.livraison_adresse,
+    creneau: commande.livraison_creneau as DeliverySlot,
+    instructions: commande.livraison_instructions ?? "",
+  };
+}
+
+export function formatOrder(commande: LoadedOrder) {
   const lignes = commande.boutique__lignes_commande.map((ligne) => ({
     produit_id: ligne.produit_id,
     nom: ligne.boutique__produits.nom,
@@ -93,11 +123,18 @@ function formatOrder(commande: LoadedOrder) {
   const sousTotal = lignes.reduce((sum, ligne) => sum + ligne.prix_unitaire * ligne.quantite, 0);
   const codePromo = commande.boutique__code_promos?.code ?? null;
   const pourcentageRemise = commande.boutique__code_promos?.pourcentage ?? null;
-  const remise = pourcentageRemise ? Math.floor((sousTotal * pourcentageRemise) / 100) : 0;
   const fraisLivraison = sousTotal > 0 ? COURIER_FEE : 0;
+  const remise = pourcentageRemise
+    ? Math.floor((sousTotal * pourcentageRemise) / 100)
+    : Math.max(0, sousTotal + fraisLivraison - commande.total);
+  const paiement =
+    commande.paiement && VALID_PAYMENT_METHODS.has(commande.paiement)
+      ? (commande.paiement as PaymentMethod)
+      : null;
 
   return {
     id: commande.id,
+    id_facture: commande.id_facture,
     statut: commande.statut,
     total: commande.total,
     date_commande: commande.date_commande.toISOString(),
@@ -107,7 +144,8 @@ function formatOrder(commande: LoadedOrder) {
     frais_livraison: fraisLivraison,
     code_promo: codePromo,
     pourcentage_remise: pourcentageRemise,
-    livraison: orderDeliveries.get(commande.id) ?? null,
+    paiement,
+    livraison: extractDelivery(commande),
     client: {
       pseudo: commande.comptes__users.pseudo,
       email: commande.comptes__users.email,
@@ -174,6 +212,11 @@ export const createOrder = async (req: Request, res: Response): Promise<void> =>
           code_promo_id: promo?.id ?? null,
           statut: "en_attente",
           total,
+          livraison_destinataire: livraison.destinataire,
+          livraison_secteur: livraison.secteur,
+          livraison_adresse: livraison.adresse,
+          livraison_creneau: livraison.creneau,
+          livraison_instructions: livraison.instructions || null,
           boutique__lignes_commande: {
             create: cartItems.map((item) => ({
               produit_id: item.produit_id,
@@ -186,7 +229,6 @@ export const createOrder = async (req: Request, res: Response): Promise<void> =>
       });
     });
 
-    orderDeliveries.set(commande.id, livraison);
     await logOrderStatus({
       commandeId: commande.id,
       ancienStatut: null,
@@ -253,6 +295,87 @@ export const getOrderInvoice = async (req: Request, res: Response): Promise<void
   res.json(formatOrder(commande));
 };
 
+// GET /api/orders/:orderId/history
+export const getOrderHistory = async (req: Request, res: Response): Promise<void> => {
+  const commande = await loadAuthorizedOrder(req, res, true);
+  if (!commande) return;
+
+  const history = await prisma.boutique__historique_commandes.findMany({
+    where: { commande_id: commande.id },
+    include: {
+      comptes__users: { select: { id: true, pseudo: true, role: true } },
+    },
+    orderBy: { date_changement: "asc" },
+  });
+  res.json(history);
+};
+
+async function finalizeOrderPayment(
+  commande: LoadedOrder,
+  userId: number,
+  methode: PaymentMethod,
+): Promise<LoadedOrder> {
+  for (let attempt = 1; attempt <= MAX_INVOICE_RETRY; attempt++) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const { _max } = await tx.boutique__commandes.aggregate({
+          _max: { id_facture: true },
+        });
+        const nextInvoiceId = (_max.id_facture ?? 0) + 1;
+
+        const locked = await tx.boutique__commandes.updateMany({
+          where: { id: commande.id, statut: "en_attente" },
+          data: {
+            statut: "payee",
+            id_facture: nextInvoiceId,
+            paiement: methode,
+          },
+        });
+        if (locked.count === 0) {
+          throw new OrderHttpError(409, "Cette commande n'est plus en attente de paiement.");
+        }
+
+        for (const ligne of commande.boutique__lignes_commande) {
+          const decremented = await tx.boutique__produits.updateMany({
+            where: { id: ligne.produit_id, stock: { gte: ligne.quantite } },
+            data: { stock: { decrement: ligne.quantite } },
+          });
+          if (decremented.count === 0) {
+            const fresh = await tx.boutique__produits.findUnique({
+              where: { id: ligne.produit_id },
+              select: { stock: true },
+            });
+            throw new OrderHttpError(
+              409,
+              `Stock insuffisant pour « ${ligne.boutique__produits.nom} » (disponible : ${fresh?.stock ?? 0}, demandé : ${ligne.quantite}).`,
+            );
+          }
+        }
+
+        await tx.boutique__panier.deleteMany({
+          where: { user_id: userId },
+        });
+
+        return tx.boutique__commandes.findUniqueOrThrow({
+          where: { id: commande.id },
+          include: orderInclude,
+        });
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002" &&
+        attempt < MAX_INVOICE_RETRY
+      ) {
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw new Error("Impossible d'attribuer un numéro de facture unique.");
+}
+
 // POST /api/orders/:orderId/pay
 export const payOrder = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, false);
@@ -263,6 +386,14 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
+  const body = (req.body ?? {}) as { methode?: unknown };
+  const methode = parsePaymentMethod(body.methode);
+  if (!methode) {
+    res.status(400).json({ error: "Moyen de paiement invalide." });
+    return;
+  }
+
+  const userId = req.user!.id;
   const order = formatOrder(commande);
 
   // TODO(Stripe): Toutes les informations de la commande sont prêtes dans `order` :
@@ -270,13 +401,42 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
   // - order.sous_total, order.remise, order.frais_livraison
   // - order.code_promo, order.pourcentage_remise
   // - order.lignes, order.client, order.livraison
-  // Après confirmation Stripe (PaymentIntent / Checkout Session) :
-  // 1. Décrémenter `boutique__produits.stock` pour chaque ligne (avec garde `stock >= quantite`)
-  // 2. Vider `boutique__panier` de `req.user!.id`
-  // 3. Passer `boutique__commandes.statut` à `"payee"` et renseigner `id_facture`
-  // 4. Journaliser via `logOrderStatus` et `logJournal`
-  res.status(501).json({
-    error: "Le module de paiement Stripe n'est pas encore connecté.",
-    order,
-  });
+  // Remplacer la simulation ci-dessous par la vérification Stripe (PaymentIntent / Checkout Session)
+  // avant d'appeler `finalizeOrderPayment(commande, userId, methode)`.
+  void order;
+
+  try {
+    const paidOrder = await finalizeOrderPayment(commande, userId, methode);
+    const totalArticles = paidOrder.boutique__lignes_commande.reduce(
+      (sum, ligne) => sum + ligne.quantite,
+      0,
+    );
+
+    await logOrderStatus({
+      commandeId: paidOrder.id,
+      ancienStatut: "en_attente",
+      nouveauStatut: paidOrder.statut,
+      userId,
+    });
+    await logJournal(
+      `Une commande de ${totalArticles} article(s) a été réglée au comptoir.`,
+      userId,
+    );
+
+    const formattedPaidOrder = formatOrder(paidOrder);
+
+    void sendOrderConfirmationEmail(formattedPaidOrder).then((mail) => {
+      if (!mail.ok) {
+        console.error("[payOrder] email de confirmation non envoyé :", mail.error);
+      }
+    });
+
+    res.status(200).json(formattedPaidOrder);
+  } catch (error) {
+    if (error instanceof OrderHttpError) {
+      res.status(error.status).json({ error: error.message });
+      return;
+    }
+    throw error;
+  }
 };

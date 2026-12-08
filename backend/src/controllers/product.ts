@@ -7,6 +7,7 @@ import {
   ADMIN_ACTIONS,
   LOG_ENTITIES,
 } from "../lib/logger.js";
+import { calculateStockPriceVariation } from "./pricevariation.js";
 
 interface ProductBody {
   nom: string;
@@ -29,15 +30,30 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     include: {
       _count: { select: { boutique__like: true } },
       boutique__like: userId ? { where: { user_id: userId }, select: { user_id: true } } : false,
+      boutique__historique_prix: {
+        take: 1,
+        orderBy: [{ date_changement: "desc" }, { id: "desc" }],
+        select: { ancien_prix: true, nouveau_prix: true },
+      },
     },
-    orderBy: { id: "asc" },
+    orderBy: [{ boutique__like: { _count: "desc" } }, { id: "asc" }],
   });
 
-  const formatted = products.map(({ _count, boutique__like, ...products }) => ({
-    ...products,
-    likesCount: _count.boutique__like,
-    likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
-  }));
+  const formatted = products.map(({ _count, boutique__like, boutique__historique_prix, ...product }) => {
+    const latestPriceChange = boutique__historique_prix[0];
+    const priceDifference = latestPriceChange
+      ? latestPriceChange.nouveau_prix - latestPriceChange.ancien_prix
+      : 0;
+    const priceTrend =
+      Math.abs(priceDifference) < 100 ? "stable" : priceDifference > 0 ? "up" : "down";
+
+    return {
+      ...product,
+      likesCount: _count.boutique__like,
+      likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
+      priceTrend,
+    };
+  });
   res.json(formatted);
 };
 
@@ -54,6 +70,7 @@ export const getProduct = async (req: Request, res: Response): Promise<void> => 
     res.status(404).json({ message: "Produit introuvable" });
     return;
   }
+
   res.json(product);
 };
 
@@ -88,16 +105,34 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const before = await prisma.boutique__produits.findUnique({ where: { id } });
-  if (!before) {
+  const result = await prisma.$transaction(async (tx) => {
+    const before = await tx.boutique__produits.findUnique({ where: { id } });
+    if (!before) return null;
+
+    let product = await tx.boutique__produits.update({
+      where: { id },
+      data: req.body,
+    });
+
+    if (product.stock !== before.stock) {
+      product = await tx.boutique__produits.update({
+        where: { id },
+        data: {
+          prix: calculateStockPriceVariation(product.prix, before.stock, product.stock),
+          stock_veille: product.stock,
+        },
+      });
+    }
+
+    return { before, product };
+  });
+
+  if (!result) {
     res.status(404).json({ message: "Produit introuvable" });
     return;
   }
 
-  const product = await prisma.boutique__produits.update({
-    where: { id },
-    data: req.body,
-  });
+  const { before, product } = result;
 
   // Liste uniquement les champs réellement modifiés
   const changes: Record<string, { avant: unknown; apres: unknown }> = {};
@@ -117,7 +152,10 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     produitId: id,
     ancienPrix: before.prix,
     nouveauPrix: product.prix,
+    ancienStock: before.stock,
+    nouveauStock: product.stock,
     userId: req.user?.id,
+    logUnchanged: before.stock !== product.stock,
   });
 
   res.json(product);
@@ -145,6 +183,7 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
     entiteId: id,
     details: { nom: product.nom, prix: product.prix, stock: product.stock },
   });
+  await logJournal(`Retrait du comptoir : « ${product.nom} » n'est plus disponible.`, req.user?.id);
 
   res.status(204).send();
 };
@@ -194,6 +233,13 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
   const likesCount = await prisma.boutique__like.count({
     where: { produit_id: produitId },
   });
+
+  if (liked && [5, 10, 20].includes(likesCount)) {
+    await logJournal(
+      `Pression populaire : « ${product.nom} » atteint ${likesCount} votes au Comptoir !`,
+      userId,
+    );
+  }
 
   res.status(liked ? 201 : 200).json({
     user_id: userId,

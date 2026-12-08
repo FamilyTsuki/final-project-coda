@@ -1,5 +1,6 @@
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import type { ColonyEvent } from '../../types/colony'
-import { WEEKDAY_LABELS, dayLabel, isSameDay } from '../../utils/calendar'
+import { WEEKDAY_LABELS, addDays, addMonths, dayLabel, isSameDay, startOfWeek } from '../../utils/calendar'
 import { formatTime } from '../../utils/format'
 import { BUSY_DAY_THRESHOLD, eventTone, eventsOn } from './eventTypes'
 import '../../assets/css/colony.css'
@@ -16,7 +17,56 @@ type MonthCalendarProps = {
 
 const PREVIEW_LIMIT = 2
 
+function targetDay(key: string, day: Date): Date | null {
+  switch (key) {
+    case 'ArrowLeft':
+      return addDays(day, -1)
+    case 'ArrowRight':
+      return addDays(day, 1)
+    case 'ArrowUp':
+      return addDays(day, -7)
+    case 'ArrowDown':
+      return addDays(day, 7)
+    case 'Home':
+      return startOfWeek(day)
+    case 'End':
+      return addDays(startOfWeek(day), 6)
+    case 'PageUp':
+      return addMonths(day, -1)
+    case 'PageDown':
+      return addMonths(day, 1)
+    default:
+      return null
+  }
+}
+
 export function MonthCalendar({ days, month, events, selected, today, expanded, onSelect }: MonthCalendarProps) {
+  const gridRef = useRef<HTMLUListElement>(null)
+  const moveFocus = useRef(false)
+
+  let focusable = selected
+  if (!days.some((day) => isSameDay(day, selected))) {
+    focusable = days[0]
+  }
+
+  useEffect(() => {
+    if (!moveFocus.current) {
+      return
+    }
+    moveFocus.current = false
+    gridRef.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus()
+  }, [selected, days])
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, day: Date) => {
+    const next = targetDay(event.key, day)
+    if (!next) {
+      return
+    }
+    event.preventDefault()
+    moveFocus.current = true
+    onSelect(next)
+  }
+
   return (
     <div className={`calendar${expanded ? ' calendar--week' : ''}`}>
       <div className="calendar__weekdays" aria-hidden="true">
@@ -24,7 +74,11 @@ export function MonthCalendar({ days, month, events, selected, today, expanded, 
           <span key={label}>{label}</span>
         ))}
       </div>
-      <ul className="calendar__grid" aria-label="Jours du calendrier">
+      <p id="calendar-help" className="visually-hidden">
+        Flèches pour changer de jour, haut et bas pour changer de semaine, Page précédente et Page
+        suivante pour changer de mois.
+      </p>
+      <ul ref={gridRef} className="calendar__grid" aria-label="Jours du calendrier">
         {days.map((day) => {
           const dayEvents = eventsOn(events, day)
           const busy = dayEvents.length >= BUSY_DAY_THRESHOLD
@@ -40,15 +94,22 @@ export function MonthCalendar({ days, month, events, selected, today, expanded, 
           ]
             .filter(Boolean)
             .join(' ')
-          const summary = `${dayLabel(day)}, ${dayEvents.length} événement${dayEvents.length > 1 ? 's' : ''}${busy ? ', jour de haute pression' : ''}`
+          let tabIndex = -1
+          if (isSameDay(day, focusable)) {
+            tabIndex = 0
+          }
+          const summary =`${dayLabel(day)}, ${dayEvents.length} événement${dayEvents.length > 1 ? 's' : ''}${busy ? ', jour de haute pression' : ''}`
           return (
             <li key={day.toISOString()} className={classes}>
               <button
                 type="button"
                 className="calendar__day-button"
+                tabIndex={tabIndex}
                 aria-pressed={isSameDay(day, selected)}
                 aria-label={summary}
+                aria-describedby="calendar-help"
                 onClick={() => onSelect(day)}
+                onKeyDown={(event) => onKeyDown(event, day)}
               >
                 <span className="calendar__day-number" aria-hidden="true">
                   {day.getDate()}
