@@ -48,3 +48,7 @@ export function createDiscount(input: DiscountInput): Promise<DiscountCode> {
 export function setDiscountActive(discountId: number, actif: boolean): Promise<DiscountCode> {
   return http.patch<DiscountCode>(`/admin/discounts/${discountId}`, { actif })
 }
+
+export function deleteDiscount(discountId: number): Promise<void> {
+  return http.delete<void>(`/admin/discounts/${discountId}`)
+}

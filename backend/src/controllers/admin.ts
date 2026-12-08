@@ -368,6 +368,49 @@ export const updateDiscount = async (
   res.json(formatDiscount(updated));
 };
 
+// DELETE /api/admin/discounts/:id — Supprimer un code promo
+export const deleteDiscount = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "ID de code promo invalide" });
+    return;
+  }
+
+  const target = await prisma.boutique__code_promos.findUnique({
+    where: { id },
+  });
+  if (!target) {
+    res.status(404).json({ error: "Code promo introuvable" });
+    return;
+  }
+
+  // La FK boutique__commandes.code_promo_id est en ON DELETE RESTRICT : on la détache
+  // avant suppression pour conserver les commandes historiques et leur total figé.
+  await prisma.$transaction(async (tx) => {
+    await tx.boutique__commandes.updateMany({
+      where: { code_promo_id: id },
+      data: { code_promo_id: null },
+    });
+    await tx.boutique__code_promos.delete({ where: { id } });
+  });
+
+  await logAdminAction(req, {
+    action: ADMIN_ACTIONS.SUPPRESSION,
+    entite: LOG_ENTITIES.CODE_PROMO,
+    entiteId: id,
+    details: {
+      code: target.code,
+      pourcentage: target.pourcentage,
+      date_expiration: formatIsoDate(target.date_expiration),
+    },
+  });
+
+  res.status(204).send();
+};
+
 // ============================================================================
 // LOGS BOURSE DU CUIVRE & COMMANDES
 // ============================================================================

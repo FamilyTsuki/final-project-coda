@@ -11,6 +11,7 @@ import {
     getAllDiscounts,
     createDiscount,
     updateDiscount,
+    deleteDiscount,
     getPriceHistoryLogs,
     getOrderStatusLogs,
 } from "../controllers/admin.js"
@@ -28,6 +29,7 @@ router.get("/logs/actions", requirePermission("logs:read"), getAdminActionLogs);
 router.get("/discounts", requirePermission("promos:manage"), getAllDiscounts);
 router.post("/discounts", requirePermission("promos:manage"), createDiscount);
 router.patch("/discounts/:id", requirePermission("promos:manage"), updateDiscount);
+router.delete("/discounts/:id", requirePermission("promos:manage"), deleteDiscount);
 router.get("/logs/prix", requirePermission("logs:read"), getPriceHistoryLogs);
 router.get("/logs/commandes", requirePermission("logs:read"), getOrderStatusLogs);
 
