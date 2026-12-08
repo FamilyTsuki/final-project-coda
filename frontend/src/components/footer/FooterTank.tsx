@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { Valve } from '../home/machinery/Parts'
 import type { Point } from './rigConfig'
 import { FLANGE, PIPE_LAYERS, RIG_WIDTH, TANK, type PipeLayer } from './rigConfig'
 import { mirrorRoute, placeFlange, rigHeight, rigLayerIndex, toPath } from './rigGeometry'
@@ -14,18 +15,37 @@ function PipeRun({
 }) {
   const path = toPath(points)
   const spots = [{ segment: 0, at: 0 }, ...layer.flanges]
+  const pipeFillId = `footer-pipe-${layer.id}`
+  const flangeHeight = layer.size + FLANGE.overhang * 2
   const flanges = spots.map((spot) => {
     const placement = placeFlange(points, spot)
+    const flangeTop = placement.y - layer.size / 2 - FLANGE.overhang
     return (
-      <rect
+      <g
         key={`${spot.segment}-${spot.at}`}
-        x={placement.x - FLANGE.thickness / 2}
-        y={placement.y - layer.size / 2 - FLANGE.overhang}
-        width={FLANGE.thickness}
-        height={layer.size + FLANGE.overhang * 2}
-        rx="1"
         transform={`rotate(${placement.angle} ${placement.x} ${placement.y})`}
-      />
+      >
+        <rect
+          x={placement.x - FLANGE.thickness / 2}
+          y={flangeTop}
+          width={FLANGE.thickness}
+          height={flangeHeight}
+          rx="1"
+          fill={`url(#${pipeFillId})`}
+          stroke="#2e1e13"
+          strokeWidth="1"
+        />
+        <line
+          x1={placement.x}
+          y1={flangeTop + 2}
+          x2={placement.x}
+          y2={flangeTop + flangeHeight - 2}
+          stroke="#2e1e13"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="1.5 3.5"
+        />
+      </g>
     )
   })
 
@@ -49,6 +69,13 @@ function PipeRun({
         <filter id={blurId} filterUnits="userSpaceOnUse" {...region}>
           <feGaussianBlur stdDeviation={layer.size * 0.14} />
         </filter>
+        <linearGradient id={pipeFillId} x2="0" y2="1">
+          <stop offset="0%" stopColor={layer.tint.shadow} />
+          <stop offset="28%" stopColor={layer.tint.body} />
+          <stop offset="50%" stopColor={layer.tint.shine} />
+          <stop offset="72%" stopColor={layer.tint.body} />
+          <stop offset="100%" stopColor={layer.tint.shadow} />
+        </linearGradient>
       </defs>
       <g fill="none" strokeLinejoin="round" mask={`url(#${maskId})`}>
         <path d={path} stroke={layer.tint.shadow} strokeWidth={layer.size} />
@@ -57,9 +84,7 @@ function PipeRun({
           <path d={path} stroke={layer.tint.shine} strokeWidth={layer.size * 0.24} />
         </g>
       </g>
-      <g fill="url(#footer-brass)" stroke="#2e1e13" strokeWidth="1">
-        {flanges}
-      </g>
+      <g>{flanges}</g>
     </g>
   )
 }
@@ -77,6 +102,8 @@ function Tank() {
         stroke="#2e1e13"
         strokeWidth="2"
       />
+      <Valve x={TANK.x + TANK.width / 2} y={TANK.y + 16} radius={12} hubFill="url(#footer-brass)" />
+      <Valve x={TANK.x + TANK.width / 2} y={TANK.y + 16} radius={12} hubFill="url(#footer-brass)" />
     </g>
   )
 }

@@ -36,16 +36,10 @@ export const RIG_WIDTH = 340
 
 export const TANK = {
   x: 86,
-  y: 53,
+  y: 33,
   width: 168,
-  height: 46,
+  height: 56,
   capWidth: 8,
-  wheel: {
-    visible: true,
-    offsetX: -6,
-    offsetY: -5,
-    radius: 13,
-  },
 }
 
 export const FLANGE = {
@@ -61,8 +55,8 @@ export const PIPE_LAYERS: PipeLayer[] = [
     route: [
       { x: -44, y: 3 },
       { x: -10, y: 3 },
-      { x: 54.5, y: 57.5 },
-      { x: RIG_WIDTH / 2, y: 57.5 },
+      { x: 54.5, y: 48 },
+      { x: RIG_WIDTH / 2, y: 48 },
     ],
     flanges: [
       { segment: 1, at: 0.75 },
@@ -77,8 +71,8 @@ export const PIPE_LAYERS: PipeLayer[] = [
     route: [
       { x: 0, y: 13 },
       { x: 20, y: 13 },
-      { x: 28, y: 76 },
-      { x: 92, y: 76 },
+      { x: 28, y: 60 },
+      { x: 92, y: 60 },
     ],
     flanges: [
       { segment: 1, at: 0.5 },

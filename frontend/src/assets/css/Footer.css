@@ -82,13 +82,12 @@ body {
   z-index: var(--layer);
   top: calc(var(--pipe-level) * var(--rig-scale));
   height: calc(var(--pipe-size) * var(--rig-scale));
-  background: linear-gradient(
-    var(--pipe-shadow) 0%,
-    var(--pipe-body) 32%,
-    var(--pipe-shine) 50%,
-    var(--pipe-body) 68%,
-    var(--pipe-shadow) 100%
-  );
+}
+
+.footer__pipe-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .footer__side--left .footer__pipe {
@@ -101,12 +100,10 @@ body {
 
 .footer__flange {
   position: absolute;
-  top: calc(var(--flange-overhang) * var(--rig-scale) * -1);
-  width: calc(var(--flange-thickness) * var(--rig-scale));
-  height: calc((var(--pipe-size) + var(--flange-overhang) * 2) * var(--rig-scale));
-  border: 1px solid #2e1e13;
-  border-radius: 1px;
-  background: linear-gradient(#f6d98b, #c9a03a 50%, #5a4214);
+  top: calc((var(--flange-overhang) + 0.5) * var(--rig-scale) * -1);
+  width: calc((var(--flange-thickness) + 1) * var(--rig-scale));
+  height: calc((var(--pipe-size) + var(--flange-overhang) * 2 + 1) * var(--rig-scale));
+  overflow: visible;
   transform: translateX(-50%);
 }
 
