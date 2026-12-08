@@ -263,6 +263,8 @@ model comptes__users {
   comptes__logs_securite         comptes__logs_securite[]
   comptes__logs_actions          comptes__logs_actions[]
   boutique__historique_commandes boutique__historique_commandes[]
+  comptes__inventaire            comptes__inventaire[]
+  comptes__historique_inventaire comptes__historique_inventaire[]
 }
 
 /// Inventaire courant de chaque citoyen (1 ligne par couple utilisateur / produit)
