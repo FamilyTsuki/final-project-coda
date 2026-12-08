@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 28 56" width="28" height="56">
+  <linearGradient id="acier" x2="0" y2="1">
+    <stop stop-color="#c3ccd6" /><stop offset=".2" stop-color="#8a95a2" />
+    <stop offset=".7" stop-color="#4e5762" /><stop offset="1" stop-color="#2a3038" />
+  </linearGradient>
+  <radialGradient id="rivet" cx=".35" cy=".3" r=".75">
+    <stop stop-color="#fff4cc" /><stop offset=".35" stop-color="#e0b850" /><stop offset="1" stop-color="#5e4410" />
+  </radialGradient>
+  <filter id="ombre" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dy="2" stdDeviation="1.4" flood-opacity=".6" /></filter>
+  <g id="embout" transform="matrix(-1 0 0 1 24 0)">
+    <path d="M24 0H10C2 0 12 17.4 3 27C12 36.6 2 54 10 54H24V47H15C18 36.6 12 29.4 12 27C12 24.6 18 17.4 15 7H24Z" fill="url(#acier)" stroke="#14181d" stroke-width="1.1" filter="url(#ombre)" />
+    <path d="M11 2C6 5 12 17.4 6 27" fill="none" stroke="#fff4cc" stroke-opacity=".55" />
+    <g fill="url(#rivet)" stroke="#2a1a06" stroke-width=".7"><circle cx="7" cy="27" r="2.1" /><circle cx="18" cy="4" r="1.6" /><circle cx="18" cy="50" r="1.6" /></g>
+  </g>
+</svg>
