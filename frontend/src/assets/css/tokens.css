@@ -33,9 +33,9 @@
   --copper-brushed: linear-gradient(135deg, #b8733a 0%, #9a5e2e 50%, #6e3a18 100%);
   --brass-gradient: linear-gradient(135deg, #f6d98b 0%, #c9a03a 50%, #7a5a1c 100%);
 
-  --font-body: "Special Elite", "Courier New", monospace;
-  --font-note: "Rye", Georgia, serif;
-  --font-display: "Syncopate", Arial, sans-serif;
+  --font-body: 'Special Elite', 'Courier New', monospace;
+  --font-note: 'Rye', Georgia, serif;
+  --font-display: 'Syncopate', Arial, sans-serif;
   --fs-kicker: 0.78rem;
   --fs-h1: clamp(1.6rem, 3.5vw, 2.125rem);
   --fs-h2: 1.1875rem;
@@ -69,4 +69,12 @@ body.alert-red {
   --brass: #d0503a;
   --copper-frame: #ff7864;
   --brass-light: #ffb3a3;
+}
+
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
