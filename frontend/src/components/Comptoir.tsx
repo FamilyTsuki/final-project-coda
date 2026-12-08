@@ -59,7 +59,7 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       */}
       <div className="comptoir__decor" aria-hidden="true" />
 
-      <h2 className="comptoir__title">LE COMPTOIR</h2>
+      <h2 className="comptoir__title">Le Comptoir</h2>
 
       <div className="comptoir_toolbar">
         <PlateSelect

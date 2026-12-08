@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
 import { hasPermission, roleLabel } from '../../config/permissions'
 import { MAIN_NAV } from '../../config/navigation'
@@ -80,8 +81,33 @@ function UserArea() {
   )
 }
 
+function MotionToggle({ reduced, onToggle }: { reduced: boolean; onToggle: () => void }) {
+  let label = 'Mettre en pause les animations'
+  let iconClass = 'fa-solid fa-pause'
+  if (reduced) {
+    label = 'Réactiver les animations'
+    iconClass = 'fa-solid fa-play'
+  }
+  return (
+    <button
+      type="button"
+      className="topnav__motion"
+      aria-pressed={reduced}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+    >
+      <i className={iconClass} aria-hidden="true" />
+      <span className="topnav__motion-label" aria-hidden="true">
+        {label}
+      </span>
+    </button>
+  )
+}
+
 export function TopNav() {
   const { count } = useCart()
+  const { reduced: reducedMotion, toggle: toggleReducedMotion } = useReducedMotion()
   const location = useLocation()
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -130,6 +156,7 @@ export function TopNav() {
         <SulfurPill />
         <CartLink count={count} />
         <UserArea />
+        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
       </div>
 
       <button
@@ -183,6 +210,7 @@ export function TopNav() {
           <SulfurPill />
           <CartLink count={count} />
           <UserArea />
+          <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         </div>
       </div>
     </header>
