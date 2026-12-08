@@ -40,5 +40,32 @@ export const getInventory = async (req: Request, res: Response): Promise<void> =
             categorie: row.boutique__produits.boutique__categories?.nom ?? null,
         },
     }));
-    res.json(formatted)
-}
+    res.json(formatted);
+};
+
+// ============================================================================
+// HISTORIQUE DES MOUVEMENTS D'INVENTAIRE
+// ============================================================================
+
+// GET /api/inventory/history?motif=kit_depart&limit=50
+export const getInventoryHistory = async (req: Request, res: Response): Promise<void> => {
+    const userId = req.user!.id;
+    const { motif, limit } = req.query;
+
+    const take = Math.min(Math.max(Number(limit) || HISTORY_DEFAULT_LIMIT, 1), HISTORY_MAX_LIMIT);
+    const where: { user_id: number; motif?: string } = { user_id: userId };
+
+    if (typeof motif === "string" && motif.trim()) {
+        where.motif = motif.trim();
+    }
+
+    const rows = await prisma.comptes__historique_inventaire.findMany({
+        where,
+        include: {
+            boutique__produits: { select: { id: true, nom: true } },
+        },
+        orderBy: [{ date_mouvement: "desc" }, { id: "desc" }],
+        take,
+    });
+    res.json(rows);
+};
