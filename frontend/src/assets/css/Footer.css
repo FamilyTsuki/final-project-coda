@@ -1,3 +1,7 @@
+body {
+  margin: 0;
+}
+
 .site:has(> .footer) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -14,8 +18,9 @@
   grid-row: 2 / 4;
 }
 
-.site:has(> .footer) > .site__content > * {
-  padding-bottom: 12rem;
+.site:has(> .footer) > .site__content > :not(.home),
+.site:has(> .footer) .home__comptoir .comptoir {
+  padding-bottom: 11rem;
 }
 
 .site:has(> .footer) > .footer {
@@ -29,7 +34,8 @@
 
   position: relative;
   z-index: 2;
-  overflow-x: clip;
+  overflow: clip;
+  padding-top: 2px;
   color: #c8b693;
   font-family: 'Special Elite', 'Courier New', monospace;
   pointer-events: none;
@@ -221,17 +227,20 @@
 }
 
 @media (min-width: 900px) {
-  .site:has(> .footer) > .site__content > * {
-    padding-bottom: 8.5rem;
+  .site:has(> .footer) > .site__content > :not(.home) {
+    padding-bottom: 6.25rem;
+  }
+
+  .site:has(> .footer) .home__comptoir .comptoir {
+    padding-bottom: 7.5rem;
   }
 
   .footer {
     --rig-scale: 1.5px;
-    --panel-bottom: 0.75rem;
+    --panel-bottom: 0.5rem;
 
-    overflow: clip;
     margin-top: calc(-30 * var(--rig-scale));
-    padding: calc(30 * var(--rig-scale) + 0.2rem) 0 0;
+    padding: calc(30 * var(--rig-scale)) 0 0;
   }
 
   .footer__inner {
