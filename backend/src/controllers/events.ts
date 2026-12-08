@@ -70,7 +70,7 @@ export const getEvents = async (req: Request, res: Response): Promise<void> => {
 export const createEvent = async (req: Request, res: Response): Promise<void> => {
     const body = (req.body ?? {}) as {
         titre?: unknown;
-        type_evenment?: unknown;
+        type_evenement?: unknown;
         date_debut?: unknown;
         date_fin?: unknown;
     };
@@ -81,7 +81,7 @@ export const createEvent = async (req: Request, res: Response): Promise<void> =>
         return;
     }
 
-    const typeEvenement = typeof body.type_evenment === "string" ? body.type_evenment.trim() : "";
+    const typeEvenement = typeof body.type_evenement === "string" ? body.type_evenement.trim() : "";
     if (!VALID_EVENT_TYPES.has(typeEvenement)) {
         res.status(400).json({
             error: `Type d'événement invalide (${[...VALID_EVENT_TYPES].join(", ")}).`,
@@ -127,4 +127,81 @@ export const createEvent = async (req: Request, res: Response): Promise<void> =>
     });
     await logJournal(`Éphéméride planifiée (${typeEvenement}) : « ${created.titre} ».`, req.user?.id);
     res.status(201).json(formatEvent(created));
+};
+
+// PUT /api/events/:id — Modifier un événement
+export const updateEvent = async (req: Request, res: Response): Promise<void> => {
+    const id = parsePositiveId(req.params.id);
+    if (!id) {
+        res.status(400).json({ error: "ID d'évenement invalide" });
+        return;
+    }
+
+    const existing = await prisma.colonie__evenements.findUnique({ where: { id } });
+    if (!existing) {
+        res.status(404).json({ error: "Evenement introuvable" });
+        return;
+    }
+
+    const body = (req.body ?? {}) as {
+        titre?: unknown;
+        type_evenement?: unknown;
+        date_debut?: unknown;
+        date_fin?: unknown;
+    };
+
+    const data: {
+        titre?: string;
+        type_evenement?: string;
+        date_debut?: Date;
+        date_fin?: Date | null;
+    } = {};
+
+    if (body.titre !== undefined) {
+        if (typeof body.titre !== "string" || body.titre.trim().length < 2 || body.titre.trim().length > 100) {
+            res.status(400).json({ error: "Titre invalide (2 à 100 caractère)" });
+            return;
+        }
+        data.titre = body.titre.trim();
+    }
+
+    if (body.type_evenement !== undefined) {
+        if (typeof body.type_evenement !== "string" || !VALID_EVENT_TYPES.has(body.type_evenement)) {
+            res.status(400).json({ error: "Type d'événement invalide" });
+            return;
+        }
+        data.type_evenement = body.type_evenement;
+    }
+
+    if (body.date_debut !== undefined) {
+        const parsed = typeof body.date_debut === "string" ? new Date(body.date_debut) : null;
+        if (!parsed || Number.isNaN(parsed.getTime())) {
+            res.status(400).json({ error: "Date de début invalide" });
+            return;
+        }
+        data.date_debut = parsed;
+    }
+
+    if (body.date_fin !== undefined) {
+        if (body.date_fin === null || body.date_fin === "") {
+            data.date_fin = null;
+        } else {
+            const parsed = typeof body.date_fin === "string" ? new Date(body.date_fin) : null;
+            if (!parsed || Number.isNaN(parsed.getTime())) {
+                res.status(400).json({ error: "Date de fin invalide" });
+                return;
+            }
+            data.date_fin = parsed;
+        }
+    }
+
+    const updated = await prisma.colonie__evenements.update({ where: { id }, data });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.MODIFICATION,
+        entite: LOG_ENTITIES.EVENEMENT,
+        entiteId: id,
+        details: { titre: updated.titre, type_evenement: updated.type_evenement },
+    });
+    res.json(formatEvent(updated));
 };
