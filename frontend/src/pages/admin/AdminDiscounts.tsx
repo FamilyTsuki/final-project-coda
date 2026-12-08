@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useAsync } from '../../hooks/useAsync'
-import { createDiscount, fetchDiscounts, setDiscountActive } from '../../services/admin'
+import { createDiscount, deleteDiscount, fetchDiscounts, setDiscountActive } from '../../services/admin'
 import { errorMessage } from '../../services/http'
 import type { DiscountCode, DiscountInput } from '../../types/admin'
 import { formatDate, toIsoDate } from '../../utils/format'
@@ -61,6 +61,7 @@ export function AdminDiscounts() {
   const [values, setValues] = useState<FormValues>(INITIAL)
   const [errors, setErrors] = useState<Errors>({})
   const [pending, setPending] = useState(false)
+  const [pendingActionId, setPendingActionId] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [today] = useState(() => toIsoDate(new Date()))
 
@@ -95,11 +96,31 @@ export function AdminDiscounts() {
   }
 
   const toggle = async (discount: DiscountCode) => {
+    setPendingActionId(discount.id)
     setFeedback(null)
     try {
       replace(await setDiscountActive(discount.id, !discount.actif))
     } catch (caught) {
       setFeedback({ tone: 'error', text: errorMessage(caught) })
+    } finally {
+      setPendingActionId(null)
+    }
+  }
+
+  const removeDiscount = async (discount: DiscountCode) => {
+    if (!window.confirm(`Voulez-vous vraiment supprimer le code promo « ${discount.code} » ?`)) {
+      return
+    }
+    setPendingActionId(discount.id)
+    setFeedback(null)
+    try {
+      await deleteDiscount(discount.id)
+      discounts.setData((previous) => (previous ?? []).filter((entry) => entry.id !== discount.id))
+      setFeedback({ tone: 'success', text: `Code ${discount.code} supprimé.` })
+    } catch (caught) {
+      setFeedback({ tone: 'error', text: errorMessage(caught) })
+    } finally {
+      setPendingActionId(null)
     }
   }
 
@@ -123,13 +144,25 @@ export function AdminDiscounts() {
       key: 'actions',
       header: 'Actions',
       render: (row) => (
-        <Button
-          variant="link"
-          onClick={() => void toggle(row)}
-          aria-label={`${row.actif ? 'Suspendre' : 'Réactiver'} le code ${row.code}`}
-        >
-          {row.actif ? 'Suspendre' : 'Réactiver'}
-        </Button>
+        <div className="user-actions">
+          <Button
+            variant="link"
+            disabled={pendingActionId === row.id}
+            onClick={() => void toggle(row)}
+            aria-label={`${row.actif ? 'Suspendre' : 'Réactiver'} le code ${row.code}`}
+          >
+            {row.actif ? 'Suspendre' : 'Réactiver'}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            disabled={pendingActionId === row.id}
+            onClick={() => void removeDiscount(row)}
+            aria-label={`Supprimer le code ${row.code}`}
+          >
+            Supprimer
+          </Button>
+        </div>
       ),
     },
   ]

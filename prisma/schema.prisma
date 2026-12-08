@@ -30,6 +30,12 @@ model boutique__commandes {
   statut                         String                           @default("en_attente") @db.VarChar(50)
   total                          Int                              @db.UnsignedInt
   id_facture                     Int?                             @unique(map: "uq_commandes_facture")
+  paiement                       String?                          @db.VarChar(20)
+  livraison_destinataire         String?                          @db.VarChar(100)
+  livraison_secteur              String?                          @db.VarChar(100)
+  livraison_adresse              String?                          @db.VarChar(255)
+  livraison_creneau              String?                          @db.VarChar(20)
+  livraison_instructions         String?                          @db.VarChar(255)
   date_commande                  DateTime                         @default(now()) @db.Timestamp(0)
   boutique__code_promos          boutique__code_promos?           @relation(fields: [code_promo_id], references: [id], onDelete: Restrict, map: "fk_commandes_code_promo")
   comptes__users                 comptes__users                   @relation(fields: [user_id], references: [id], map: "fk_commandes_user")
@@ -154,6 +160,7 @@ model colonie__messages_contact {
   sujet      String   @db.VarChar(50)
   contenu    String   @db.Text
   date_envoi DateTime @default(now()) @db.Timestamp(0)
+  ouvert     Boolean  @default(false)
 }
 
 model colonie__notes_quart {

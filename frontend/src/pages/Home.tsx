@@ -7,6 +7,9 @@ import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { sendLogBeacon } from '../services/beaconLogger'
+import { Machinery } from '../components/home/Machinery'
+import { HeroClockwork } from '../components/home/machinery/HeroClockwork'
+import { Walkway } from '../components/home/machinery/Walkway'
 
 export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
@@ -28,7 +31,7 @@ export function Home() {
             name: p.nom,
             description: p.description ?? '',
             price: p.prix,
-            trend: 0, // pas encore dans l'API
+            trend: p.priceTrend,
             likes: p.likesCount ?? 0,
             liked: p.likedByMe ?? false,
           })),
@@ -48,9 +51,7 @@ export function Home() {
       const result = await toggleProductLike(item.id)
       setItems((prev) =>
         prev.map((p) =>
-          p.id === result.produit_id
-            ? { ...p, likes: result.likesCount, liked: result.liked }
-            : p,
+          p.id === result.produit_id ? { ...p, likes: result.likesCount, liked: result.liked } : p,
         ),
       )
     } catch (err) {
@@ -58,7 +59,7 @@ export function Home() {
         navigate('/login')
         return
       }
-      setError("Impossible de liker ce produit pour le moment")
+      setError('Impossible de liker ce produit pour le moment')
     }
   }
 
@@ -99,7 +100,9 @@ export function Home() {
   }
 
   return (
-    <div className="home">
+    <div className="home home--machinery">
+      <Machinery />
+
       {/* ===== SECTION 1 : SURFACE (écran d'accueil) ===== */}
       <section className="home__section home__hero" id="surface">
         {/*
@@ -110,13 +113,14 @@ export function Home() {
         */}
         <div className="home__decor" aria-hidden="true" />
 
-        <div className="home__content">
-          <h1 className="home__title">COMPTOIR</h1>
-          <h2 className="home__subtitle">DES CENDRES</h2>
-        </div>
+        <HeroClockwork>
+          <h1 className="home__title">
+            Comptoir <span className="home__subtitle">des Cendres</span>
+          </h1>
+        </HeroClockwork>
 
         <button type="button" className="home__scroll-hint" onClick={scrollToNext}>
-          Faites défiler pour descendre ↓
+          Voir le Comptoir <span aria-hidden="true">↓</span>
         </button>
       </section>
 
@@ -128,6 +132,7 @@ export function Home() {
         aria-label="Le Comptoir"
         ref={nextSectionRef}
       >
+        <Walkway className="home__walkway" />
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
