@@ -69,15 +69,6 @@ export function Definitions() {
             ]}
           />
         </radialGradient>
-        <linearGradient id="mach-mist-fade" x2="0" y2="1">
-          <Stops
-            list={[
-              [0, '#6b5446', 0],
-              [0.5, '#6b5446', 0.32],
-              [1, '#6b5446', 0],
-            ]}
-          />
-        </linearGradient>
         <pattern id="mach-rivets" width="180" height="140" patternUnits="userSpaceOnUse">
           <rect x="1" y="1" width="178" height="138" fill="none" stroke="#2e1e13" strokeWidth="2" />
           <path

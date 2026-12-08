@@ -97,16 +97,6 @@ export function Valve({ x, y, radius }: { x: number; y: number; radius: number }
   )
 }
 
-export function Steam({ x, y }: { x: number; y: number }) {
-  return (
-    <g fill="var(--paper)">
-      <circle cx={x} cy={y} r={9} opacity={0.3} />
-      <circle cx={x + 5} cy={y - 18} r={12} opacity={0.2} />
-      <circle cx={x - 3} cy={y - 40} r={15} opacity={0.1} />
-    </g>
-  )
-}
-
 interface PipeProps {
   x: number
   height: number

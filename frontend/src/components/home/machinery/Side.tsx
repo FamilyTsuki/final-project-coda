@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Landing } from './Landing'
-import { Gauge, Gear, Pipe, Steam, Valve } from './Parts'
+import { Gauge, Gear, Pipe, Valve } from './Parts'
 
 const NARROW = {
   width: 34,
@@ -71,8 +71,6 @@ export function Side({
   const gears: ReactNode[] = []
   const instruments: ReactNode[] = []
   const largeGears: ReactNode[] = []
-  const steam: ReactNode[] = []
-  const mist: ReactNode[] = []
   const landings: ReactNode[] = []
 
   for (let index = 0; index * layout.moduleHeight < height; index += 1) {
@@ -94,19 +92,6 @@ export function Side({
     if (wide) {
       const largeGear = LARGE_GEARS[rank % 2]
       largeGears.push(<Gear key={index} {...largeGear} y={top + largeGear.y} />)
-      if (rank % 3 === 2) {
-        steam.push(<Steam key={index} x={164} y={top + 200} />)
-      }
-      mist.push(
-        <rect
-          key={index}
-          x={-40}
-          y={top + 260}
-          width={280}
-          height={240}
-          fill="url(#mach-mist-fade)"
-        />,
-      )
       landings.push(<Landing key={index} y={top + 520} ladderLength={WIDE.moduleHeight} />)
     }
   }
@@ -149,8 +134,6 @@ export function Side({
       {gears}
       {pipes}
       {instruments}
-      {steam}
-      {mist}
       {landings}
       <rect
         x={layout.width - layout.edgeWidth}
