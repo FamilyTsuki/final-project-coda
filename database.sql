@@ -147,7 +147,8 @@ CREATE TABLE IF NOT EXISTS `colonie__messages_contact` (
   `email` varchar(100) NOT NULL,
   `sujet` varchar(50) NOT NULL,
   `contenu` text NOT NULL,
-  `date_envoi` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+  `date_envoi` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ouvert` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------

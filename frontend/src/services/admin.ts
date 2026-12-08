@@ -3,6 +3,7 @@ import type {
   AdminOrderSummary,
   AdminStats,
   AdminUser,
+  ContactMessage,
   DiscountCode,
   DiscountInput,
   PaginatedOrders,
@@ -62,6 +63,13 @@ export function setDiscountActive(discountId: number, actif: boolean): Promise<D
   return http.patch<DiscountCode>(`/admin/discounts/${discountId}`, { actif })
 }
 
+export function fetchContactMessages(signal?: AbortSignal): Promise<ContactMessage[]> {
+  return http.get<ContactMessage[]>('/contact', undefined, signal)
+}
+
+export function setMessageOuvert(messageId: number, ouvert: boolean): Promise<ContactMessage> {
+  return http.patch<ContactMessage>(`/contact/${messageId}`, { ouvert })
+}
 export function deleteDiscount(discountId: number): Promise<void> {
   return http.delete<void>(`/admin/discounts/${discountId}`)
 }

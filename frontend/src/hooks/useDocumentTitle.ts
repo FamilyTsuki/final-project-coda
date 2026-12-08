@@ -23,6 +23,7 @@ const EXACT_TITLES: Record<string, string> = {
   '/admin/commandes': 'Commandes · Administration',
   '/admin/remises': 'Remises · Administration',
   '/admin/telegraphe': 'Télégraphe · Administration',
+  '/admin/reception': 'Boîte de réception · Administration',
 }
 
 const PATTERN_TITLES: [RegExp, string][] = [
