@@ -46,42 +46,17 @@ export function Gear({ x, y, radius, duration, reverse = false, tint = 'brass' }
   )
 }
 
-export function Gauge({
+export function Valve({
   x,
   y,
   radius,
-  duration,
+  hubFill = 'url(#mach-brass)',
 }: {
   x: number
   y: number
   radius: number
-  duration: number
+  hubFill?: string
 }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle r={radius + 6} fill="url(#mach-brass)" />
-      <circle r={radius} fill="url(#mach-dial)" />
-      <circle
-        r={radius - 5}
-        fill="none"
-        stroke="#2a1c10"
-        strokeWidth={4}
-        pathLength={40}
-        strokeDasharray=".25 1.75"
-        transform="rotate(135)"
-      />
-      <path
-        className="mach-needle"
-        style={{ animationDuration: `${duration}s` }}
-        d={`M0 0 L-2.5 -3 L0 ${5 - radius} L2.5 -3 Z`}
-        fill="#b3261e"
-      />
-      <circle r={3} fill="#2a1c10" />
-    </g>
-  )
-}
-
-export function Valve({ x, y, radius }: { x: number; y: number; radius: number }) {
   const diagonal = radius * 0.7
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -91,7 +66,7 @@ export function Valve({ x, y, radius }: { x: number; y: number; radius: number }
           d={`M${-radius} 0 H${radius} M0 ${-radius} V${radius} M${-diagonal} ${-diagonal} L${diagonal} ${diagonal} M${-diagonal} ${diagonal} L${diagonal} ${-diagonal}`}
           strokeWidth={radius * 0.14}
         />
-        <circle r={radius * 0.25} fill="url(#mach-brass)" stroke="none" />
+        <circle r={radius * 0.25} fill={hubFill} stroke="none" />
       </g>
     </g>
   )
@@ -117,17 +92,31 @@ export function Pipe({
   upward = false,
 }: PipeProps) {
   const flanges: ReactNode[] = []
+  const pipeFill = `url(#mach-${tint}-v)`
   for (let y = 80; y < height - 20; y += flangeStep) {
     flanges.push(
-      <rect
-        key={y}
-        x={x - width / 2 - 5}
-        y={y}
-        width={width + 10}
-        height={10}
-        rx={2}
-        fill="url(#mach-brass-h)"
-      />,
+      <g key={y}>
+        <rect
+          x={x - width / 2 - 5}
+          y={y}
+          width={width + 10}
+          height={10}
+          rx={2}
+          fill={pipeFill}
+          stroke="#2e1e13"
+          strokeWidth={1}
+        />
+        <line
+          x1={x - width / 2 - 2}
+          y1={y + 5}
+          x2={x + width / 2 + 2}
+          y2={y + 5}
+          stroke="#2e1e13"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeDasharray="1.5 3.5"
+        />
+      </g>,
     )
   }
   let flowClass = 'mach-flow'
@@ -155,7 +144,7 @@ export function Pipe({
   }
   return (
     <g>
-      <rect x={x - width / 2} width={width} height={height} fill={`url(#mach-${tint}-v)`} />
+      <rect x={x - width / 2} width={width} height={height} fill={pipeFill} />
       {flowLine}
       {flanges}
     </g>
