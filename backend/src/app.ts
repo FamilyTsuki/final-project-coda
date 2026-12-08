@@ -8,6 +8,7 @@ import chatRouter from "./routes/chat.js";
 import orderRouter from "./routes/order.js";
 import cookieParser from "cookie-parser";
 import contactRouter from "./routes/contact.js";
+import sulfurRouter from "./routes/sulfur.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api/chat", chatRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/contact", contactRouter);
+app.use("/api/sulfur", sulfurRouter);
 
 // Route 404
 app.use((_req: Request, res: Response) => {
