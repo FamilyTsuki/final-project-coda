@@ -1,17 +1,20 @@
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
+import { useAuth } from '../../context/AuthContext'
+import { hasPermission } from '../../config/permissions'
 import { useAsync } from '../../hooks/useAsync'
 import { MISSING_ORDER, useOrderId } from '../../hooks/useOrderId'
+import { fetchAdminOrderInvoice } from '../../services/admin'
 import { fetchInvoice } from '../../services/orders'
 import type { Order, PaymentMethod } from '../../types/shop'
 import { orderTotals } from '../../utils/cart'
 import { formatDate, formatNumber, formatTokens, invoiceNumber, orderNumber } from '../../utils/format'
+import { statusInfo } from '../../components/admin/orderStatus'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { Button } from '../../components/ui/Button'
 import '../../assets/css/invoice.css'
 
 const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  jetons: 'jetons de cuivre (simulé)',
-  carte: 'carte (simulé)',
+  carte: 'carte bancaire (simulé)',
   troc: 'troc (simulé)',
 }
 
@@ -27,7 +30,7 @@ function InvoiceSheet({ order }: { order: Order }) {
         </div>
         <div className="invoice__id">
           <h1 id="invoice-title">FACTURE</h1>
-          <p>N° {invoiceNumber(order.id, order.date_commande)}</p>
+          <p>N° {invoiceNumber(order.id_facture ?? order.id, order.date_commande)}</p>
         </div>
       </header>
 
@@ -40,9 +43,17 @@ function InvoiceSheet({ order }: { order: Order }) {
               <p className="invoice__muted">
                 {order.livraison.secteur} — {order.livraison.adresse}
               </p>
+              {order.client && (
+                <p className="invoice__muted">
+                  Compte : {order.client.pseudo} ({order.client.email})
+                </p>
+              )}
             </>
           ) : (
-            <p>{order.client?.pseudo ?? 'Citoyen de la colonie'}</p>
+            <>
+              <p>{order.client?.pseudo ?? 'Citoyen de la colonie'}</p>
+              {order.client?.email && <p className="invoice__muted">{order.client.email}</p>}
+            </>
           )}
         </div>
         <dl className="invoice__facts">
@@ -53,6 +64,10 @@ function InvoiceSheet({ order }: { order: Order }) {
           <div>
             <dt>Commande</dt>
             <dd>{orderNumber(order.id, order.date_commande)}</dd>
+          </div>
+          <div>
+            <dt>Statut</dt>
+            <dd>{statusInfo(order.statut).label}</dd>
           </div>
           <div>
             <dt>Paiement</dt>
@@ -119,16 +134,40 @@ function InvoiceSheet({ order }: { order: Order }) {
 
 export function Facture() {
   const orderId = useOrderId()
-  const invoice = useAsync((signal) => (orderId === null ? Promise.reject(new Error(MISSING_ORDER)) : fetchInvoice(orderId, signal)), `invoice-${orderId}`)
+  const location = useLocation()
+  const { user } = useAuth()
+  const from = (location.state as { from?: string } | null)?.from
+  const canReadAllOrders = hasPermission(user?.role, 'orders:readAll')
+  const useAdminEndpoint = Boolean(from === '/admin/commandes' && canReadAllOrders)
+  const invoice = useAsync(
+    (signal) => {
+      if (orderId === null) return Promise.reject(new Error(MISSING_ORDER))
+      return useAdminEndpoint ? fetchAdminOrderInvoice(orderId, signal) : fetchInvoice(orderId, signal)
+    },
+    `invoice-${orderId}-${useAdminEndpoint}`,
+  )
 
   if (orderId === null) return <Navigate to="/404" replace />
 
   return (
     <section className="invoice-page">
       <div className="invoice-page__toolbar">
-        <Link to={`/commande/${orderId}/confirmation`} className="text-link">
-          ‹ Retour à la commande
-        </Link>
+        {from === '/admin/commandes' ? (
+          <Link to="/admin/commandes" className="text-link">
+            ‹ Retour aux commandes
+          </Link>
+        ) : (
+          <>
+            <Link to={`/commande/${orderId}/confirmation`} className="text-link">
+              ‹ Retour à la commande
+            </Link>
+            {canReadAllOrders && (
+              <Link to="/admin/commandes" className="text-link">
+                Commandes (admin)
+              </Link>
+            )}
+          </>
+        )}
         <Link to="/" className="text-link">
           Retour au comptoir
         </Link>

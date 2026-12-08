@@ -20,12 +20,14 @@ export type AdminStats = {
 
 export type AdminOrderSummary = {
   id: number
+  id_facture?: number | null
   date_commande: string
   total: number
   statut: OrderStatus
   articles: number
   paiement: string | null
   client: string
+  client_email?: string
 }
 
 export type PaginatedOrders = {
@@ -47,4 +49,14 @@ export type DiscountInput = {
   code: string
   pourcentage: number
   date_expiration: string | null
+}
+
+export type ContactMessage = {
+  id: number
+  nom: string
+  email: string
+  sujet: string
+  contenu: string
+  date_envoi: string
+  ouvert: boolean
 }

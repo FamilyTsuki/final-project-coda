@@ -17,9 +17,6 @@ export function NotFound() {
       <p className="error-page__text">La page demandée n’existe plus ou a été ensevelie sous les cendres.</p>
       <div className="error-page__actions">
         <ButtonLink to="/">Retour au comptoir</ButtonLink>
-        <ButtonLink to="/journal" variant="ghost">
-          Voir le journal
-        </ButtonLink>
       </div>
     </section>
   )

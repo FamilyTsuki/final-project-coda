@@ -34,8 +34,8 @@ export function Profil() {
         credentials: 'include',
       })
       if (response.ok) {
+        await navigate('/', { replace: true })
         setUser(null)
-        navigate('/login')
       }
     } catch (error) {
       console.error('Échec de la déconnexion', error)

@@ -1,9 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 
-// ============================================================================
-// CATÉGORISATION DES ENTRÉES DU JOURNAL
-// ============================================================================
 
 export type JournalCategory = "commerce" | "bourse" | "chaudiere" | "alerte" | "colonie";
 
@@ -37,9 +34,6 @@ function isValidCategory(value: unknown): value is JournalCategory {
   return typeof value === "string" && VALID_CATEGORIES.includes(value as JournalCategory);
 }
 
-// ============================================================================
-// ÉCRITURE DANS LE JOURNAL
-// ============================================================================
 
 const MAX_MESSAGE_LENGTH = 255;
 
@@ -57,9 +51,6 @@ export async function recordJournalEntry(message: string, userId?: number | null
   }
 }
 
-// ============================================================================
-// LECTURE DU JOURNAL PUBLIC
-// ============================================================================
 
 const JOURNAL_LIMIT = 50;
 const JOURNAL_MAX_LIMIT = 100;
@@ -135,9 +126,6 @@ export async function getJournal(req: Request, res: Response): Promise<void> {
   res.json(entries);
 }
 
-// ============================================================================
-// STATISTIQUES DU JOURNAL
-// ============================================================================
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -170,4 +158,16 @@ export async function getJournalStats(_req: Request, res: Response): Promise<voi
     alertes_24h: alertsLast24h,
     notes_quart: shiftNotesCount,
   });
+}
+
+export async function getMessages(_req: Request, res: Response) {
+  try {
+    const messages = await prisma.colonie__messages_contact.findMany({
+      orderBy: { date_envoi: "desc" },
+    });
+    return res.json(messages);
+  } catch (error) {
+    console.error("[contact]", error);
+    return res.status(500).json({ error: "Erreur lors de la lecture des messages." });
+  }
 }

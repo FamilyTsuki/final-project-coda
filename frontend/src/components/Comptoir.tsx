@@ -8,7 +8,7 @@ export interface CatalogItem {
   name: string
   description: string
   price: number
-  trend: number
+  trend: 'up' | 'down' | 'stable'
   likes: number
   liked?: boolean
   image?: string
@@ -20,9 +20,9 @@ interface ComptoirProps {
   onLike?: (item: CatalogItem) => void
 }
 
-function trendLabel(trend: number) {
-  if (trend > 0) return { icon: '▲', text: `hausse +${trend} %`, cls: 'up' }
-  if (trend < 0) return { icon: '▼', text: `baisse ${trend} %`, cls: 'down' }
+function trendLabel(trend: CatalogItem['trend']) {
+  if (trend === 'up') return { icon: '▲', text: 'hausse', cls: 'up' }
+  if (trend === 'down') return { icon: '▼', text: 'baisse', cls: 'down' }
   return { icon: '■', text: 'stable', cls: 'flat' }
 }
 

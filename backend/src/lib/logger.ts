@@ -161,7 +161,7 @@ export async function logAdminAction(
   );
 }
 
-/** Bourse du cuivre : enregistre une variation de prix (ignorée si le prix ne change pas). */
+/** Bourse du cuivre : ignore les prix identiques sauf pour les changements de stock. */
 export async function logPriceChange(params: {
   produitId: number;
   ancienPrix: number;
@@ -169,8 +169,9 @@ export async function logPriceChange(params: {
   ancienStock: number;
   nouveauStock: number;
   userId?: number | null; // null = variation automatique (système / visiteur)
+  logUnchanged?: boolean;
 }): Promise<void> {
-  if (params.ancienPrix === params.nouveauPrix) return;
+  if (params.ancienPrix === params.nouveauPrix && !params.logUnchanged) return;
 
   await safeLog("historique prix", () =>
     prisma.boutique__historique_prix.create({
