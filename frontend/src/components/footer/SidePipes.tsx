@@ -18,6 +18,7 @@ export function SidePipes({ side }: { side: 'left' | 'right' }) {
       '--pipe-shadow': layer.tint.shadow,
       '--pipe-body': layer.tint.body,
       '--pipe-shine': layer.tint.shine,
+      '--pipe-flow': layer.tint.flow,
     } as CSSProperties
 
     const flanges = layer.sideFlanges.map((position) => {
@@ -30,6 +31,7 @@ export function SidePipes({ side }: { side: 'left' | 'right' }) {
 
     return (
       <span key={layer.id} className="footer__pipe" style={pipeStyle}>
+        <span className="footer__pipe-flow" />
         {flanges}
       </span>
     )

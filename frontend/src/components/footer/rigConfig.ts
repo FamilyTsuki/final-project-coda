@@ -7,11 +7,17 @@ export type PipeTint = {
   shadow: string
   body: string
   shine: string
+  flow: string
 }
 
 export const TINTS = {
-  copper: { shadow: '#4a2410', body: '#b8733a', shine: '#d29256' },
-  darkCopper: { shadow: '#24120a', body: '#6e3a18', shine: '#8a5230' },
+  copper: { shadow: '#4a2410', body: '#b8733a', shine: '#e9a66a', flow: 'rgb(255 191 102 / 0.5)' },
+  darkCopper: {
+    shadow: '#120803',
+    body: '#3d1f0c',
+    shine: '#5e3519',
+    flow: 'rgb(255 191 102 / 0.18)',
+  },
 } satisfies Record<string, PipeTint>
 
 export type FlangeSpot = {
@@ -49,18 +55,15 @@ export const FLANGE = {
   overhang: 3,
 }
 
-export const BODY_RATIO = 0.727
-export const SHINE_RATIO = 0.182
-
 export const PIPE_LAYERS: PipeLayer[] = [
   {
     id: 'feed',
     tint: TINTS.darkCopper,
     size: 25,
     route: [
-      { x: -44, y: -7 },
-      { x: -10, y: -7 },
-      { x: 34.5, y: 57.5 },
+      { x: -44, y: 3 },
+      { x: -10, y: 3 },
+      { x: 54.5, y: 57.5 },
       { x: RIG_WIDTH / 2, y: 57.5 },
     ],
     flanges: [

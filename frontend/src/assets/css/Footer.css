@@ -1,13 +1,10 @@
 .footer {
   --rig-scale: 0.6px;
+  --panel-cut: calc(40 * var(--rig-scale));
+  --panel-bottom: 0.25rem;
 
   position: relative;
-  padding: 1.5rem 0 1.25rem;
-  background: #0e0906;
-  border-top: 1px solid #8a6a2a;
-  box-shadow:
-    inset 0 3px 0 #130d09,
-    inset 0 4px 0 #4a3520;
+  padding: 0.1rem 0 0;
   color: #c8b693;
   font-family: 'Special Elite', 'Courier New', monospace;
 }
@@ -20,10 +17,40 @@
 }
 
 .footer__side {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
+  padding-bottom: var(--panel-bottom);
+}
+
+.footer__side::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0e0906;
+}
+
+.footer__side--left::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--panel-cut)),
+    calc(100% - var(--panel-cut)) 100%,
+    0 100%
+  );
+}
+
+.footer__side--right::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--panel-cut) 100%,
+    0 calc(100% - var(--panel-cut))
+  );
 }
 
 .footer__side--left {
@@ -50,12 +77,28 @@
   top: calc(var(--pipe-level) * var(--rig-scale));
   height: calc(var(--pipe-size) * var(--rig-scale));
   background: linear-gradient(
-    var(--pipe-shadow) 0 13.6%,
-    var(--pipe-body) 13.6% 40.9%,
-    var(--pipe-shine) 40.9% 59.1%,
-    var(--pipe-body) 59.1% 86.4%,
-    var(--pipe-shadow) 86.4%
+    var(--pipe-shadow) 0%,
+    var(--pipe-body) 32%,
+    var(--pipe-shine) 50%,
+    var(--pipe-body) 68%,
+    var(--pipe-shadow) 100%
   );
+}
+
+.footer__pipe-flow {
+  position: absolute;
+  inset: 36% 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--pipe-flow) 0 calc(24 * var(--rig-scale)),
+    transparent calc(24 * var(--rig-scale)) calc(94 * var(--rig-scale))
+  );
+  background-size: calc(188 * var(--rig-scale)) 100%;
+  animation: footer-side-flow 6s linear infinite;
+}
+
+.footer__side--right .footer__pipe-flow {
+  animation-direction: reverse;
 }
 
 .footer__side--left .footer__pipe {
@@ -73,8 +116,32 @@
   height: calc((var(--pipe-size) + var(--flange-overhang) * 2) * var(--rig-scale));
   border: 1px solid #2e1e13;
   border-radius: 1px;
-  background: linear-gradient(#f6d98b, #c9a03a 45%, #5a4214);
+  background: linear-gradient(#f6d98b, #c9a03a 50%, #5a4214);
   transform: translateX(-50%);
+}
+
+.footer__flow {
+  stroke-dasharray: 24 70;
+  animation: footer-flow 6s linear infinite;
+}
+
+@keyframes footer-flow {
+  to {
+    stroke-dashoffset: -188;
+  }
+}
+
+@keyframes footer-side-flow {
+  to {
+    background-position: calc(188 * var(--rig-scale)) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__flow,
+  .footer__pipe-flow {
+    animation: none;
+  }
 }
 
 .footer__rig {
@@ -134,8 +201,9 @@
 @media (min-width: 900px) {
   .footer {
     --rig-scale: 1.5px;
+    --panel-bottom: 1.5rem;
 
-    padding: 2rem 0 1.5rem;
+    padding: 0.2rem 0 0;
   }
 
   .footer__links,
