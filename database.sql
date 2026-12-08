@@ -163,6 +163,15 @@ CREATE TABLE IF NOT EXISTS `colonie__notes_quart` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
+-- Table structure for table `colonie__releves_soufre`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `colonie__releves_soufre` (
+  `id` int NOT NULL,
+  `taux` double NOT NULL COMMENT 'pourcentage de 0 à 100',
+  `date_releve` timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
 -- Table structure for table `comptes__code_2fa`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `comptes__code_2fa` (
@@ -304,6 +313,10 @@ ALTER TABLE `colonie__notes_quart`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_notes_user_jour_quart` (`user_id`,`jour`,`quart`);
 
+ALTER TABLE `colonie__releves_soufre`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_releves_soufre_date` (`date_releve`);
+
 ALTER TABLE `comptes__code_2fa`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_code_2fa_user` (`user_id`);
@@ -366,6 +379,9 @@ ALTER TABLE `colonie__messages_contact`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `colonie__notes_quart`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `colonie__releves_soufre`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `comptes__code_2fa`

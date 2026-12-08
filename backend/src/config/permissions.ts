@@ -23,6 +23,9 @@ export const PERMISSIONS = {
     "contact:send": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
     "journal:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
 
+    // sulfur
+    "toxicity:simulate": [ADMIN],
+
     //admin & sécure
     "dashboard:access": [ADMIN],
     "users:manage": [ADMIN],
