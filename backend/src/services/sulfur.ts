@@ -6,6 +6,15 @@ const PULL = 0.02;
 const SPIKE_MIN = 85;
 const SPIKE_MAX = 95;
 
+const TICK_MS = 5000;
+const PURGE_EVERY_MS = 10 * 60 * 1000;
+const RETENTION_MS= 24 * 60 * 60 * 1000;
+
+let timer: NodeJS.Timeout | null = null;
+let busy = false;
+let lastPurge = 0;
+
+
 let lastTaux: number | null = null;
 
 
@@ -39,6 +48,25 @@ async function currentTaux(): Promise<number>{
         return bddTaux?.taux ?? BASELINE;
     }
     return lastTaux;
+}
+
+async function tick(){
+    if(!busy){
+        busy = true;
+        try {
+            await generateReading();
+            if(Date.now() - lastPurge > PURGE_EVERY_MS){
+                lastPurge = Date.now();
+                await purgeOldReadings();
+            }
+
+        } catch(err){
+            console.error(`[sulfur]${err}`);
+        } finally {
+            busy = false;
+        }
+    }
+
 }
 
 export async function getLatestReading(): Promise<SulfurReading | null> {
@@ -80,6 +108,27 @@ export async function triggerSpike(): Promise<SulfurReading> {
     const savedTaux = await saveReading(randTaux);
     lastTaux = randTaux;
     return savedTaux;
+}
+
+export async function purgeOldReadings(){
+    const limitTime = new Date(Date.now() - RETENTION_MS);
+    const {count} = await prisma.colonie__releves_soufre.deleteMany({
+        where: { date_releve: { lt: limitTime } },
+    });
+    return count;
+}
+
+export function startSulfurSimulation(){
+    if(timer !== null) return;
+    void tick()
+    timer = setInterval(tick, TICK_MS);
+}
+
+export function stopSulfurSimulation(){
+    if(timer !== null) {
+        clearInterval(timer);
+    };
+    timer = null;
 }
 
 
