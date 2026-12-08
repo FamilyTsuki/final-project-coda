@@ -11,6 +11,6 @@ router.post("/", requirePermission("orders:create"), createOrder);
 router.get("/:orderId", requirePermission("orders:readOwn"), getOrder);
 router.post("/:orderId/pay", requirePermission("orders:create"), payOrder);
 router.get("/:orderId/invoice", requirePermission("orders:readOwn"), getOrderInvoice);
-router.get("/:orderId/hystory", requirePermission("orders:readOwn"), getOrderHistory);
+router.get("/:orderId/history", requirePermission("orders:readOwn"), getOrderHistory);
 
 export default router;
