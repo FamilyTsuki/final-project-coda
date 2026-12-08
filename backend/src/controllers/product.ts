@@ -7,6 +7,7 @@ import {
   ADMIN_ACTIONS,
   LOG_ENTITIES,
 } from "../lib/logger.js";
+import { calculateStockPriceVariation } from "./pricevariation.js";
 
 interface ProductBody {
   nom: string;
@@ -104,16 +105,34 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const before = await prisma.boutique__produits.findUnique({ where: { id } });
-  if (!before) {
+  const result = await prisma.$transaction(async (tx) => {
+    const before = await tx.boutique__produits.findUnique({ where: { id } });
+    if (!before) return null;
+
+    let product = await tx.boutique__produits.update({
+      where: { id },
+      data: req.body,
+    });
+
+    if (product.stock !== before.stock) {
+      product = await tx.boutique__produits.update({
+        where: { id },
+        data: {
+          prix: calculateStockPriceVariation(product.prix, before.stock, product.stock),
+          stock_veille: product.stock,
+        },
+      });
+    }
+
+    return { before, product };
+  });
+
+  if (!result) {
     res.status(404).json({ message: "Produit introuvable" });
     return;
   }
 
-  const product = await prisma.boutique__produits.update({
-    where: { id },
-    data: req.body,
-  });
+  const { before, product } = result;
 
   // Liste uniquement les champs réellement modifiés
   const changes: Record<string, { avant: unknown; apres: unknown }> = {};
@@ -136,6 +155,7 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     ancienStock: before.stock,
     nouveauStock: product.stock,
     userId: req.user?.id,
+    logUnchanged: before.stock !== product.stock,
   });
 
   res.json(product);

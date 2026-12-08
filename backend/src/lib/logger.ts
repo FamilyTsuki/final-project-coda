@@ -161,7 +161,7 @@ export async function logAdminAction(
   );
 }
 
-/** Bourse du cuivre : enregistre une variation de prix (ignorée si le prix ne change pas). */
+/** Bourse du cuivre : ignore les prix identiques sauf pour les changements de stock. */
 export async function logPriceChange(params: {
   produitId: number;
   ancienPrix: number;
