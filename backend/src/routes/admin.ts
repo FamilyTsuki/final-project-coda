@@ -1,20 +1,23 @@
-import { Router } from "express"
-import { authenticate } from "../middlewares/auth.js"
-import { requirePermission } from "../middlewares/authorize.js"
+import { Router } from "express";
+import { authenticate } from "../middlewares/auth.js";
+import { requirePermission } from "../middlewares/authorize.js";
 import {
-    getAllUsers,
-    updateUserRole,
-    deleteUser,
-    getAccessLogs,
-    getSecurityLogs,
-    getAdminActionLogs,
-    getAllDiscounts,
-    createDiscount,
-    updateDiscount,
-    deleteDiscount,
-    getPriceHistoryLogs,
-    getOrderStatusLogs,
-} from "../controllers/admin.js"
+  getAllUsers,
+  updateUserRole,
+  deleteUser,
+  getAccessLogs,
+  getSecurityLogs,
+  getAdminActionLogs,
+  getAllDiscounts,
+  createDiscount,
+  updateDiscount,
+  deleteDiscount,
+  getPriceHistoryLogs,
+  getOrderStatusLogs,
+  getAdminOrders,
+  updateAdminOrderStatus,
+  getAdminOrderInvoice,
+} from "../controllers/admin.js";
 
 const router = Router();
 
@@ -32,6 +35,8 @@ router.patch("/discounts/:id", requirePermission("promos:manage"), updateDiscoun
 router.delete("/discounts/:id", requirePermission("promos:manage"), deleteDiscount);
 router.get("/logs/prix", requirePermission("logs:read"), getPriceHistoryLogs);
 router.get("/logs/commandes", requirePermission("logs:read"), getOrderStatusLogs);
-
+router.get("/orders", requirePermission("orders:readAll"), getAdminOrders);
+router.get("/orders/:id/invoice", requirePermission("orders:readAll"), getAdminOrderInvoice);
+router.patch("/orders/:id", requirePermission("orders:readAll"), updateAdminOrderStatus);
 
 export default router;

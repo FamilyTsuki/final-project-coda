@@ -31,7 +31,7 @@ class OrderHttpError extends Error {
   }
 }
 
-const orderInclude = {
+export const orderInclude = {
   boutique__code_promos: { select: { code: true, pourcentage: true } },
   comptes__users: { select: { pseudo: true, email: true } },
   boutique__lignes_commande: {
@@ -40,7 +40,7 @@ const orderInclude = {
   },
 } as const;
 
-type LoadedOrder = NonNullable<
+export type LoadedOrder = NonNullable<
   Awaited<
     ReturnType<
       typeof prisma.boutique__commandes.findUnique<{
@@ -112,7 +112,7 @@ function extractDelivery(commande: LoadedOrder): DeliveryInfo | null {
   };
 }
 
-function formatOrder(commande: LoadedOrder) {
+export function formatOrder(commande: LoadedOrder) {
   const lignes = commande.boutique__lignes_commande.map((ligne) => ({
     produit_id: ligne.produit_id,
     nom: ligne.boutique__produits.nom,
