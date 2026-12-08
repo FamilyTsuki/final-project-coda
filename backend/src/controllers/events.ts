@@ -205,3 +205,29 @@ export const updateEvent = async (req: Request, res: Response): Promise<void> =>
     });
     res.json(formatEvent(updated));
 };
+
+// DELETE /api/events/:id — Supprimer un événement
+export const deleteEvent = async (req: Request, res: Response): Promise<void> => {
+    const id = parsePositiveId(req.params.id);
+    if (!id) {
+        res.status(400).json({ error: "ID d'événement invalide" });
+        return;
+    }
+
+    const existing = await prisma.colonie__evenements.findUnique({ where: { id } });
+    if (!existing) {
+        res.status(404).json({ error: "Evenement introuvable" });
+        return;
+    }
+
+    await prisma.colonie__evenements.delete({ where: { id } });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.SUPPRESSION,
+        entite: LOG_ENTITIES.EVENEMENT,
+        entiteId: id,
+        details: { titre: existing.titre, type_evenement: existing.type_evenement },
+    });
+
+    res.status(204).send();
+};
