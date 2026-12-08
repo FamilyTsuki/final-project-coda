@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import '../../assets/css/layout.css'
+import '../../assets/css/ui.css'
+import { MAIN_NAV } from '../../config/navigation'
+import { hasPermission, roleLabel } from '../../config/permissions'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
-import { hasPermission, roleLabel } from '../../config/permissions'
-import { MAIN_NAV } from '../../config/navigation'
 import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
-import '../../assets/css/ui.css'
-import '../../assets/css/layout.css'
 
 function isSectionActive(section: string, pathname: string, hash: string): boolean {
   if (pathname !== '/') return false
@@ -22,18 +22,14 @@ function SulfurPill() {
   const zone = level === null ? 'unknown' : sulfurZone(level)
   const text = level === null ? '—' : `${Math.round(level)} %`
   return (
-    <Link
-      to="/moniteur"
+    <span
       className={`sulfur-pill sulfur-pill--${zone}`}
-      aria-label={
-        level === null
-          ? 'Taux de soufre indisponible, ouvrir le moniteur'
-          : `Taux de soufre ${text}, ouvrir le moniteur`
-      }
+      role="status"
+      aria-label={level === null ? 'Taux de soufre indisponible' : `Taux de soufre ${text}`}
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
       <span aria-hidden="true">Soufre {text}</span>
-    </Link>
+    </span>
   )
 }
 
@@ -156,7 +152,6 @@ export function TopNav() {
         <SulfurPill />
         <CartLink count={count} />
         <UserArea />
-        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
       </div>
 
       <button
@@ -177,6 +172,7 @@ export function TopNav() {
       </button>
 
       <div className={`topnav__menu${open ? ' topnav__menu--open' : ''}`} id="topnav-menu">
+        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         <nav className="topnav__nav" aria-label="Navigation principale">
           <ul className="topnav__links">
             {MAIN_NAV.map((item) => {
@@ -210,7 +206,6 @@ export function TopNav() {
           <SulfurPill />
           <CartLink count={count} />
           <UserArea />
-          <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         </div>
       </div>
     </header>
