@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
-import { logJournal, logOrderStatus } from "../lib/logger.js";
+import { logJournal, logOrderStatus, logPriceChange } from "../lib/logger.js";
 import { formatIsoDate, isPromoExpired } from "../lib/promo.js";
+import { calculateStockPriceVariation } from "./pricevariation.js";
 
 class HttpError extends Error {
   status: number;
@@ -269,6 +270,14 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
         throw new HttpError(400, "Votre panier est vide");
       }
 
+      const priceChanges: Array<{
+        produitId: number;
+        ancienPrix: number;
+        nouveauPrix: number;
+        ancienStock: number;
+        nouveauStock: number;
+      }> = [];
+
       let promo: { id: number; code: string; pourcentage: number } | null = null;
       if (promoCode) {
         const foundPromo = await tx.boutique__code_promos.findUnique({
@@ -285,9 +294,20 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
       }
 
       for (const item of cartItems) {
+        const previousProduct = item.boutique__produits;
+        const newStock = previousProduct.stock - item.quantite;
+        const newPrice = calculateStockPriceVariation(
+          previousProduct.prix,
+          previousProduct.stock,
+          newStock,
+        );
         const updated = await tx.boutique__produits.updateMany({
           where: { id: item.produit_id, stock: { gte: item.quantite } },
-          data: { stock: { decrement: item.quantite } },
+          data: {
+            stock: { decrement: item.quantite },
+            prix: newPrice,
+            stock_veille: newStock,
+          },
         });
 
         if (updated.count === 0) {
@@ -300,6 +320,14 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
             `Stock insuffisant pour « ${item.boutique__produits.nom} » (disponible : ${fresh?.stock ?? 0}, demandé : ${item.quantite})`,
           );
         }
+
+        priceChanges.push({
+          produitId: item.produit_id,
+          ancienPrix: previousProduct.prix,
+          nouveauPrix: newPrice,
+          ancienStock: previousProduct.stock,
+          nouveauStock: newStock,
+        });
       }
 
       const subtotal = cartItems.reduce(
@@ -342,8 +370,12 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
         where: { user_id: userId },
       });
 
-      return { commande, totalItems };
+      return { commande, totalItems, priceChanges };
     });
+
+    for (const change of result.priceChanges) {
+      await logPriceChange({ ...change, userId, logUnchanged: true });
+    }
 
     await logOrderStatus({
       commandeId: result.commande.id,
