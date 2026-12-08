@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS `boutique__commandes` (
   `statut` varchar(50) NOT NULL DEFAULT 'en_attente',
   `total` int UNSIGNED NOT NULL COMMENT 'en centimes',
   `id_facture` int DEFAULT NULL COMMENT 'NULL tant que la commande n''est pas payée',
+  `paiement` varchar(20) DEFAULT NULL COMMENT 'carte, troc',
+  `livraison_destinataire` varchar(100) DEFAULT NULL,
+  `livraison_secteur` varchar(100) DEFAULT NULL,
+  `livraison_adresse` varchar(255) DEFAULT NULL,
+  `livraison_creneau` varchar(20) DEFAULT NULL,
+  `livraison_instructions` varchar(255) DEFAULT NULL,
   `date_commande` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
