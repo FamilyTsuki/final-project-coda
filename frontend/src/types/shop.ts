@@ -73,7 +73,7 @@ export type DeliveryInfo = {
   instructions: string
 }
 
-export type PaymentMethod = 'jetons' | 'carte' | 'troc'
+export type PaymentMethod = 'carte' | 'troc'
 
 export type OrderStatus = 'en_attente' | 'payee' | 'en_preparation' | 'expediee' | 'livree' | 'annulee'
 
@@ -86,6 +86,7 @@ export type OrderLine = {
 
 export type Order = {
   id: number
+  id_facture?: number | null
   statut: OrderStatus
   total: number
   date_commande: string

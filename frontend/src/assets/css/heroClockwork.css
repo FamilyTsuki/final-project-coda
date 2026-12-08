@@ -1,0 +1,165 @@
+.hero-clockwork {
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: min(820px, calc(100dvh - var(--nav-height) - 6.5rem));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.hero-clockwork__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+}
+
+.hero-clockwork__outer-rotor,
+.hero-clockwork__inner-rotor,
+.hero-clockwork__pinion-rotor {
+  transform: rotate(0deg);
+}
+
+.hero-clockwork__plaque {
+  position: absolute;
+  left: 50%;
+  top: 43.53%;
+  translate: -50% -50%;
+  width: 48%;
+  max-width: calc(100vw - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.hero-clockwork__plaque .home__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.45rem, 1.6cqi, 1rem);
+  margin: 0;
+  font-size: clamp(1.9rem, 7.2cqi, 4.4rem);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.hero-clockwork__plaque .home__subtitle {
+  display: block;
+  margin: 0;
+  padding-top: clamp(0.35rem, 1.2cqi, 0.75rem);
+  border-top: 1px solid var(--brass);
+  font-size: clamp(1rem, 3.6cqi, 2rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-clockwork__outer-rotor {
+    animation: hero-gear-outer-step 10.8s linear infinite;
+  }
+
+  .hero-clockwork__inner-rotor {
+    animation: hero-gear-inner-step 3.6s linear infinite;
+  }
+
+  .hero-clockwork__pinion-rotor {
+    animation: hero-gear-pinion-step 3.6s linear infinite;
+  }
+}
+
+@keyframes hero-gear-outer-step {
+  0% {
+    transform: rotate(0deg);
+  }
+  2.4% {
+    transform: rotate(10.45deg);
+  }
+  3.5%,
+  16.66% {
+    transform: rotate(10deg);
+  }
+  19.06% {
+    transform: rotate(20.45deg);
+  }
+  20.16%,
+  33.33% {
+    transform: rotate(20deg);
+  }
+  35.73% {
+    transform: rotate(30.45deg);
+  }
+  36.83%,
+  50% {
+    transform: rotate(30deg);
+  }
+  52.4% {
+    transform: rotate(40.45deg);
+  }
+  53.5%,
+  66.66% {
+    transform: rotate(40deg);
+  }
+  69.06% {
+    transform: rotate(50.45deg);
+  }
+  70.16%,
+  83.33% {
+    transform: rotate(50deg);
+  }
+  85.73% {
+    transform: rotate(60.45deg);
+  }
+  86.83%,
+  100% {
+    transform: rotate(60deg);
+  }
+}
+
+@keyframes hero-gear-inner-step {
+  0% {
+    transform: rotate(0deg);
+  }
+  7.2% {
+    transform: rotate(-15.6deg);
+  }
+  10.5%,
+  50% {
+    transform: rotate(-15deg);
+  }
+  57.2% {
+    transform: rotate(-30.6deg);
+  }
+  60.5%,
+  100% {
+    transform: rotate(-30deg);
+  }
+}
+
+@keyframes hero-gear-pinion-step {
+  0% {
+    transform: rotate(0deg);
+  }
+  7.2% {
+    transform: rotate(31deg);
+  }
+  10.5%,
+  50% {
+    transform: rotate(30deg);
+  }
+  57.2% {
+    transform: rotate(61deg);
+  }
+  60.5%,
+  100% {
+    transform: rotate(60deg);
+  }
+}
