@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Landing } from './Landing'
-import { Gauge, Gear, Pipe, Valve } from './Parts'
+import { Gear, Pipe, Valve } from './Parts'
 
 const NARROW = {
   width: 34,
@@ -13,7 +13,7 @@ const NARROW = {
     { x: 0, y: 280, radius: 30, duration: 22, tint: 'copper' as const },
     { x: 0, y: 280, radius: 40, duration: 28, reverse: true },
   ],
-  instrument: { x: 20, y: 120, radius: 10 },
+  instrument: { y: 120, radius: 10 },
   edgeWidth: 2,
 }
 
@@ -28,7 +28,7 @@ const WIDE = {
     { x: 150, y: 760, radius: 70, duration: 34, reverse: true },
     { x: 50, y: 330, radius: 76, duration: 36 },
   ],
-  instrument: { x: 60, y: 160, radius: 26 },
+  instrument: { y: 160, radius: 26 },
   edgeWidth: 4,
 }
 
@@ -80,11 +80,9 @@ export function Side({
     const gear = layout.gears[rank % 2]
     gears.push(<Gear key={index} {...gear} y={top + gear.y} />)
 
-    const { x, radius } = layout.instrument
+    const { radius } = layout.instrument
     const y = top + layout.instrument.y
-    if (rank % 2 === 0) {
-      instruments.push(<Gauge key={index} x={x} y={y} radius={radius} duration={3 + (rank % 4)} />)
-    } else {
+    if (rank % 2 !== 0) {
       const pipeX = layout.pipes[0].x
       instruments.push(<Valve key={index} x={pipeX} y={y} radius={radius * 0.8} />)
     }
