@@ -8,7 +8,7 @@ export function calculateStockPriceVariation(
 ): number {
   const difference = stockYesterday / Math.max(stockToday, 1);
   const adjustedPrice = price * difference;
-  return Math.max(1, Math.round(adjustedPrice / 100) * 100);
+  return Math.max(1, Math.trunc(adjustedPrice));
 }
 
 export async function varyProductPrices(): Promise<void> {
@@ -23,27 +23,21 @@ export async function varyProductPrices(): Promise<void> {
       product.stock,
     );
 
-    if (newPrice !== product.prix) {
-      await prisma.boutique__produits.update({
-        where: { id: product.id },
-        data: {
-          prix: newPrice,
-          stock_veille: product.stock,
-        },
-      });
+    await prisma.boutique__produits.update({
+      where: { id: product.id },
+      data: {
+        prix: newPrice,
+        stock_veille: product.stock,
+      },
+    });
 
-      await logPriceChange({
-        produitId: product.id,
-        ancienPrix: product.prix,
-        nouveauPrix: newPrice,
-        ancienStock: product.stock_veille,
-        nouveauStock: product.stock,
-      });
-    } else {
-      await prisma.boutique__produits.update({
-        where: { id: product.id },
-        data: { stock_veille: product.stock },
-      });
-    }
+    await logPriceChange({
+      produitId: product.id,
+      ancienPrix: product.prix,
+      nouveauPrix: newPrice,
+      ancienStock: product.stock_veille,
+      nouveauStock: product.stock,
+      logUnchanged: true,
+    });
   }
 }

@@ -169,8 +169,9 @@ export async function logPriceChange(params: {
   ancienStock: number;
   nouveauStock: number;
   userId?: number | null; // null = variation automatique (système / visiteur)
+  logUnchanged?: boolean;
 }): Promise<void> {
-  if (params.ancienPrix === params.nouveauPrix) return;
+  if (params.ancienPrix === params.nouveauPrix && !params.logUnchanged) return;
 
   await safeLog("historique prix", () =>
     prisma.boutique__historique_prix.create({
