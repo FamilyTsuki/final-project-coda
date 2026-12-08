@@ -31,7 +31,7 @@ export function Home() {
             name: p.nom,
             description: p.description ?? '',
             price: p.prix,
-            trend: 0, // pas encore dans l'API
+            trend: p.priceTrend,
             likes: p.likesCount ?? 0,
             liked: p.likedByMe ?? false,
           })),
