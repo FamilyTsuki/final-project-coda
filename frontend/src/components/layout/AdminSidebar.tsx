@@ -18,8 +18,8 @@ export function AdminSidebar() {
     setError(null)
     try {
       await logout()
+      await navigate('/', { replace: true })
       setUser(null)
-      navigate('/login')
     } catch (caught) {
       setError(errorMessage(caught))
       setPending(false)

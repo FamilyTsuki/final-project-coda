@@ -30,6 +30,12 @@ model boutique__commandes {
   statut                         String                           @default("en_attente") @db.VarChar(50)
   total                          Int                              @db.UnsignedInt
   id_facture                     Int?                             @unique(map: "uq_commandes_facture")
+  paiement                       String?                          @db.VarChar(20)
+  livraison_destinataire         String?                          @db.VarChar(100)
+  livraison_secteur              String?                          @db.VarChar(100)
+  livraison_adresse              String?                          @db.VarChar(255)
+  livraison_creneau              String?                          @db.VarChar(20)
+  livraison_instructions         String?                          @db.VarChar(255)
   date_commande                  DateTime                         @default(now()) @db.Timestamp(0)
   boutique__code_promos          boutique__code_promos?           @relation(fields: [code_promo_id], references: [id], onDelete: Restrict, map: "fk_commandes_code_promo")
   comptes__users                 comptes__users                   @relation(fields: [user_id], references: [id], map: "fk_commandes_user")
@@ -105,6 +111,8 @@ model boutique__produits {
   boutique__like            boutique__like[]
   boutique__panier          boutique__panier[]
   boutique__categories      boutique__categories?       @relation(fields: [id_categorie], references: [id], map: "fk_produits_categorie")
+  comptes__inventaire       comptes__inventaire[]
+  comptes__historique_inventaire  comptes__historique_inventaire[]
 
   @@index([id_categorie], map: "fk_produits_categorie")
 }
@@ -262,4 +270,36 @@ model comptes__users {
   comptes__logs_securite         comptes__logs_securite[]
   comptes__logs_actions          comptes__logs_actions[]
   boutique__historique_commandes boutique__historique_commandes[]
+  comptes__inventaire            comptes__inventaire[]
+  comptes__historique_inventaire comptes__historique_inventaire[]
+}
+
+/// Inventaire courant de chaque citoyen (1 ligne par couple utilisateur / produit)
+model comptes__inventaire {
+  user_id          Int
+  produit_id       Int
+  quantite         Int                @default(0)
+  date_acquisition DateTime           @default(now()) @db.Timestamp(0)
+  comptes__users   comptes__users     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_inventaire_user")
+  boutique__produits boutique__produits @relation(fields: [produit_id], references: [id], onDelete: Cascade, map: "fk_inventaire_produit")
+
+  @@id([user_id, produit_id])
+  @@index([produit_id], map: "fk_inventaire_produit")
+}
+
+/// Historique de tous les mouvements d'inventaire (kit de départ, achat, utilisation...)
+model comptes__historique_inventaire {
+  id                 Int                 @id @default(autoincrement())
+  user_id            Int
+  produit_id         Int?
+  delta              Int
+  quantite_apres     Int
+  motif              String              @db.VarChar(50)
+  details            String?             @db.VarChar(255)
+  date_mouvement     DateTime            @default(now()) @db.Timestamp(0)
+  comptes__users     comptes__users      @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_hist_inventaire_user")
+  boutique__produits boutique__produits? @relation(fields: [produit_id], references: [id], onDelete: SetNull, map: "fk_hist_inventaire_produit")
+
+  @@index([user_id, date_mouvement], map: "idx_hist_inventaire_user_date")
+  @@index([produit_id], map: "fk_hist_inventaire_produit")
 }

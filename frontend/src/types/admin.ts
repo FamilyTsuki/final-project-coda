@@ -20,12 +20,14 @@ export type AdminStats = {
 
 export type AdminOrderSummary = {
   id: number
+  id_facture?: number | null
   date_commande: string
   total: number
   statut: OrderStatus
   articles: number
   paiement: string | null
   client: string
+  client_email?: string
 }
 
 export type PaginatedOrders = {

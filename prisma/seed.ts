@@ -1,7 +1,9 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
+import process from "node:process";
 import { prisma } from "../backend/src/lib/prisma.js";
 import { ROLES } from "../backend/src/config/roles.js";
+import { grantStarterKit } from "../backend/src/services/inventory.js";
 
 interface SeedProduct {
   nom: string;
@@ -227,6 +229,18 @@ async function main() {
   }
 
   console.log(`Seed démo OK : ${demoUsers.length} comptes de test, ${demoPromos.length} codes promo.`);
+
+  // Attribution du kit de départ
+  const allUsers = await prisma.comptes__users.findMany({
+    select: { id: true },
+  });
+  let kitsGranted = 0;
+  for (const user of allUsers) {
+    if (await grantStarterKit(user.id)) {
+      kitsGranted++;
+    }
+  }
+  console.log(`Seed inventaire OK : Kit de départ attribué à ${kitsGranted}/${allUsers.length} comptes`);
 }
 
 main()

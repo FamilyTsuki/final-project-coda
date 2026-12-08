@@ -20,8 +20,7 @@ import '../../assets/css/shop.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
 
 const METHODS: readonly { value: PaymentMethod; title: string; hint: string }[] = [
-  { value: 'jetons', title: 'Jetons de cuivre', hint: 'Débit du solde de votre compte' },
-  { value: 'carte', title: 'Carte de rationnement', hint: 'Paiement par carte de test' },
+  { value: 'carte', title: 'Carte bancaire', hint: 'Paiement par carte de test' },
   { value: 'troc', title: 'Troc', hint: 'Échange à valider au guichet' },
 ]
 
@@ -44,7 +43,7 @@ function validateCard(numero: string, expiration: string, cryptogramme: string):
 function PaymentForm({ order }: { order: Order }) {
   const navigate = useNavigate()
   const { refresh, clearDiscount } = useCart()
-  const [method, setMethod] = useState<PaymentMethod>('jetons')
+  const [method, setMethod] = useState<PaymentMethod>('carte')
   const [numero, setNumero] = useState('')
   const [expiration, setExpiration] = useState('')
   const [cryptogramme, setCryptogramme] = useState('')
