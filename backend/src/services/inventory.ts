@@ -43,4 +43,33 @@ export async function grantStarterKit(userId: number): Promise<boolean> {
       itemsToGrant = fallback.map((p) => ({ produitId: p.id, nom: p.nom, quantite: 1 }));
    }
 
+   if (itemsToGrant.length === 0) return false;
+
+   //ajout d'objet + écriture historique
+   await prisma.$transaction(async (tx) => {
+      for (const item of itemsToGrant) {
+         const updated = await tx.comptes__inventaire.upsert({
+            where: { user_id_produit_id: { user_id: userId, produit_id: item.produitId } },
+            update: { quantite: { increment: item.quantite } },
+            create: {
+               user_id: userId,
+               produit_id: item.produitId,
+               quantite: item.quantite,
+            },
+         });
+
+         await tx.comptes__historique_inventaire.create({
+            data: {
+               user_id: userId,
+               produit_id: item.produitId,
+               delta: item.quantite,
+               quantite_apres: updated.quantite,
+               motif: INVENTORY_MOTIFS.KIT_DEPART,
+               details: `Dotation de bienvenue : ${item.quantite}× ${item.nom}`,
+            },
+         });
+      }
+   });
+
+   return true;
 }
