@@ -9,6 +9,7 @@ const SPIKE_MAX = 95;
 const TICK_MS = 5000;
 const PURGE_EVERY_MS = 10 * 60 * 1000;
 const RETENTION_MS= 24 * 60 * 60 * 1000;
+const SPIKE_PROBABILITY = 1/120;
 
 let timer: NodeJS.Timeout | null = null;
 let busy = false;
@@ -54,7 +55,11 @@ async function tick(){
     if(!busy){
         busy = true;
         try {
-            await generateReading();
+            if(Math.random() < SPIKE_PROBABILITY){
+                await triggerSpike();
+            } else {
+                await generateReading();
+            }
             if(Date.now() - lastPurge > PURGE_EVERY_MS){
                 lastPurge = Date.now();
                 await purgeOldReadings();
