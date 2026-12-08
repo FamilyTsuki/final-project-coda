@@ -29,10 +29,6 @@ function PipeRun({
     )
   })
 
-  let flowWidth = layer.size * 0.28
-  if (flowWidth < 3) {
-    flowWidth = 3
-  }
   const maskId = `footer-mask-${layer.id}-${side}`
   const blurId = `footer-blur-${layer.id}-${side}`
   const height = rigHeight()
@@ -60,13 +56,6 @@ function PipeRun({
           <path d={path} stroke={layer.tint.body} strokeWidth={layer.size * 0.68} />
           <path d={path} stroke={layer.tint.shine} strokeWidth={layer.size * 0.24} />
         </g>
-        <path
-          className="footer__flow"
-          d={path}
-          stroke={layer.tint.flow}
-          strokeWidth={flowWidth}
-          strokeLinecap="round"
-        />
       </g>
       <g fill="url(#footer-brass)" stroke="#2e1e13" strokeWidth="1">
         {flanges}
@@ -92,10 +81,37 @@ function Tank() {
   )
 }
 
-function RigLayer({ zIndex, children }: { zIndex: number; children: ReactNode }) {
+function CornerMasks() {
+  const mainRoute = PIPE_LAYERS[PIPE_LAYERS.length - 1].route
+  const [start, elbow, drop] = mainRoute
+  const bottom = rigHeight()
+  const rightStart = RIG_WIDTH - start.x
+  const rightElbow = RIG_WIDTH - elbow.x
+  const rightDrop = RIG_WIDTH - drop.x
+
+  const leftPath = `M -2 ${start.y} L ${start.x} ${start.y} L ${elbow.x} ${elbow.y} L ${drop.x} ${drop.y} L ${drop.x} ${bottom} L -2 ${bottom} Z`
+  const rightPath = `M ${RIG_WIDTH + 2} ${start.y} L ${rightStart} ${start.y} L ${rightElbow} ${elbow.y} L ${rightDrop} ${drop.y} L ${rightDrop} ${bottom} L ${RIG_WIDTH + 2} ${bottom} Z`
+
+  return (
+    <g fill="#0e0906">
+      <path d={leftPath} />
+      <path d={rightPath} />
+    </g>
+  )
+}
+
+function RigLayer({
+  zIndex,
+  className = 'footer__layer',
+  children,
+}: {
+  zIndex: number
+  className?: string
+  children: ReactNode
+}) {
   return (
     <svg
-      className="footer__layer"
+      className={className}
       viewBox={`0 0 ${RIG_WIDTH} ${rigHeight()}`}
       style={{ '--layer': zIndex } as CSSProperties}
       focusable="false"
@@ -116,9 +132,11 @@ export function FooterTank() {
     )
   })
 
+  const mainY = PIPE_LAYERS[PIPE_LAYERS.length - 1].route[0].y
   const rigStyle = {
     '--rig-width': RIG_WIDTH,
     '--rig-height': rigHeight(),
+    '--main-pipe-y': mainY,
   } as CSSProperties
 
   return (
@@ -132,6 +150,9 @@ export function FooterTank() {
           </linearGradient>
         </defs>
       </svg>
+      <RigLayer zIndex={3} className="footer__layer footer__corners">
+        <CornerMasks />
+      </RigLayer>
       {runs}
       <RigLayer zIndex={rigLayerIndex(PIPE_LAYERS.length)}>
         <Tank />

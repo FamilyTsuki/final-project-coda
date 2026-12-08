@@ -76,9 +76,9 @@ export function rigHeight(): number {
 }
 
 export function sideLayerIndex(index: number): number {
-  return index * 2 + 1
+  return index * 3 + 1
 }
 
 export function rigLayerIndex(index: number): number {
-  return index * 2 + 2
+  return index * 3 + 2
 }

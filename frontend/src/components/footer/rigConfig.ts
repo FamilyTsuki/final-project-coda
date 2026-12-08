@@ -7,16 +7,14 @@ export type PipeTint = {
   shadow: string
   body: string
   shine: string
-  flow: string
 }
 
 export const TINTS = {
-  copper: { shadow: '#4a2410', body: '#b8733a', shine: '#e9a66a', flow: 'rgb(255 191 102 / 0.5)' },
+  copper: { shadow: '#4a2410', body: '#b8733a', shine: '#e9a66a' },
   darkCopper: {
     shadow: '#120803',
     body: '#3d1f0c',
     shine: '#5e3519',
-    flow: 'rgb(255 191 102 / 0.18)',
   },
 } satisfies Record<string, PipeTint>
 
