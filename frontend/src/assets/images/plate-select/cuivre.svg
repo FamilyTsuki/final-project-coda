@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="320" height="72">
+  <filter id="relief">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="4" stitchTiles="stitch" />
+    <feDiffuseLighting surfaceScale="1.4" lighting-color="#ffd2a8"><feDistantLight azimuth="225" elevation="55" /></feDiffuseLighting>
+    <feComposite in2="SourceGraphic" operator="arithmetic" k1="1" />
+  </filter>
+  <filter id="patine">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="21" stitchTiles="stitch" />
+    <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .5  0 0 0 2 -1.1" />
+  </filter>
+  <filter id="marbrures">
+    <feTurbulence type="fractalNoise" baseFrequency=".018 .05" numOctaves="4" seed="9" stitchTiles="stitch" />
+    <feColorMatrix values="0 0 0 0 .3  0 0 0 0 .08  0 0 0 0 .03  0 0 0 2.6 -1" />
+  </filter>
+  <linearGradient id="reflet" y1="1" x2="1">
+    <stop stop-color="#fff0d8" stop-opacity="0" /><stop offset=".45" stop-color="#ffd8a8" stop-opacity=".42" /><stop offset=".6" stop-color="#fff0d8" stop-opacity="0" />
+  </linearGradient>
+  <rect width="320" height="72" fill="#b5582a" />
+  <rect width="320" height="72" fill="#b5582a" filter="url(#relief)" opacity=".3" />
+  <rect width="320" height="72" filter="url(#patine)" opacity=".5" />
+  <rect width="320" height="72" filter="url(#marbrures)" />
+  <rect width="320" height="72" fill="url(#reflet)" />
+</svg>

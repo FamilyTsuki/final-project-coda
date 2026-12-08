@@ -1,6 +1,7 @@
 import '../assets/css/Comptoir.css'
 import likeIcon from '../assets/images/like-steampunk.png'
 import { useMemo, useState } from 'react'
+import { PlateSelect, type PlateOption } from './ui/PlateSelect'
 
 export interface CatalogItem {
   id: number
@@ -26,6 +27,13 @@ function trendLabel(trend: number) {
 }
 
 type SortOption = 'default' | 'likes' | 'price-asc' | 'price-desc'
+
+const SORT_OPTIONS: PlateOption[] = [
+  { value: 'default', label: 'Par défaut' },
+  { value: 'likes', label: 'Les plus likés' },
+  { value: 'price-asc', label: 'Prix croissant' },
+  { value: 'price-desc', label: 'Prix décroissant' },
+]
 
 export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   const [sortBy, setSortBy] = useState<SortOption>('default')
@@ -54,20 +62,14 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       <h2 className="comptoir__title">Le Comptoir</h2>
 
       <div className="comptoir_toolbar">
-        <label htmlFor="comptoir-sort" className="comptoir_sort-label">
-          Trier par
-        </label>
-        <select
-          id="comptoir-sort"
-          className="comptoir__sort-select"
+        <PlateSelect
+          label="Trier par"
+          options={SORT_OPTIONS}
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as SortOption)}
-        >
-          <option value="default">Par défaut</option>
-          <option value="likes">Les plus likés</option>
-          <option value="price-asc">Prix croissant</option>
-          <option value="price-desc">Prix décroissant</option>
-        </select>
+          onChange={(choice) => setSortBy(choice as SortOption)}
+          labelClassName="comptoir_sort-label"
+          buttonClassName="comptoir__sort-select"
+        />
       </div>
 
       {/* Une carte par produit */}
