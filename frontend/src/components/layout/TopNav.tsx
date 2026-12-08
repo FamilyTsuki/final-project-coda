@@ -107,8 +107,47 @@ export function TopNav() {
   const location = useLocation()
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const brandRef = useRef<HTMLAnchorElement>(null)
+  const logoRef = useRef<HTMLSpanElement>(null)
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === location.pathname
+
+  useEffect(() => {
+    const brand = brandRef.current
+    const logo = logoRef.current
+    if (!brand || !logo || reducedMotion) {
+      return
+    }
+    let angle = 0
+    let speed = 0
+    let active = false
+    let raf = 0
+    const controller = new AbortController()
+    const tick = () => {
+      speed += ((active ? 2 : 0) - speed) * 0.01
+      if (!active && speed < 0.02) {
+        raf = 0
+        return
+      }
+      angle = (angle + speed) % 360
+      logo.style.transform = `rotate(${angle.toFixed(1)}deg)`
+      raf = requestAnimationFrame(tick)
+    }
+    const set = (on: boolean) => {
+      active = on
+      if (!raf) {
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    brand.addEventListener('mouseenter', () => set(true), { signal: controller.signal })
+    brand.addEventListener('mouseleave', () => set(false), { signal: controller.signal })
+    brand.addEventListener('focusin', () => set(true), { signal: controller.signal })
+    brand.addEventListener('focusout', () => set(false), { signal: controller.signal })
+    return () => {
+      controller.abort()
+      cancelAnimationFrame(raf)
+    }
+  }, [reducedMotion])
 
   useEffect(() => {
     if (!open) return
@@ -138,11 +177,14 @@ export function TopNav() {
   return (
     <header className="topnav" ref={headerRef}>
       <Link
+        ref={brandRef}
         to="/"
         className="topnav__brand"
         aria-label="Le Comptoir des Cendres, retour à la surface"
       >
-        <GearIcon className="topnav__logo" />
+        <span ref={logoRef} className="topnav__logo" aria-hidden="true">
+          <GearIcon className="topnav__logo" />
+        </span>
         <span className="topnav__brand-text" aria-hidden="true">
           LE COMPTOIR DES CENDRES
         </span>
