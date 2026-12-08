@@ -9,6 +9,7 @@ import type { Role } from "../config/roles.js";
 import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
 import type { TwoFactorPurpose } from "../emails/twoFactorCode.js";
 import { createCode, verifyCode, cancelPendingCodes } from "../services/twofa.js";
+import { grantStarterKit } from "../services/inventory.js";
 
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 const PENDING_2FA_DURATION_MS = 10 * 60 * 1000;
@@ -244,6 +245,12 @@ export async function register(req: Request, res: Response) {
       data: { pseudo, email, mdp_hash: hashedPassword },
       select: { id: true, pseudo: true, email: true, role: true },
     });
+
+    try {
+      await grantStarterKit(user.id);
+    } catch (kitError) {
+      console.error("[register] Echec attribution kit de départ :", kitError);
+    }
 
     /* === 2FA : décommenter ce bloc pour réactiver la vérification par code email ===
     const result = await createCode(user.id);
