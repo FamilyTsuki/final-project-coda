@@ -31,3 +31,33 @@ function formatEvent(row: {
         date_fin: row.date_fin ? row.date_fin.toISOString() : null,
     };
 }
+
+// ============================================================================
+// LECTURE DES ÉPHÉMÉRIDES (PUBLIC)
+// ============================================================================
+
+// GET /api/events?month=YYYY-MM — Liste les événements d'un mois
+export const getEvents = async (req: Request, res: Response): Promise<void> => {
+    const monthParam = req.query.month;
+    let where: { date_debut?: { gte: Date; lt: Date } } | undefined;
+
+    if (typeof monthParam === "string" && monthParam.trim() !== "") {
+        const match = MONTH_PATTERN.exec(monthParam.trim());
+        if (!match) {
+            res.status(400).json({ error: "format de mois invalide (attendu : AAAA-MM)" });
+            return;
+        }
+        const year = Number(match[1]);
+        const monthIndex = Number(match[2]) - 1;
+        const start = new Date(Date.UTC(year, monthIndex, 1, 0, 0, 0));
+        const end = new Date(Date.UTC(year, monthIndex + 1, 1, 0, 0, 0));
+        where = { date_debut: { gte: start, lt: end } };
+    }
+
+    const rows = await prisma.colonie__evenements.findMany({
+        where,
+        orderBy: [{ date_debut: "asc" }, { id: "asc" }],
+    });
+
+    res.json(rows.map(formatEvent));
+}; 
