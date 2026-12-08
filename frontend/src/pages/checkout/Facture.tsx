@@ -10,8 +10,7 @@ import { Button } from '../../components/ui/Button'
 import '../../assets/css/invoice.css'
 
 const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  jetons: 'jetons de cuivre (simulé)',
-  carte: 'carte (simulé)',
+  carte: 'carte bancaire (simulé)',
   troc: 'troc (simulé)',
 }
 
@@ -27,7 +26,7 @@ function InvoiceSheet({ order }: { order: Order }) {
         </div>
         <div className="invoice__id">
           <h1 id="invoice-title">FACTURE</h1>
-          <p>N° {invoiceNumber(order.id, order.date_commande)}</p>
+          <p>N° {invoiceNumber(order.id_facture ?? order.id, order.date_commande)}</p>
         </div>
       </header>
 
