@@ -60,4 +60,71 @@ export const getEvents = async (req: Request, res: Response): Promise<void> => {
     });
 
     res.json(rows.map(formatEvent));
-}; 
+};
+
+// ============================================================================
+// GESTION DES ÉVÉNEMENTS (ADMIN UNIQUEMENT)
+// ============================================================================
+
+// POST /api/events — Créer un événement critique sur le calendrier
+export const createEvent = async (req: Request, res: Response): Promise<void> => {
+    const body = (req.body ?? {}) as {
+        titre?: unknown;
+        type_evenment?: unknown;
+        date_debut?: unknown;
+        date_fin?: unknown;
+    };
+
+    const titre = typeof body.titre === "string" ? body.titre.trim() : "";
+    if (titre.length < 2 || titre.length > 100) {
+        res.status(400).json({ error: "Le titre doit contenir entre 2 et 100 caractères" });
+        return;
+    }
+
+    const typeEvenement = typeof body.type_evenment === "string" ? body.type_evenment.trim() : "";
+    if (!VALID_EVENT_TYPES.has(typeEvenement)) {
+        res.status(400).json({
+            error: `Type d'événement invalide (${[...VALID_EVENT_TYPES].join(", ")}).`,
+        });
+        return;
+    }
+
+    const dateDebut = typeof body.date_debut === "string" ? new Date(body.date_debut) : null;
+    if (!dateDebut || Number.isNaN(dateDebut.getTime())) {
+        res.status(400).json({ error: "Date de début invalide (format ISO attendu)" });
+        return;
+    }
+
+    let dateFin: Date | null = null;
+    if (body.date_fin !== undefined && body.date_fin !== null && body.date_fin !== "") {
+        if (typeof body.date_fin !== "string") {
+            res.status(400).json({ error: "Date de fin invalide" });
+            return;
+        }
+        const parsedFin = new Date(body.date_fin);
+        if (Number.isNaN(parsedFin.getTime()) || parsedFin < dateDebut) {
+            res.status(400).json({ error: "La date de fin doit être postérieure à la date de début" });
+            return;
+        }
+        dateFin = parsedFin;
+    }
+
+    const created = await prisma.colonie__evenements.create({
+        data: {
+            createur_id: req.user!.id,
+            titre,
+            type_evenement: typeEvenement,
+            date_debut: dateDebut,
+            date_fin: dateFin,
+        },
+    });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.CREATION,
+        entite: LOG_ENTITIES.EVENEMENT,
+        entiteId: created.id,
+        details: { titre: created.titre, type_evenement: created.type_evenement },
+    });
+    await logJournal(`Éphéméride planifiée (${typeEvenement}) : « ${created.titre} ».`, req.user?.id);
+    res.status(201).json(formatEvent(created));
+};
