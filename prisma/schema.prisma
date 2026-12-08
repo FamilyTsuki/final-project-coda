@@ -105,6 +105,8 @@ model boutique__produits {
   boutique__like            boutique__like[]
   boutique__panier          boutique__panier[]
   boutique__categories      boutique__categories?       @relation(fields: [id_categorie], references: [id], map: "fk_produits_categorie")
+  comptes__inventaire       comptes__inventaire[]
+  comptes__historique_inventaire  comptes__historique_inventaire[]
 
   @@index([id_categorie], map: "fk_produits_categorie")
 }
