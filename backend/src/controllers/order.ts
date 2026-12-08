@@ -3,6 +3,7 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { hasPermission } from "../config/permissions.js";
 import { logJournal, logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
+import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
 
 const COURIER_FEE = 5;
@@ -30,7 +31,7 @@ class OrderHttpError extends Error {
   }
 }
 
-const orderInclude = {
+export const orderInclude = {
   boutique__code_promos: { select: { code: true, pourcentage: true } },
   comptes__users: { select: { pseudo: true, email: true } },
   boutique__lignes_commande: {
@@ -39,7 +40,7 @@ const orderInclude = {
   },
 } as const;
 
-type LoadedOrder = NonNullable<
+export type LoadedOrder = NonNullable<
   Awaited<
     ReturnType<
       typeof prisma.boutique__commandes.findUnique<{
@@ -111,7 +112,7 @@ function extractDelivery(commande: LoadedOrder): DeliveryInfo | null {
   };
 }
 
-function formatOrder(commande: LoadedOrder) {
+export function formatOrder(commande: LoadedOrder) {
   const lignes = commande.boutique__lignes_commande.map((ligne) => ({
     produit_id: ligne.produit_id,
     nom: ligne.boutique__produits.nom,
@@ -122,8 +123,10 @@ function formatOrder(commande: LoadedOrder) {
   const sousTotal = lignes.reduce((sum, ligne) => sum + ligne.prix_unitaire * ligne.quantite, 0);
   const codePromo = commande.boutique__code_promos?.code ?? null;
   const pourcentageRemise = commande.boutique__code_promos?.pourcentage ?? null;
-  const remise = pourcentageRemise ? Math.floor((sousTotal * pourcentageRemise) / 100) : 0;
   const fraisLivraison = sousTotal > 0 ? COURIER_FEE : 0;
+  const remise = pourcentageRemise
+    ? Math.floor((sousTotal * pourcentageRemise) / 100)
+    : Math.max(0, sousTotal + fraisLivraison - commande.total);
   const paiement =
     commande.paiement && VALID_PAYMENT_METHODS.has(commande.paiement)
       ? (commande.paiement as PaymentMethod)
@@ -305,7 +308,7 @@ export const getOrderHistory = async (req: Request, res: Response): Promise<void
     orderBy: { date_changement: "asc" },
   });
   res.json(history);
-}
+};
 
 async function finalizeOrderPayment(
   commande: LoadedOrder,
@@ -420,7 +423,15 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
       userId,
     );
 
-    res.status(200).json(formatOrder(paidOrder));
+    const formattedPaidOrder = formatOrder(paidOrder);
+
+    void sendOrderConfirmationEmail(formattedPaidOrder).then((mail) => {
+      if (!mail.ok) {
+        console.error("[payOrder] email de confirmation non envoyé :", mail.error);
+      }
+    });
+
+    res.status(200).json(formattedPaidOrder);
   } catch (error) {
     if (error instanceof OrderHttpError) {
       res.status(error.status).json({ error: error.message });
