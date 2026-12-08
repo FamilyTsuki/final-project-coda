@@ -1,11 +1,5 @@
 .home--machinery {
   --mach-margin: 200px;
-  --mach-rivet: radial-gradient(
-    circle,
-    var(--brass-light) 0 3px,
-    var(--copper-1) 3.5px 4.5px,
-    transparent 5px
-  );
 
   position: relative;
   isolation: isolate;
@@ -31,6 +25,14 @@
   padding-inline: var(--mach-margin);
 }
 
+.home--machinery .home__hero {
+  min-height: calc(100dvh - var(--nav-height));
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+
 .machinery {
   position: absolute;
   inset: 0;
@@ -53,22 +55,9 @@
   transform: scaleX(-1);
 }
 
-.home--machinery .home__content {
-  max-width: calc(100% - 2rem);
-  margin-top: 14vh;
-  padding: 2.5rem clamp(1.5rem, 5vw, 4.5rem);
-  border: 4px solid var(--brass);
-  border-radius: 4px;
-  background:
-    var(--mach-rivet) left 8px top 8px / 12px 12px no-repeat,
-    var(--mach-rivet) right 8px top 8px / 12px 12px no-repeat,
-    var(--mach-rivet) left 8px bottom 8px / 12px 12px no-repeat,
-    var(--mach-rivet) right 8px bottom 8px / 12px 12px no-repeat,
-    var(--panel);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-}
-
 .home--machinery .home__scroll-hint {
+  position: static;
+  transform: none;
   padding: 0.75rem 1.25rem;
   border: 2px solid var(--copper-frame);
   border-radius: 4px;
@@ -106,15 +95,6 @@
 
   .home--machinery .comptoir {
     padding-inline: 0.25rem;
-  }
-
-  .home--machinery .home__content {
-    padding: 1.75rem 1.25rem;
-  }
-
-  .home--machinery .home__title {
-    font-size: clamp(1.6rem, 8vw, 3.5rem);
-    letter-spacing: 0.06em;
   }
 
   .home--machinery .home__scroll-hint {

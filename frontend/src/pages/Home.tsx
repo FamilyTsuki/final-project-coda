@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { sendLogBeacon } from '../services/beaconLogger'
 import { Machinery } from '../components/home/Machinery'
+import { HeroClockwork } from '../components/home/machinery/HeroClockwork'
 import { Walkway } from '../components/home/machinery/Walkway'
 
 export function Home() {
@@ -112,11 +113,11 @@ export function Home() {
         */}
         <div className="home__decor" aria-hidden="true" />
 
-        <div className="home__content">
+        <HeroClockwork>
           <h1 className="home__title">
             Comptoir <span className="home__subtitle">des Cendres</span>
           </h1>
-        </div>
+        </HeroClockwork>
 
         <button type="button" className="home__scroll-hint" onClick={scrollToNext}>
           Voir le Comptoir <span aria-hidden="true">↓</span>
