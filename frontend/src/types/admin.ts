@@ -56,4 +56,5 @@ export type ContactMessage = {
   sujet: string
   contenu: string
   date_envoi: string
+  ouvert: boolean
 }

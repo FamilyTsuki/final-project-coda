@@ -6,13 +6,13 @@ export const PERMISSIONS = {
     "products:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
     "products:like": [UTILISATEUR, EDITEUR, ADMIN],
     "products:manage": [EDITEUR, ADMIN],
-    "promos:manage": [EDITEUR, ADMIN],
+    "promos:manage": [ADMIN],
 
     //panier & commandes
     "cart:use": [UTILISATEUR, EDITEUR, ADMIN],
     "orders:create": [UTILISATEUR, EDITEUR, ADMIN],
     "orders:readOwn": [UTILISATEUR, EDITEUR, ADMIN],
-    "orders:readAll": [EDITEUR, ADMIN],
+    "orders:readAll": [ADMIN],
 
     //modules de survie
     "toxicity:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
@@ -21,13 +21,13 @@ export const PERMISSIONS = {
     "shifts:write": [UTILISATEUR, EDITEUR, ADMIN],
     "chat:access": [EDITEUR, ADMIN],
     "contact:send": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
-    "reception:read": [EDITEUR, ADMIN],
     "journal:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
 
     //admin & sécure
-    "dashboard:access": [EDITEUR, ADMIN],
+    "dashboard:access": [ADMIN],
     "users:manage": [ADMIN],
     "logs:read": [ADMIN],
+    'reception:read': [ADMIN, EDITEUR],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -53,3 +53,7 @@ export function setDiscountActive(discountId: number, actif: boolean): Promise<D
 export function fetchContactMessages(signal?: AbortSignal): Promise<ContactMessage[]> {
   return http.get<ContactMessage[]>('/contact', undefined, signal)
 }
+
+export function setMessageOuvert(messageId: number, ouvert: boolean): Promise<ContactMessage> {
+  return http.patch<ContactMessage>(`/contact/${messageId}`, { ouvert })
+}

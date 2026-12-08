@@ -1,0 +1,211 @@
+/* Boîte de réception : chaque message est une missive sur papier */
+
+.reception__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reception__item {
+  --sujet-color: #6b5232;
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--copper-1) 45%, transparent);
+  border-left: 5px solid var(--sujet-color);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.25), transparent 40%),
+    var(--paper);
+  color: var(--paper-ink);
+  box-shadow:
+    0 2px 0 rgb(0 0 0 / 0.35),
+    0 8px 18px rgb(0 0 0 / 0.35);
+}
+
+/* Couleur du tampon selon l'objet du message */
+.reception__item--commande { --sujet-color: var(--stamp); }
+.reception__item--produit { --sujet-color: #2f6b3a; }
+.reception__item--compte { --sujet-color: #1f5a73; }
+.reception__item--autre { --sujet-color: #6b5232; }
+
+.reception__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px dashed color-mix(in srgb, var(--paper-ink) 35%, transparent);
+}
+
+.reception__nom {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+/* Le lien doré du thème est illisible sur le papier clair */
+.reception__item .reception__email {
+  color: #7a3d12;
+  text-decoration-color: color-mix(in srgb, #7a3d12 50%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.reception__item .reception__email:hover {
+  color: var(--stamp);
+}
+
+.reception__item .reception__email:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+/* Tampon encré, légèrement penché */
+.reception__sujet {
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid var(--sujet-color);
+  border-radius: var(--radius-sm);
+  color: var(--sujet-color);
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.reception__date {
+  color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
+  font-size: var(--fs-small);
+}
+
+.reception__contenu {
+  margin: var(--space-3) 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;      /* garde les retours à la ligne du message */
+  overflow-wrap: anywhere;    /* évite qu'un long mot déborde */
+}
+
+.reception__compteur {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: var(--fs-small);
+}
+
+/* ---- Message traité : papier jauni + grand tampon ---- */
+
+.reception__item--traite {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 40%),
+    color-mix(in srgb, var(--paper) 82%, #8a6a3a);
+}
+
+.reception__item--traite .reception__contenu {
+  color: color-mix(in srgb, var(--paper-ink) 75%, transparent);
+}
+
+.reception__tampon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-6);
+  padding: 0.2rem 0.9rem;
+  border: 3px double #2f6b3a;
+  border-radius: var(--radius);
+  color: #2f6b3a;
+  font-family: var(--font-note);
+  font-size: 1.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  transform: translateY(-50%) rotate(-12deg);
+  mix-blend-mode: multiply;   /* l'encre se fond dans le papier */
+  pointer-events: none;
+  animation: reception-tampon 0.25s ease-out;
+}
+
+@keyframes reception-tampon {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-12deg) scale(1.6);
+  }
+}
+
+/* ---- Bouton marquer / rouvrir ---- */
+
+.reception__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+.reception__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--paper-ink) 45%, transparent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--paper-ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.reception__toggle:hover {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+
+.reception__toggle:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+.reception__toggle:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reception__tampon {
+    animation: none;
+  }
+
+  .reception__toggle {
+    transition: none;
+  }
+}
+
+.reception__empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.reception__empty i {
+  display: block;
+  margin: 0 auto var(--space-3);  /* Font Awesome fixe la largeur : on centre le bloc */
+  color: var(--copper-2);
+  font-size: 2rem;
+}
+
+@media (max-width: 600px) {
+  .reception__item {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .reception__sujet {
+    margin-left: 0;
+  }
+
+  .reception__date {
+    flex-basis: 100%;
+  }
+
+  .reception__tampon {
+    right: var(--space-4);
+    font-size: 1.2rem;
+  }
+}

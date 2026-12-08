@@ -152,6 +152,7 @@ model colonie__messages_contact {
   sujet      String   @db.VarChar(50)
   contenu    String   @db.Text
   date_envoi DateTime @default(now()) @db.Timestamp(0)
+  ouvert     Boolean  @default(false)
 }
 
 model colonie__notes_quart {
