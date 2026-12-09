@@ -159,7 +159,8 @@ CREATE TABLE IF NOT EXISTS `colonie__notes_quart` (
   `user_id` int NOT NULL,
   `jour` date NOT NULL,
   `quart` varchar(100) NOT NULL,
-  `contenu` text NOT NULL
+  `contenu` text NOT NULL,
+  `date_modification` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -250,6 +251,30 @@ CREATE TABLE IF NOT EXISTS `comptes__users` (
   `email` varchar(100) NOT NULL,
   `mdp_hash` varchar(255) NOT NULL,
   `date_creation` date NOT NULL DEFAULT (curdate())
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `comptes__inventaire`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `comptes__inventaire` (
+  `user_id` int NOT NULL,
+  `produit_id` int NOT NULL,
+  `quantite` int NOT NULL DEFAULT '0',
+  `date_acquisition` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `comptes__historique_inventaire`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `comptes__historique_inventaire` (
+  `id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `produit_id` int DEFAULT NULL,
+  `delta` int NOT NULL,
+  `quantite_apres` int NOT NULL,
+  `motif` varchar(50) NOT NULL,
+  `details` varchar(255) DEFAULT NULL,
+  `date_mouvement` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
@@ -347,6 +372,15 @@ ALTER TABLE `comptes__users`
   ADD UNIQUE KEY `uq_users_email` (`email`),
   ADD UNIQUE KEY `uq_users_pseudo` (`pseudo`);
 
+ALTER TABLE `comptes__inventaire`
+  ADD PRIMARY KEY (`user_id`,`produit_id`),
+  ADD KEY `fk_inventaire_produit` (`produit_id`);
+
+ALTER TABLE `comptes__historique_inventaire`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_hist_inventaire_user_date` (`user_id`,`date_mouvement`),
+  ADD KEY `fk_hist_inventaire_produit` (`produit_id`);
+
 --
 -- AUTO_INCREMENT for dumped tables
 --
@@ -400,6 +434,9 @@ ALTER TABLE `boutique__historique_commandes`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `comptes__users`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `comptes__historique_inventaire`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
@@ -456,6 +493,14 @@ ALTER TABLE `comptes__logs_actions`
 ALTER TABLE `boutique__historique_commandes`
   ADD CONSTRAINT `fk_hist_commandes_commande` FOREIGN KEY (`commande_id`) REFERENCES `boutique__commandes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_hist_commandes_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `comptes__inventaire`
+  ADD CONSTRAINT `fk_inventaire_produit` FOREIGN KEY (`produit_id`) REFERENCES `boutique__produits` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_inventaire_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `comptes__historique_inventaire`
+  ADD CONSTRAINT `fk_hist_inventaire_produit` FOREIGN KEY (`produit_id`) REFERENCES `boutique__produits` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_hist_inventaire_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 COMMIT;
 
