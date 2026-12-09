@@ -570,3 +570,9 @@ textarea.field__control {
     transition: none;
   }
 }
+
+.percent {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
