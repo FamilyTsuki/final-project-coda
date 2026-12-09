@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Flange } from './Flange'
 import { FLANGE, PIPE_LAYERS } from './rigConfig'
 import { sideHeight, sideInset, sideLayerIndex, sideLevel } from './rigGeometry'
 
@@ -34,23 +35,12 @@ export function SidePipes({ side }: { side: 'left' | 'right' }) {
           viewBox={`-0.5 -0.5 ${FLANGE.thickness + 1} ${flangeHeight + 1}`}
           focusable="false"
         >
-          <rect
+          <Flange
+            x={0}
+            y={0}
             width={FLANGE.thickness}
             height={flangeHeight}
-            rx="1"
             fill={`url(#${flangeGradId})`}
-            stroke="#2e1e13"
-            strokeWidth="1"
-          />
-          <line
-            x1={FLANGE.thickness / 2}
-            y1={2}
-            x2={FLANGE.thickness / 2}
-            y2={flangeHeight - 2}
-            stroke="#2e1e13"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeDasharray="1.5 3.5"
           />
         </svg>
       )
