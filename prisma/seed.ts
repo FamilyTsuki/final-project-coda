@@ -184,6 +184,51 @@ const PRODUCTS: SeedProduct[] = [
   },
 ];
 
+const HISTORY_POINTS = 24;
+const HISTORY_STEP_MS = 8 * 60 * 60 * 1000;
+
+function walkBackwards(currentPrice: number): number[] {
+  const prices = [currentPrice];
+  let price = currentPrice;
+  for (let step = 0; step < HISTORY_POINTS; step++) {
+    const rate = -0.06 + Math.random() * 0.13;
+    price = Math.round(price / (1 + rate));
+    if (price < 1) {
+      price = 1;
+    }
+    prices.unshift(price);
+  }
+  return prices;
+}
+
+async function seedPriceHistory(): Promise<number> {
+  const products = await prisma.boutique__produits.findMany({
+    select: { id: true, prix: true, stock: true, _count: { select: { boutique__historique_prix: true } } },
+  });
+  let seeded = 0;
+  const now = Date.now();
+  for (const product of products) {
+    if (product._count.boutique__historique_prix > 0) {
+      continue;
+    }
+    const prices = walkBackwards(product.prix);
+    const rows = [];
+    for (let index = 1; index < prices.length; index++) {
+      rows.push({
+        produit_id: product.id,
+        ancien_prix: prices[index - 1],
+        nouveau_prix: prices[index],
+        ancien_stock: product.stock,
+        nouveau_stock: product.stock,
+        date_changement: new Date(now - (prices.length - 1 - index) * HISTORY_STEP_MS),
+      });
+    }
+    await prisma.boutique__historique_prix.createMany({ data: rows });
+    seeded++;
+  }
+  return seeded;
+}
+
 async function main() {
   const categoryIds = new Map<string, number>();
 
@@ -216,6 +261,9 @@ async function main() {
   }
 
   console.log(`Seed produits OK : ${CATEGORIES.length} catégories, ${PRODUCTS.length} produits.`);
+
+  const seededHistories = await seedPriceHistory();
+  console.log(`Seed historique des prix OK : ${seededHistories} produits.`);
 
   const demoHash = await bcrypt.hash("Pourpre2026!", 10);
   const demoUsers = [
