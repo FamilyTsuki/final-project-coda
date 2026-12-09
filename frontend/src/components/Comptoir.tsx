@@ -35,12 +35,28 @@ const SORT_OPTIONS: PlateOption[] = [
   { value: 'price-desc', label: 'Prix décroissant' },
 ]
 
+// Minuscules + sans accents : "Gravé" et "grave" deviennent identiques
+function normalize(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   const [sortBy, setSortBy] = useState<SortOption>('default')
   const [expandedItemId, setExpandedItemId] = useState<number | null>(null)
+  const [search, setSearch] = useState('')
 
   const sortedItems = useMemo(() => {
-    const copy = [...items]
+    // 1. on filtre selon la recherche (nom + description)...
+    const query = normalize(search)
+    const copy = query
+      ? items.filter((item) => normalize(`${item.name} ${item.description}`).includes(query))
+      : [...items]
+
+    // 2. ...puis on trie les résultats
 
     if (sortBy === 'price-asc') {
       return copy.sort((a, b) => a.price - b.price)
@@ -52,7 +68,9 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       return copy.sort((a, b) => b.likes - a.likes)
     }
     return copy
-  }, [items, sortBy])
+  }, [items, sortBy, search])
+
+  const hasSearch = search.trim() !== ''
   return (
     <div className="comptoir">
       {/*
@@ -63,6 +81,22 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       <h2 className="comptoir__title">Le Comptoir</h2>
 
       <div className="comptoir_toolbar">
+        <div className="comptoir__search" role="search">
+          <label htmlFor="comptoir-search" className="comptoir__sr">
+            Rechercher un produit
+          </label>
+          <i className="fa-solid fa-magnifying-glass comptoir__search-icon" aria-hidden="true" />
+          <input
+            id="comptoir-search"
+            type="search"
+            className="comptoir__search-input"
+            placeholder="Rechercher un produit…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            autoComplete="off"
+          />
+        </div>
+
         <PlateSelect
           label="Trier par"
           options={SORT_OPTIONS}
@@ -72,6 +106,22 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
           buttonClassName="comptoir__sort-select"
         />
       </div>
+
+      {/* Annonce le nombre de résultats aux lecteurs d'écran */}
+      <p className="comptoir__sr" role="status" aria-live="polite">
+        {hasSearch &&
+          `${sortedItems.length} produit${sortedItems.length > 1 ? 's' : ''} trouvé${sortedItems.length > 1 ? 's' : ''}`}
+      </p>
+
+      {hasSearch && sortedItems.length === 0 && (
+        <div className="comptoir__no-result">
+          <i className="fa-solid fa-box-open" aria-hidden="true" />
+          <p>Aucun produit ne correspond à « {search.trim()} ».</p>
+          <button type="button" className="comptoir__no-result-reset" onClick={() => setSearch('')}>
+            Effacer la recherche
+          </button>
+        </div>
+      )}
 
       {/* Une carte par produit */}
       <ul className="comptoir__grid">

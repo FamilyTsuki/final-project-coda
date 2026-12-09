@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { TopNav } from './TopNav'
 import { Footer } from '../Footer'
+import { PageDecor } from './PageDecor'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import '../../assets/css/layout.css'
 
@@ -8,6 +9,7 @@ export function PageLayout() {
   useDocumentTitle()
   return (
     <div className="page">
+      <PageDecor />
       <a href="#contenu" className="skip-link">
         Aller au contenu
       </a>
