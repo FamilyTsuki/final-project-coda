@@ -39,7 +39,7 @@ app.use("/api/journal", journalRouter);
 app.use("/api/logs", beaconRouter);
 app.use("/api/inventory", inventoryRouter);
 app.use("/api/events", eventsRouter);
-app.use("/api/shit-notes", shiftNotesRouter);
+app.use("/api/shift-notes", shiftNotesRouter);
 app.use("/api/sulfur", sulfurRouter);
 
 // Route 404
