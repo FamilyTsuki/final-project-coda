@@ -78,8 +78,8 @@
 
 .register__consent input {
   flex-shrink: 0;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.15rem;
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
   accent-color: #c9a03a;
 }

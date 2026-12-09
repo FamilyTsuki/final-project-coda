@@ -5,6 +5,7 @@ import { TopNav } from './TopNav'
 import { AdminSidebar } from './AdminSidebar'
 import { RequireAuth } from '../guards/RequireAuth'
 import { Footer } from '../Footer'
+import { PageDecor } from './PageDecor'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import '../../assets/css/layout.css'
 
@@ -13,6 +14,7 @@ export function AdminLayout() {
   return (
     <RequireAuth permission="dashboard:access">
       <div className="page page--admin">
+        <PageDecor />
         <a href="#contenu-admin" className="skip-link">
           Aller au contenu
         </a>
