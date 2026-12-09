@@ -64,5 +64,17 @@ export function SulfurProvider({ children }: { children: ReactNode }) {
     [level, latest, state.recent, state.error, isAlert, pushReading],
   )
 
-  return <SulfurContext.Provider value={value}>{children}</SulfurContext.Provider>
+  let alertMessage = ''
+  if (isAlert) {
+    alertMessage = 'Alerte rouge : le taux de soufre dépasse le seuil de sécurité.'
+  }
+
+  return (
+    <SulfurContext.Provider value={value}>
+      {children}
+      <div role="alert" className="visually-hidden">
+        {alertMessage}
+      </div>
+    </SulfurContext.Provider>
+  )
 }
