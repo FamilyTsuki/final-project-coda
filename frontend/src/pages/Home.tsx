@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../assets/css/Home.css'
 import { Comptoir, type CatalogItem } from '../components/Comptoir'
 import { getProducts, toggleProductLike } from '../services/products'
+import { productImageUrl } from '../services/catalog'
 import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
@@ -34,6 +35,7 @@ export function Home() {
             trend: p.priceTrend,
             likes: p.likesCount ?? 0,
             liked: p.likedByMe ?? false,
+            image: productImageUrl(p.id),
           })),
         ),
       )

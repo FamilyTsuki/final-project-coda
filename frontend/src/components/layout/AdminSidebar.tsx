@@ -18,7 +18,7 @@ export function AdminSidebar() {
     setError(null)
     try {
       await logout()
-      await navigate('/', { replace: true })
+      await navigate('/login', { replace: true, flushSync: true })
       setUser(null)
     } catch (caught) {
       setError(errorMessage(caught))

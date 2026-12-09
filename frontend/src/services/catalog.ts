@@ -1,4 +1,4 @@
-import { http } from './http'
+import { API_URL, ApiError, http } from './http'
 import type {
   CatalogProduct,
   Category,
@@ -37,4 +37,31 @@ export function updateProduct(productId: number, input: ProductInput): Promise<C
 
 export function deleteProduct(productId: number): Promise<void> {
   return http.delete<void>(`/products/${productId}`)
+}
+
+const imageVersions = new Map<number, number>()
+
+function imageEndpoint(productId: number): string {
+  return `${API_URL}/products/${productId}/image`
+}
+
+export function productImageUrl(productId: number): string {
+  const version = imageVersions.get(productId)
+  if (version === undefined) {
+    return imageEndpoint(productId)
+  }
+  return `${imageEndpoint(productId)}?v=${version}`
+}
+
+export async function uploadProductImage(productId: number, image: Blob): Promise<void> {
+  const response = await fetch(imageEndpoint(productId), {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'image/webp' },
+    body: image,
+  })
+  if (!response.ok) {
+    throw new ApiError('Envoi de l’image impossible.', response.status)
+  }
+  imageVersions.set(productId, Date.now())
 }
