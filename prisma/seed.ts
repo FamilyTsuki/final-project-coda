@@ -241,6 +241,59 @@ async function main() {
     }
   }
   console.log(`Seed inventaire OK : Kit de départ attribué à ${kitsGranted}/${allUsers.length} comptes`);
+
+  // Seed éphémérides (uniquement si aucun événement n'existe encore)
+  const existingEventsCount = await prisma.colonie__evenements.count();
+  if (existingEventsCount === 0) {
+    const adminUser = await prisma.comptes__users.findFirst({ where: { role: ROLES.ADMIN } });
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+
+    const demoEvents = [
+      // Jour d'aujourd'hui : 3 événements -> déclenche l'affichage "Jour de haute pression" !
+      {
+        createur_id: adminUser?.id ?? null,
+        titre: "Purge principale de la chaudière n°3",
+        type_evenement: "maintenance",
+        date_debut: new Date(y, m, d, 8, 0),
+        date_fin: new Date(y, m, d, 10, 0),
+      },
+      {
+        createur_id: adminUser?.id ?? null,
+        titre: "Convoi de ravitaillement en eau purifiée",
+        type_evenement: "ravitaillement",
+        date_debut: new Date(y, m, d, 14, 0),
+        date_fin: new Date(y, m, d, 16, 0),
+      },
+      {
+        createur_id: adminUser?.id ?? null,
+        titre: "Couvre-feu secteur Pourpre (vent soufré)",
+        type_evenement: "couvre_feu",
+        date_debut: new Date(y, m, d, 21, 0),
+        date_fin: new Date(y, m, d, 23, 59),
+      },
+      // Autres jours du mois (jours calmes = 1 événement)
+      {
+        createur_id: adminUser?.id ?? null,
+        titre: "Conseil hebdomadaire de la Guilde",
+        type_evenement: "conseil",
+        date_debut: new Date(y, m, Math.min(d + 2, 28), 18, 0),
+        date_fin: new Date(y, m, Math.min(d + 2, 28), 19, 30),
+      },
+      {
+        createur_id: adminUser?.id ?? null,
+        titre: "Distribution de filtres à charbon",
+        type_evenement: "ravitaillement",
+        date_debut: new Date(y, m, Math.min(d + 5, 28), 10, 0),
+        date_fin: new Date(y, m, Math.min(d + 5, 28), 12, 0),
+      },
+    ];
+
+    await prisma.colonie__evenements.createMany({ data: demoEvents });
+    console.log(`Seed calendrier OK : ${demoEvents.length} événements créés.`);
+  }
 }
 
 main()

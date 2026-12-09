@@ -169,6 +169,7 @@ model colonie__notes_quart {
   jour           DateTime       @db.Date
   quart          String         @db.VarChar(100)
   contenu        String         @db.Text
+  date_modification DateTime    @default(now()) @updatedAt @db.Timestamp(0)
   comptes__users comptes__users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_notes_user")
 
   @@unique([user_id, jour, quart], map: "uq_notes_user_jour_quart")

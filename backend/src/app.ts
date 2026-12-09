@@ -11,6 +11,8 @@ import contactRouter from "./routes/contact.js";
 import journalRouter from "./routes/journal.js";
 import beaconRouter from "./routes/beacon.js";
 import inventoryRouter from "./routes/inventory.js";
+import eventsRouter from "./routes/events.js";
+import shiftNotesRouter from "./routes/shiftNotes.js";
 import sulfurRouter from "./routes/sulfur.js";
 
 const app = express();
@@ -36,6 +38,8 @@ app.use("/api/contact", contactRouter);
 app.use("/api/journal", journalRouter);
 app.use("/api/logs", beaconRouter);
 app.use("/api/inventory", inventoryRouter);
+app.use("/api/events", eventsRouter);
+app.use("/api/shit-notes", shiftNotesRouter);
 app.use("/api/sulfur", sulfurRouter);
 
 // Route 404
