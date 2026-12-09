@@ -298,8 +298,13 @@
   gap: var(--space-4);
 }
 
+.journal__entries {
+  height: max(10rem, calc(100dvh - 32rem));
+}
+
 .journal__timeline {
-  max-height: max(10rem, calc(100dvh - 32rem));
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -421,9 +426,15 @@
 .sulfur-chart svg {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 720 / 260;
-  max-height: max(10rem, calc(100dvh - 33rem));
+  height: var(--chart-height);
+}
+
+.monitor__chart {
+  --chart-height: clamp(10rem, calc(100dvh - 33rem), 17rem);
+}
+
+.monitor__chart-body {
+  min-height: calc(var(--chart-height) + 2.5rem);
 }
 
 .sulfur-chart__grid {

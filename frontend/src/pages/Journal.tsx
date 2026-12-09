@@ -96,6 +96,7 @@ export function Journal() {
           <FilterChips label="Filtrer le journal" options={FILTERS} value={filter} onChange={setFilter} />
           <div aria-live="polite" aria-busy={journal.loading}>
             <AsyncContent
+              className="journal__entries"
               data={journal.data}
               loading={journal.loading}
               error={journal.error}

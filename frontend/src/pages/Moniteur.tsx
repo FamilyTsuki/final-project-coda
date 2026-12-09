@@ -62,6 +62,7 @@ export function Moniteur() {
       <div className="monitor__layout">
         <CopperPanel title="Taux de soufre — dernière heure" className="monitor__chart">
           <AsyncContent
+            className="monitor__chart-body"
             data={series}
             loading={history.loading}
             error={history.error}
