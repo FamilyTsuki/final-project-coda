@@ -8,7 +8,6 @@ import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
-import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
 
@@ -66,9 +65,6 @@ function UserArea() {
   const label = roleLabel(user.role)
   return (
     <Link to={target} className="topnav__user" aria-label={`Mon compte : ${user.pseudo}, ${label}`}>
-      <span className="topnav__avatar" aria-hidden="true">
-        {initials(user.pseudo)}
-      </span>
       <span className="topnav__identity" aria-hidden="true">
         <span className="topnav__name">{user.pseudo}</span>
         <span className="topnav__role">{label}</span>
