@@ -1,5 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { ColonyEvent } from '../../types/colony'
+import { DayEventsModal } from './DayEventsModal'
 import { WEEKDAY_LABELS, addDays, addMonths, dayLabel, isSameDay, startOfWeek } from '../../utils/calendar'
 import { formatTime } from '../../utils/format'
 import { BUSY_DAY_THRESHOLD, eventTone, eventsOn } from './eventTypes'
@@ -44,6 +45,7 @@ function targetDay(key: string, day: Date): Date | null {
 export function MonthCalendar({ days, month, events, selected, today, expanded, onSelect, onOpen }: MonthCalendarProps) {
   const gridRef = useRef<HTMLUListElement>(null)
   const moveFocus = useRef(false)
+  const [modalDay, setModalDay] = useState<Date | null>(null)
 
   let focusable = selected
   if (!days.some((day) => isSameDay(day, selected))) {
@@ -69,6 +71,7 @@ export function MonthCalendar({ days, month, events, selected, today, expanded, 
   }
 
   return (
+    <>
     <div className={`calendar${expanded ? ' calendar--week' : ''}`}>
       <div className="calendar__weekdays" aria-hidden="true">
         {WEEKDAY_LABELS.map((label) => (
@@ -112,6 +115,7 @@ export function MonthCalendar({ days, month, events, selected, today, expanded, 
                 aria-describedby="calendar-help"
                 onClick={() => {
                   onSelect(day)
+                  setModalDay(day)
                   onOpen?.(day)
                 }}
                 onKeyDown={(event) => onKeyDown(event, day)}
@@ -135,5 +139,7 @@ export function MonthCalendar({ days, month, events, selected, today, expanded, 
         })}
       </ul>
     </div>
+    <DayEventsModal day={modalDay} events={events} onClose={() => setModalDay(null)} />
+    </>
   )
 }
