@@ -46,6 +46,7 @@ function normalize(text: string) {
 
 export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   const [sortBy, setSortBy] = useState<SortOption>('default')
+  const [expandedItemId, setExpandedItemId] = useState<number | null>(null)
   const [search, setSearch] = useState('')
 
   const sortedItems = useMemo(() => {
@@ -126,21 +127,39 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       <ul className="comptoir__grid">
         {sortedItems.map((item) => {
           const trend = trendLabel(item.trend)
+          const isExpanded = expandedItemId === item.id
+          const historyId = `comptoir-price-history-${item.id}`
           return (
             <li key={item.id} className="comptoir__card">
-              {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
+              <button
+                type="button"
+                className="comptoir__card-trigger"
+                aria-expanded={isExpanded}
+                aria-controls={historyId}
+                aria-label={`${isExpanded ? 'Réduire' : 'Agrandir'} la fiche de ${item.name}`}
+                onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
+              >
+                {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
 
-              <h3 className="comptoir__name">{item.name}</h3>
-              {item.description && <p className="comptoir__description">{item.description}</p>}
+                <span className="comptoir__name" role="heading" aria-level={3}>
+                  {item.name}
+                </span>
+                {item.description && <span className="comptoir__description">{item.description}</span>}
 
-              <div className="comptoir__price-row">
-                <span className="comptoir__price">
-                  {item.price.toLocaleString('fr-FR')}{' '}
-                  <span className="comptoir__unit">jetons</span>
+                <span className="comptoir__price-row">
+                  <span className="comptoir__price">
+                    {item.price.toLocaleString('fr-FR')}{' '}
+                    <span className="comptoir__unit">jetons</span>
+                  </span>
+                  <span className={`comptoir__trend comptoir__trend--${trend.cls}`}>
+                    <span aria-hidden="true">{trend.icon}</span> {trend.text}
+                  </span>
                 </span>
-                <span className={`comptoir__trend comptoir__trend--${trend.cls}`}>
-                  <span aria-hidden="true">{trend.icon}</span> {trend.text}
-                </span>
+              </button>
+
+              <div id={historyId} className="comptoir__history" hidden={!isExpanded}>
+                <h3 className="comptoir__history-title">Historique des prix</h3>
+                <p>La courbe des prix passés sera affichée ici.</p>
               </div>
 
               <div className="comptoir__actions">
@@ -154,7 +173,6 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
                   <span aria-hidden="true">
                     <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
                   </span>
-                  {''}
                   <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button
