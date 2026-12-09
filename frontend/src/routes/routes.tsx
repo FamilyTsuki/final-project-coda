@@ -6,23 +6,23 @@ import { AdminLayout } from '../components/layout/AdminLayout.tsx'
 import { RequireAuth } from '../components/guards/RequireAuth.tsx'
 import { RouteError } from '../pages/RouteError.tsx'
 import { panierAction } from './panierAction.ts'
+import { Login } from '../pages/Login.tsx'
+import { Register } from '../pages/Register.tsx'
+import { Verify2FA } from '../pages/Verify2FA.tsx'
+import { Profil } from '../pages/Profil.tsx'
+import { MentionsLegales } from '../pages/MentionsLegales.tsx'
+import { Panier } from '../pages/Panier.tsx'
+import { Livraison } from '../pages/checkout/Livraison.tsx'
+import { Paiement } from '../pages/checkout/Paiement.tsx'
+import { Confirmation } from '../pages/checkout/Confirmation.tsx'
+import { Facture } from '../pages/checkout/Facture.tsx'
+import { Planning } from '../pages/Planning.tsx'
+import { Journal } from '../pages/Journal.tsx'
+import { Moniteur } from '../pages/Moniteur.tsx'
+import { Contact } from '../pages/Contact.tsx'
+import { NotFound } from '../pages/NotFound.tsx'
+import { Unauthorized } from '../pages/Unauthorized.tsx'
 import {
-  Login,
-  Register,
-  Verify2FA,
-  Profil,
-  MentionsLegales,
-  Panier,
-  Livraison,
-  Paiement,
-  Confirmation,
-  Facture,
-  Planning,
-  Journal,
-  Moniteur,
-  Contact,
-  NotFound,
-  Unauthorized,
   AdminOverview,
   AdminUsers,
   AdminProducts,
