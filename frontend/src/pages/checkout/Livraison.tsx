@@ -15,6 +15,7 @@ import { GearSpinner } from '../../components/ui/GearSpinner'
 import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
 import '../../assets/css/shop.css'
+import { Percent } from '../../components/ui/Percent'
 
 const SECTORS = [
   { value: '', label: 'Choisir un secteur…' },
@@ -160,7 +161,11 @@ export function Livraison() {
 
         <OrderSummary
           totals={totals}
-          discountLabel={discount ? `${discount.code} (${discount.pourcentage} %)` : null}
+          discountLabel={discount && (
+            <>
+              {discount.code} (<Percent>{discount.pourcentage} %</Percent>)
+            </>
+          )}
           footer={
             <Button type="submit" form="delivery-form" size="lg" block disabled={pending}>
               {pending ? 'Scellement en cours…' : 'Continuer vers le paiement'}

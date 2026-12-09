@@ -449,6 +449,10 @@
   font-size: 12px;
 }
 
+.sulfur-chart__label.percent {
+  font-family: var(--font-figures);
+}
+
 .sulfur-chart__line {
   fill: none;
   stroke: var(--brass-light);

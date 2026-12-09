@@ -4,6 +4,7 @@ import type { CatalogItem } from '../Comptoir'
 import { PriceHistory } from './PriceHistory'
 import { ProductActions } from './ProductActions'
 import { useProductDialog } from './useProductDialog'
+import { TextWithPercents } from '../ui/Percent'
 
 interface ProductDialogProps {
   item: CatalogItem | null
@@ -40,7 +41,7 @@ export function ProductDialog({ item, onClose, onPriceChange, onAddToCart, onLik
             {item.image && <img className="product-dialog__image" src={item.image} alt="" />}
             <div>
               <h2 id="product-dialog-title" className="product-dialog__title">
-                {item.name}
+                <TextWithPercents text={item.name} />
               </h2>
               <p className="product-dialog__price">
                 {formatNumber(item.price)} <span className="comptoir__unit">jetons</span>
@@ -48,7 +49,11 @@ export function ProductDialog({ item, onClose, onPriceChange, onAddToCart, onLik
             </div>
           </div>
 
-          {item.description && <p className="product-dialog__description">{item.description}</p>}
+          {item.description && (
+            <p className="product-dialog__description">
+              <TextWithPercents text={item.description} />
+            </p>
+          )}
 
           <PriceHistory history={history} />
 

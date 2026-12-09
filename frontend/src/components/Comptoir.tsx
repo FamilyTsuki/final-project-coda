@@ -3,6 +3,7 @@ import likeIcon from '../assets/images/like-steampunk.png'
 import { useMemo, useState } from 'react'
 import { PlateSelect, type PlateOption } from './ui/PlateSelect'
 import { ProductDialog } from './product-dialog/ProductDialog'
+import { Percent, TextWithPercents } from './ui/Percent'
 
 export interface CatalogItem {
   id: number
@@ -148,9 +149,13 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
                 {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
 
                 <span className="comptoir__name" role="heading" aria-level={3}>
-                  {item.name}
+                  <TextWithPercents text={item.name} />
                 </span>
-                {item.description && <span className="comptoir__description">{item.description}</span>}
+                {item.description && (
+                  <span className="comptoir__description">
+                    <TextWithPercents text={item.description} />
+                  </span>
+                )}
 
                 <span className="comptoir__price-row">
                   <span className="comptoir__price">
@@ -158,7 +163,7 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
                     <span className="comptoir__unit">jetons</span>
                   </span>
                   <span className={`comptoir__trend comptoir__trend--${trend.cls}`} title="Dernière variation de prix">
-                    <span aria-hidden="true">{trend.icon}</span> {trend.text}
+                    <span aria-hidden="true">{trend.icon}</span> <Percent>{trend.text}</Percent>
                   </span>
                 </span>
               </button>

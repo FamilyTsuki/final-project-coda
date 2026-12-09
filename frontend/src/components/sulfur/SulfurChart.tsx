@@ -1,6 +1,7 @@
 import type { SulfurReading } from '../../types/colony'
 import { SULFUR_THRESHOLD } from '../../utils/sulfur'
 import '../../assets/css/colony.css'
+import { Percent } from '../ui/Percent'
 
 const WIDTH = 720
 const HEIGHT = 260
@@ -52,7 +53,7 @@ export function SulfurChart({ readings, windowMinutes, now, summary }: SulfurCha
         {Y_TICKS.map((tick) => (
           <g key={tick}>
             <line x1={PADDING.left} x2={WIDTH - PADDING.right} y1={y(tick)} y2={y(tick)} className="sulfur-chart__grid" />
-            <text x={PADDING.left - 8} y={y(tick) + 4} className="sulfur-chart__label" textAnchor="end">
+            <text x={PADDING.left - 8} y={y(tick) + 4} className="sulfur-chart__label percent" textAnchor="end">
               {tick} %
             </text>
           </g>
@@ -79,7 +80,7 @@ export function SulfurChart({ readings, windowMinutes, now, summary }: SulfurCha
         />
       </svg>
       <figcaption className="sulfur-chart__caption">
-        <span className="sulfur-chart__threshold-key" aria-hidden="true" /> Seuil d’alerte rouge · {SULFUR_THRESHOLD} %
+        <span className="sulfur-chart__threshold-key" aria-hidden="true" /> Seuil d’alerte rouge · <Percent>{SULFUR_THRESHOLD} %</Percent>
       </figcaption>
     </figure>
   )
