@@ -34,7 +34,7 @@ const CATEGORY_STYLE: Record<JournalCategory, { label: string; tone: BadgeTone }
 
 function JournalTimeline({ entries }: { entries: JournalEntry[] }) {
   return (
-    <ol className="timeline">
+    <ol className="timeline journal__timeline" tabIndex={0} aria-label="Entrées du journal">
       {entries.map((entry) => {
         const style = entry.categorie ? CATEGORY_STYLE[entry.categorie] : null
         return (

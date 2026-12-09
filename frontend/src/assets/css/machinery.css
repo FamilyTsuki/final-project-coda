@@ -115,10 +115,6 @@
   animation-direction: reverse;
 }
 
-.mach-needle {
-  animation: mach-needle 3.5s ease-in-out infinite alternate;
-}
-
 @keyframes mach-spin {
   to {
     transform: rotate(360deg);
@@ -128,16 +124,6 @@
 @keyframes mach-flow {
   to {
     stroke-dashoffset: -188;
-  }
-}
-
-@keyframes mach-needle {
-  from {
-    transform: rotate(-120deg);
-  }
-
-  to {
-    transform: rotate(60deg);
   }
 }
 

@@ -61,14 +61,6 @@ export function Definitions() {
             ]}
           />
         </linearGradient>
-        <radialGradient id="mach-dial" cx=".45" cy=".4" r=".6">
-          <Stops
-            list={[
-              [0, '#fbf2dc'],
-              [1, '#d9c4a0'],
-            ]}
-          />
-        </radialGradient>
         <pattern id="mach-rivets" width="180" height="140" patternUnits="userSpaceOnUse">
           <rect x="1" y="1" width="178" height="138" fill="none" stroke="#2e1e13" strokeWidth="2" />
           <path

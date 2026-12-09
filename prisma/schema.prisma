@@ -304,3 +304,11 @@ model comptes__historique_inventaire {
   @@index([user_id, date_mouvement], map: "idx_hist_inventaire_user_date")
   @@index([produit_id], map: "fk_hist_inventaire_produit")
 }
+
+model colonie__releves_soufre {
+  id          Int      @id @default(autoincrement())
+  taux        Float
+  date_releve DateTime @default(now()) @db.Timestamp(3)
+
+  @@index([date_releve], map: "idx_releves_soufre_date")
+}

@@ -1,4 +1,73 @@
 import type { ReactNode } from 'react'
+import {
+  SPOKE_ANGLES,
+  buildInternalRackPath,
+  buildOuterToothRingPath,
+  buildRivetAngles,
+} from './gearGeometry'
+
+const GEAR_RADIUS = 322
+const GEAR_RING_PATH = buildOuterToothRingPath(36, 294, 322, 266)
+const GEAR_RACK_PATH = buildInternalRackPath(36, 270, 266, 254)
+const GEAR_RIVET_ANGLES = buildRivetAngles(18, 10)
+
+type Tint = 'brass' | 'copper'
+
+export function GearFace({ tint = 'brass' }: { tint?: Tint }) {
+  const ringMaterial = `url(#mach-${tint})`
+  let detailMaterial = 'url(#mach-copper)'
+  if (tint === 'copper') {
+    detailMaterial = 'url(#mach-brass)'
+  }
+
+  return (
+    <g>
+      {SPOKE_ANGLES.map((angleDeg) => (
+        <g key={angleDeg} transform={`rotate(${angleDeg})`}>
+          <path
+            d="M-18 -64 L-27 -270 L27 -270 L18 -64 Z"
+            fill={detailMaterial}
+            stroke="#2e180a"
+            strokeWidth={2}
+          />
+          <path
+            d="M-8 -88 L-13 -242 L13 -242 L8 -88 Z"
+            fill="#150d08"
+            stroke="#7a4520"
+            strokeWidth={1.5}
+          />
+          <circle cx={0} cy={-249} r={4} fill="#f6dc95" />
+        </g>
+      ))}
+
+      <circle r={72} fill={detailMaterial} stroke="#2e180a" strokeWidth={3} />
+      <circle r={50} fill="#140d08" stroke="#c9a03a" strokeWidth={2.5} />
+      <circle r={24} fill={ringMaterial} stroke="#2a1a0e" strokeWidth={2} />
+
+      <path d={GEAR_RING_PATH} fill={ringMaterial} fillRule="evenodd" stroke="#3b250e" strokeWidth={2} />
+      <path
+        d={GEAR_RACK_PATH}
+        fill={detailMaterial}
+        fillRule="evenodd"
+        stroke="#2e180a"
+        strokeWidth={1.5}
+      />
+
+      <circle r={280} fill="none" stroke="#3b250e" strokeWidth={2} strokeDasharray="10 8" />
+      {GEAR_RIVET_ANGLES.map((angleRad) => (
+        <circle
+          key={angleRad}
+          cx={Math.cos(angleRad) * 280}
+          cy={Math.sin(angleRad) * 280}
+          r={4.2}
+          fill="#f6dc95"
+          stroke="#3b250e"
+          strokeWidth={1.2}
+        />
+      ))}
+    </g>
+  )
+}
 
 interface GearProps {
   x: number
@@ -6,82 +75,37 @@ interface GearProps {
   radius: number
   duration: number
   reverse?: boolean
-  tint?: 'brass' | 'copper'
+  tint?: Tint
 }
 
 export function Gear({ x, y, radius, duration, reverse = false, tint = 'brass' }: GearProps) {
-  let teeth = Math.floor(radius / 6)
-  if (teeth < 8) {
-    teeth = 8
-  }
   let classes = 'mach-spin'
   if (reverse) {
     classes = 'mach-spin mach-reverse'
   }
-  const material = `url(#mach-${tint})`
-  const hub = radius * 0.66
+
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={classes} style={{ animationDuration: `${duration}s` }}>
-        <circle
-          r={radius}
-          fill="none"
-          stroke={material}
-          strokeWidth={radius * 0.24}
-          pathLength={teeth * 2}
-          strokeDasharray="1 1"
-        />
-        <circle r={radius * 0.9} fill={material} />
-        <circle r={hub} fill="#1c120b" />
-        <path
-          d={`M${-hub} 0 H${hub} M${-radius * 0.33} ${-radius * 0.57} L${radius * 0.33} ${radius * 0.57} M${-radius * 0.33} ${radius * 0.57} L${radius * 0.33} ${-radius * 0.57}`}
-          fill="none"
-          stroke={material}
-          strokeWidth={radius * 0.13}
-        />
-        <circle r={radius * 0.22} fill={material} stroke="#2a1a0e" strokeWidth={2} />
-        <circle r={radius * 0.07} fill="#1c120b" />
+        <g transform={`scale(${radius / GEAR_RADIUS})`}>
+          <GearFace tint={tint} />
+        </g>
       </g>
     </g>
   )
 }
 
-export function Gauge({
+export function Valve({
   x,
   y,
   radius,
-  duration,
+  hubFill = 'url(#mach-brass)',
 }: {
   x: number
   y: number
   radius: number
-  duration: number
+  hubFill?: string
 }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle r={radius + 6} fill="url(#mach-brass)" />
-      <circle r={radius} fill="url(#mach-dial)" />
-      <circle
-        r={radius - 5}
-        fill="none"
-        stroke="#2a1c10"
-        strokeWidth={4}
-        pathLength={40}
-        strokeDasharray=".25 1.75"
-        transform="rotate(135)"
-      />
-      <path
-        className="mach-needle"
-        style={{ animationDuration: `${duration}s` }}
-        d={`M0 0 L-2.5 -3 L0 ${5 - radius} L2.5 -3 Z`}
-        fill="#b3261e"
-      />
-      <circle r={3} fill="#2a1c10" />
-    </g>
-  )
-}
-
-export function Valve({ x, y, radius }: { x: number; y: number; radius: number }) {
   const diagonal = radius * 0.7
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -91,7 +115,7 @@ export function Valve({ x, y, radius }: { x: number; y: number; radius: number }
           d={`M${-radius} 0 H${radius} M0 ${-radius} V${radius} M${-diagonal} ${-diagonal} L${diagonal} ${diagonal} M${-diagonal} ${diagonal} L${diagonal} ${-diagonal}`}
           strokeWidth={radius * 0.14}
         />
-        <circle r={radius * 0.25} fill="url(#mach-brass)" stroke="none" />
+        <circle r={radius * 0.25} fill={hubFill} stroke="none" />
       </g>
     </g>
   )
@@ -117,17 +141,31 @@ export function Pipe({
   upward = false,
 }: PipeProps) {
   const flanges: ReactNode[] = []
+  const pipeFill = `url(#mach-${tint}-v)`
   for (let y = 80; y < height - 20; y += flangeStep) {
     flanges.push(
-      <rect
-        key={y}
-        x={x - width / 2 - 5}
-        y={y}
-        width={width + 10}
-        height={10}
-        rx={2}
-        fill="url(#mach-brass-h)"
-      />,
+      <g key={y}>
+        <rect
+          x={x - width / 2 - 5}
+          y={y}
+          width={width + 10}
+          height={10}
+          rx={2}
+          fill={pipeFill}
+          stroke="#2e1e13"
+          strokeWidth={1}
+        />
+        <line
+          x1={x - width / 2 - 2}
+          y1={y + 5}
+          x2={x + width / 2 + 2}
+          y2={y + 5}
+          stroke="#2e1e13"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeDasharray="1.5 3.5"
+        />
+      </g>,
     )
   }
   let flowClass = 'mach-flow'
@@ -155,7 +193,7 @@ export function Pipe({
   }
   return (
     <g>
-      <rect x={x - width / 2} width={width} height={height} fill={`url(#mach-${tint}-v)`} />
+      <rect x={x - width / 2} width={width} height={height} fill={pipeFill} />
       {flowLine}
       {flanges}
     </g>

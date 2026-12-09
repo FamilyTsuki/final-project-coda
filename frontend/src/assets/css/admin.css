@@ -164,8 +164,6 @@
   font-size: var(--fs-small);
 }
 
-.stock--out { color: var(--danger); }
-.stock--low { color: var(--warn); }
 
 .price-cell {
   display: inline-flex;
@@ -230,13 +228,11 @@
 }
 
 .drawer__preview {
-  display: grid;
-  place-items: center;
-  min-height: 120px;
-  border: 1px dashed var(--copper-frame);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--copper-frame);
   background: var(--field);
-  color: var(--ink-muted);
-  font-size: var(--fs-small);
+  object-fit: contain;
 }
 
 .drawer__actions {

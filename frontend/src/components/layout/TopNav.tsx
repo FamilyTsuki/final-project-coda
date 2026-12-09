@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import '../../assets/css/layout.css'
+import '../../assets/css/ui.css'
+import { MAIN_NAV } from '../../config/navigation'
+import { hasPermission, roleLabel } from '../../config/permissions'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
-import { hasPermission, roleLabel } from '../../config/permissions'
-import { MAIN_NAV } from '../../config/navigation'
-import { initials } from '../../utils/format'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
-import '../../assets/css/ui.css'
-import '../../assets/css/layout.css'
 
 function isSectionActive(section: string, pathname: string, hash: string): boolean {
   if (pathname !== '/') return false
@@ -22,18 +21,14 @@ function SulfurPill() {
   const zone = level === null ? 'unknown' : sulfurZone(level)
   const text = level === null ? '—' : `${Math.round(level)} %`
   return (
-    <Link
-      to="/moniteur"
+    <span
       className={`sulfur-pill sulfur-pill--${zone}`}
-      aria-label={
-        level === null
-          ? 'Taux de soufre indisponible, ouvrir le moniteur'
-          : `Taux de soufre ${text}, ouvrir le moniteur`
-      }
+      role="status"
+      aria-label={level === null ? 'Taux de soufre indisponible' : `Taux de soufre ${text}`}
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
       <span aria-hidden="true">Soufre {text}</span>
-    </Link>
+    </span>
   )
 }
 
@@ -70,9 +65,6 @@ function UserArea() {
   const label = roleLabel(user.role)
   return (
     <Link to={target} className="topnav__user" aria-label={`Mon compte : ${user.pseudo}, ${label}`}>
-      <span className="topnav__avatar" aria-hidden="true">
-        {initials(user.pseudo)}
-      </span>
       <span className="topnav__identity" aria-hidden="true">
         <span className="topnav__name">{user.pseudo}</span>
         <span className="topnav__role">{label}</span>
@@ -111,8 +103,47 @@ export function TopNav() {
   const location = useLocation()
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const brandRef = useRef<HTMLAnchorElement>(null)
+  const logoRef = useRef<HTMLSpanElement>(null)
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === location.pathname
+
+  useEffect(() => {
+    const brand = brandRef.current
+    const logo = logoRef.current
+    if (!brand || !logo || reducedMotion) {
+      return
+    }
+    let angle = 0
+    let speed = 0
+    let active = false
+    let raf = 0
+    const controller = new AbortController()
+    const tick = () => {
+      speed += ((active ? 2 : 0) - speed) * 0.01
+      if (!active && speed < 0.02) {
+        raf = 0
+        return
+      }
+      angle = (angle + speed) % 360
+      logo.style.transform = `rotate(${angle.toFixed(1)}deg)`
+      raf = requestAnimationFrame(tick)
+    }
+    const set = (on: boolean) => {
+      active = on
+      if (!raf) {
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    brand.addEventListener('mouseenter', () => set(true), { signal: controller.signal })
+    brand.addEventListener('mouseleave', () => set(false), { signal: controller.signal })
+    brand.addEventListener('focusin', () => set(true), { signal: controller.signal })
+    brand.addEventListener('focusout', () => set(false), { signal: controller.signal })
+    return () => {
+      controller.abort()
+      cancelAnimationFrame(raf)
+    }
+  }, [reducedMotion])
 
   useEffect(() => {
     if (!open) return
@@ -142,11 +173,14 @@ export function TopNav() {
   return (
     <header className="topnav" ref={headerRef}>
       <Link
+        ref={brandRef}
         to="/"
         className="topnav__brand"
         aria-label="Le Comptoir des Cendres, retour à la surface"
       >
-        <GearIcon className="topnav__logo" />
+        <span ref={logoRef} className="topnav__logo" aria-hidden="true">
+          <GearIcon className="topnav__logo" />
+        </span>
         <span className="topnav__brand-text" aria-hidden="true">
           LE COMPTOIR DES CENDRES
         </span>
@@ -156,7 +190,6 @@ export function TopNav() {
         <SulfurPill />
         <CartLink count={count} />
         <UserArea />
-        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
       </div>
 
       <button
@@ -177,6 +210,7 @@ export function TopNav() {
       </button>
 
       <div className={`topnav__menu${open ? ' topnav__menu--open' : ''}`} id="topnav-menu">
+        <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         <nav className="topnav__nav" aria-label="Navigation principale">
           <ul className="topnav__links">
             {MAIN_NAV.map((item) => {
@@ -210,7 +244,6 @@ export function TopNav() {
           <SulfurPill />
           <CartLink count={count} />
           <UserArea />
-          <MotionToggle reduced={reducedMotion} onToggle={toggleReducedMotion} />
         </div>
       </div>
     </header>

@@ -1,6 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAsync } from '../../hooks/useAsync'
-import { createProduct, deleteProduct, fetchCatalog, fetchCategories, updateProduct } from '../../services/catalog'
+import {
+  createProduct,
+  deleteProduct,
+  fetchCatalog,
+  fetchCategories,
+  updateProduct,
+  uploadProductImage,
+} from '../../services/catalog'
 import type { CatalogProduct, Category, ProductInput } from '../../types/shop'
 import { formatShortTokens } from '../../utils/format'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -15,7 +22,6 @@ import { ProductEditor } from '../../components/admin/ProductEditor'
 import '../../assets/css/admin.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
 
-const LOW_STOCK = 10
 
 type CatalogData = {
   products: CatalogProduct[]
@@ -25,8 +31,9 @@ type CatalogData = {
 type EditorState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; product: CatalogProduct }
 
 function StockCell({ stock }: { stock: number }) {
-  if (stock <= 0) return <span className="stock stock--out">Rupture</span>
-  if (stock < LOW_STOCK) return <span className="stock stock--low">{stock}</span>
+  if (stock <= 0) {
+    return <span>Rupture</span>
+  }
   return <span>{stock}</span>
 }
 
@@ -58,9 +65,12 @@ export function AdminProducts() {
   const replaceProducts = (updater: (products: CatalogProduct[]) => CatalogProduct[]) =>
     setData((previous) => previous && { ...previous, products: updater(previous.products) })
 
-  const handleSave = async (input: ProductInput) => {
+  const handleSave = async (input: ProductInput, image: Blob | null) => {
     if (editor.mode === 'edit') {
       const saved = await updateProduct(editor.product.id, input)
+      if (image) {
+        await uploadProductImage(saved.id, image)
+      }
       replaceProducts((products) => products.map((entry) => (entry.id === saved.id ? { ...entry, ...saved } : entry)))
       setFeedback(`« ${saved.nom} » a été mis à jour.`)
       sendLogBeacon('audit', {
@@ -71,6 +81,9 @@ export function AdminProducts() {
       })
     } else {
       const saved = await createProduct(input)
+      if (image) {
+        await uploadProductImage(saved.id, image)
+      }
       replaceProducts((products) => [...products, saved])
       setFeedback(`« ${saved.nom} » a rejoint le catalogue.`)
       sendLogBeacon('audit', {
