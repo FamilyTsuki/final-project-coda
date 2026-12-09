@@ -34,14 +34,8 @@ vendor/
 target/
 coverage/
 
-
-# DOC md
-architecture.md
+# Prisma client généré
 /generated/prisma
-
-
-package-lock.json
-package.json
 
 # AI installed skills cache
 .agents/
