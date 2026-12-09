@@ -547,16 +547,24 @@ body.alert-red::after {
 @media (min-width: 901px) {
   .admin-shell {
     flex-direction: row;
+    padding-left: var(--admin-sidebar);
   }
 
   .admin-sidebar {
-    position: sticky;
+    position: fixed;
     top: var(--nav-height);
-    flex: 0 0 var(--admin-sidebar);
-    height: calc(100vh - var(--nav-height));
+    left: 0;
+    z-index: 10;
+    width: var(--admin-sidebar);
+    height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
     border-right: 1px solid var(--copper-frame);
     border-bottom: none;
     box-sizing: border-box;
+  }
+
+  .page--admin .footer {
+    padding-left: var(--admin-sidebar);
   }
 
   .admin-sidebar__links {
