@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 
-const VALID_EVENT_TYPES = new Set(["matin", "soir"]);
+const VALID_SHIFTS = new Set(["matin", "soir"]);
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseIsoDay(raw: unknown): Date | null {
@@ -50,4 +50,50 @@ export const getShiftNotes = async (req: Request, res: Response): Promise<void> 
             date_modification: row.date_modification.toISOString(),
         })),
     );
+};
+
+// ============================================================================
+// CONSIGNATION D'UNE NOTE DE QUART
+// ============================================================================
+
+// POST /api/shift-notes — Crée ou met à jour la note du quart pour ce jour
+export const saveShiftNote = async (req: Request, res: Response): Promise<void> => {
+    const userId = req.user!.id;
+    const body = (req.body ?? {}) as { jour?: unknown; quart?: unknown; contenu?: unknown };
+
+    const jour = parseIsoDay(body.jour);
+    if (!jour) {
+        res.status(400).json({ error: "Date invalide (format attendu : AAAA-MM-JJ)" });
+        return;
+    }
+
+    const quart = typeof body.quart === "string" ? body.quart.trim().toLowerCase() : "";
+    if (!VALID_SHIFTS.has(quart)) {
+        res.status(400).json({ error: "Le quart doit être strictement 'matin' ou 'soir'" });
+        return;
+    }
+
+    const contenu = typeof body.contenu === "string" ? body.contenu.trim() : "";
+    if (contenu.length === 0 || contenu.length > 2000) {
+        res.status(400).json({ error: "La note doit contenir entre 1 et 2000 caractère " });
+        return;
+    }
+
+    const saved = await prisma.colonie__notes_quart.upsert({
+        where: {
+            user_id_jour_quart: { user_id: userId, jour, quart },
+        },
+        update: { contenu },
+        create: { user_id: userId, jour, quart, contenu },
+        include: { comptes__users: { select: { pseudo: true } } },
+    });
+
+    res.status(200).json({
+        id: saved.id,
+        jour: formatIsoDay(saved.jour),
+        quart: saved.quart,
+        contenu: saved.contenu,
+        auteur: saved.comptes__users.pseudo,
+        date_modification: saved.date_modification.toISOString(),
+    });
 };
