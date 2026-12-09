@@ -237,6 +237,12 @@ body.alert-red::after {
   color: var(--ink);
   font-size: 1.1rem;
   text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.topnav__cart:hover {
+  color: var(--brass-light);
+  transform: scale(1.1);
 }
 
 .topnav__cart-label {
