@@ -23,6 +23,10 @@ export function fetchPriceHistory(productId: number, signal?: AbortSignal): Prom
   return http.get<PriceHistoryEntry[]>(`/products/${productId}/price-history`, undefined, signal)
 }
 
+export function recordProductView(productId: number): Promise<{ prix: number }> {
+  return http.post<{ prix: number }>(`/products/${productId}/view`)
+}
+
 export function toggleLike(productId: number): Promise<LikeResult> {
   return http.post<LikeResult>(`/products/${productId}/like`)
 }
