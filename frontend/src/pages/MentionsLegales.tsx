@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import '../assets/css/MentionsLegales.css'
-
-// Repère visible pour les informations que l'équipe doit encore renseigner
-function ToFill({ children }: { children: ReactNode }) {
-  return <span className="legal__todo">{children}</span>
-}
 
 // Sommaire : id de la section (pour l'ancre) + titre
 const SECTIONS = [
@@ -29,7 +24,7 @@ export function MentionsLegales() {
               Mentions légales
             </h1>
             <p className="legal__updated">
-              Dernière mise à jour : <ToFill>JJ/MM/AAAA</ToFill>
+              Dernière mise à jour : 9 décembre 2026
             </p>
           </header>
 
@@ -49,31 +44,32 @@ export function MentionsLegales() {
             <p>
               Le site <strong>Comptoir des Cendres</strong>, accessible à l'adresse{' '}
               <a href="https://sandre-pourpre.tsuki-dev.fr">sandre-pourpre.tsuki-dev.fr</a>, est
-              édité dans le cadre d'un projet de formation.
+              édité dans le cadre d'un projet de formation à Coda Orléans.
             </p>
             <dl className="legal__list">
               <div>
                 <dt>Responsable</dt>
                 <dd>
-                  <ToFill>Nom de l'équipe ou des membres</ToFill>
+                  Alban, Artur, Eliot Tourtelier, Félix Parendeau Millerioux, Mahe, Raphael
+                  Lecerf, Thomas Pitet
                 </dd>
               </div>
               <div>
                 <dt>Établissement</dt>
                 <dd>
-                  <ToFill>Nom et adresse de l'école</ToFill>
+                  Coda Orléans, 24 rue Jeanne d'Arc, 45000 Orléans
                 </dd>
               </div>
               <div>
                 <dt>Contact</dt>
                 <dd>
-                  <ToFill>Adresse email de contact</ToFill>
+                  <Link to="/contact">Formulaire de contact</Link>
                 </dd>
               </div>
               <div>
                 <dt>Directeur de la publication</dt>
                 <dd>
-                  <ToFill>Nom du responsable de la publication</ToFill>
+                  L'équipe du projet
                 </dd>
               </div>
             </dl>
@@ -85,19 +81,19 @@ export function MentionsLegales() {
               <div>
                 <dt>Hébergeur</dt>
                 <dd>
-                  <ToFill>Nom de l'hébergeur</ToFill>
+                  Serveur personnel d'un membre de l'équipe
                 </dd>
               </div>
               <div>
                 <dt>Adresse</dt>
                 <dd>
-                  <ToFill>Adresse postale de l'hébergeur</ToFill>
+                  Coda Orléans, 24 rue Jeanne d'Arc, 45000 Orléans
                 </dd>
               </div>
               <div>
-                <dt>Téléphone</dt>
+                <dt>Contact</dt>
                 <dd>
-                  <ToFill>Numéro de téléphone de l'hébergeur</ToFill>
+                  <Link to="/contact">Formulaire de contact</Link>
                 </dd>
               </div>
             </dl>
@@ -128,18 +124,23 @@ export function MentionsLegales() {
               </li>
             </ul>
             <p>
+              Lors d'une commande, nous enregistrons l'adresse de livraison. Lors d'un message
+              envoyé par le formulaire de contact, nous enregistrons votre nom, votre adresse
+              email et votre message.
+            </p>
+            <p>
               Pour la sécurité du site, les connexions sont enregistrées dans un journal
               (adresse IP, navigateur utilisé, date et heure).
             </p>
             <p>
               Ces données servent uniquement à faire fonctionner votre compte et à protéger le
-              site. Elles ne sont ni vendues ni transmises à des tiers. Durée de conservation :{' '}
-              <ToFill>durée à définir</ToFill>.
+              site. Elles ne sont ni vendues ni transmises à des tiers. Elles sont toutes
+              supprimées à la fin du projet de formation.
             </p>
             <p>
               Conformément au RGPD, vous disposez d'un droit d'accès, de rectification,
-              d'effacement et d'opposition sur vos données. Pour l'exercer, écrivez à{' '}
-              <ToFill>adresse email de contact</ToFill>. Vous pouvez aussi adresser une
+              d'effacement et d'opposition sur vos données. Pour l'exercer, écrivez-nous via le{' '}
+              <Link to="/contact">formulaire de contact</Link>. Vous pouvez aussi adresser une
               réclamation à la{' '}
               <a href="https://www.cnil.fr" target="_blank" rel="noreferrer">
                 CNIL
@@ -151,13 +152,21 @@ export function MentionsLegales() {
           <section className="legal__section" id="cookies">
             <h2>Cookies</h2>
             <p>
-              Le site utilise un seul cookie, <code>token</code>, déposé lorsque vous vous
-              connectez. Il sert uniquement à vous garder connecté et expire au bout d'une heure.
+              Le site utilise deux cookies, déposés lorsque vous vous connectez :
             </p>
+            <ul>
+              <li>
+                <code>pending_2fa</code> garde votre connexion en attente pendant la saisie du
+                code de vérification. Il expire au bout de 10 minutes.
+              </li>
+              <li>
+                <code>token</code> vous garde connecté. Il expire au bout d'une heure.
+              </li>
+            </ul>
             <p>
-              Ce cookie est <strong>strictement nécessaire</strong> au fonctionnement du site :
-              il n'est pas utilisé pour de la publicité ni pour des statistiques, et ne demande
-              donc pas votre consentement.
+              Ces cookies sont <strong>strictement nécessaires</strong> au fonctionnement du site :
+              ils ne servent ni à la publicité ni aux statistiques, et ne demandent donc pas
+              votre consentement.
             </p>
           </section>
 
