@@ -5,6 +5,7 @@ import { useCart } from '../../hooks/useCart'
 import type { PanierActionResult } from '../../routes/panierAction'
 import { Button } from '../ui/Button'
 import '../../assets/css/shop.css'
+import { Percent } from '../ui/Percent'
 
 export function DiscountForm() {
   const { user } = useAuth()
@@ -53,7 +54,7 @@ export function DiscountForm() {
       )}
       {discount && !error && (
         <p className="discount-form__applied" id="discount-applied" role="status">
-          {discount.code} — {discount.pourcentage} % sur le total{' '}
+          {discount.code} — <Percent>{discount.pourcentage} %</Percent> sur le total{' '}
           <button
             type="button"
             className="btn btn--link"

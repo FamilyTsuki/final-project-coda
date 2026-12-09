@@ -18,6 +18,7 @@ import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
 import '../../assets/css/shop.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
+import { Percent } from '../../components/ui/Percent'
 
 const METHODS: readonly { value: PaymentMethod; title: string; hint: string }[] = [
   { value: 'carte', title: 'Carte bancaire', hint: 'Paiement par carte de test' },
@@ -165,7 +166,11 @@ function PaymentForm({ order }: { order: Order }) {
         discountLabel={
           order.code_promo
             ? order.pourcentage_remise
-              ? `${order.code_promo} (${order.pourcentage_remise} %)`
+              ? (
+                  <>
+                    {order.code_promo} (<Percent>{order.pourcentage_remise} %</Percent>)
+                  </>
+                )
               : order.code_promo
             : null
         }

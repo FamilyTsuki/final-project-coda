@@ -5,12 +5,12 @@ export function PriceVariation({ oldPrice, newPrice }: { oldPrice: number; newPr
   const percent = variationPercent(oldPrice, newPrice)
   const formatted = Math.abs(percent).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
   if (percent > 0) {
-    return <span className="comptoir__trend--up">+{formatted} %</span>
+    return <span className="comptoir__trend--up percent">+{formatted} %</span>
   }
   if (percent < 0) {
-    return <span className="comptoir__trend--down">−{formatted} %</span>
+    return <span className="comptoir__trend--down percent">−{formatted} %</span>
   }
-  return <span className="comptoir__trend--flat">0 %</span>
+  return <span className="comptoir__trend--flat percent">0 %</span>
 }
 
 export function TotalVariation({ entries }: { entries: PriceHistoryEntry[] }) {
