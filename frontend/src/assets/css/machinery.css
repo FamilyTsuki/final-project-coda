@@ -128,7 +128,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .machinery * {
+  .machinery *,
+  .page-decor * {
     animation: none !important;
   }
 }

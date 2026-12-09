@@ -13,6 +13,40 @@
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.5;
+  isolation: isolate;
+}
+
+.page-decor {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 10px 10px, #24170e 0 3px, transparent 3.5px),
+    linear-gradient(#1c130c 0 2px, transparent 2px),
+    linear-gradient(90deg, #1c130c 0 2px, transparent 2px);
+  background-size:
+    90px 70px,
+    180px 140px,
+    180px 140px;
+}
+
+.page-decor__corner {
+  position: absolute;
+  width: min(42vw, 560px);
+  height: auto;
+  opacity: 0.22;
+}
+
+.page-decor__corner--bottom {
+  bottom: 4%;
+  left: -14%;
+}
+
+.page-decor__corner--top {
+  top: -14%;
+  right: -12%;
 }
 
 .site {
@@ -20,6 +54,7 @@
   flex-direction: column;
   min-height: 100vh;
   background: var(--bg);
+  isolation: isolate;
 }
 
 .site__content {
