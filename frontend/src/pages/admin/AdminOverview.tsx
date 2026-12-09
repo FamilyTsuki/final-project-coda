@@ -15,6 +15,7 @@ import { DataTable, type Column } from '../../components/ui/DataTable'
 import { Badge } from '../../components/ui/Badge'
 import { statusInfo } from '../../components/admin/orderStatus'
 import '../../assets/css/admin.css'
+import { Percent } from '../../components/ui/Percent'
 
 const RECENT_COLUMNS: readonly Column<AdminOrderSummary>[] = [
   { key: 'numero', header: 'N°', render: (row) => orderNumber(row.id, row.date_commande) },
@@ -69,7 +70,7 @@ export function AdminOverview() {
               <KpiTile label="Citoyens actifs" value={formatNumber(data.citoyens_actifs)} />
               <KpiTile
                 label="Soufre"
-                value={level === null ? '— %' : `${Math.round(level)} %`}
+                value={<Percent>{level === null ? '— %' : `${Math.round(level)} %`}</Percent>}
                 hint={level === null ? 'Relevé indisponible' : sulfurVerdict(level)}
               />
             </div>

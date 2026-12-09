@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { StatusMessage } from '../../components/ui/StatusMessage'
 import '../../assets/css/admin.css'
+import { Percent } from '../../components/ui/Percent'
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,50}$/
 
@@ -126,7 +127,7 @@ export function AdminDiscounts() {
 
   const columns: readonly Column<DiscountCode>[] = [
     { key: 'code', header: 'Code', render: (row) => <strong>{row.code}</strong> },
-    { key: 'pourcentage', header: 'Valeur', render: (row) => `${row.pourcentage} %` },
+    { key: 'pourcentage', header: 'Valeur', render: (row) => <Percent>{row.pourcentage} %</Percent> },
     {
       key: 'date_expiration',
       header: 'Date d’expiration',
