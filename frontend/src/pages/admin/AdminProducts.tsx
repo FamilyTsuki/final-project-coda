@@ -22,7 +22,6 @@ import { ProductEditor } from '../../components/admin/ProductEditor'
 import '../../assets/css/admin.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
 
-const LOW_STOCK = 10
 
 type CatalogData = {
   products: CatalogProduct[]
@@ -32,8 +31,9 @@ type CatalogData = {
 type EditorState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; product: CatalogProduct }
 
 function StockCell({ stock }: { stock: number }) {
-  if (stock <= 0) return <span className="stock stock--out">Rupture</span>
-  if (stock < LOW_STOCK) return <span className="stock stock--low">{stock}</span>
+  if (stock <= 0) {
+    return <span>Rupture</span>
+  }
   return <span>{stock}</span>
 }
 

@@ -164,8 +164,6 @@
   font-size: var(--fs-small);
 }
 
-.stock--out { color: var(--danger); }
-.stock--low { color: var(--warn); }
 
 .price-cell {
   display: inline-flex;
