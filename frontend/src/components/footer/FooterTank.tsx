@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Valve } from '../home/machinery/Parts'
+import { Flange } from './Flange'
 import type { Point } from './rigConfig'
-import { FLANGE, PIPE_LAYERS, RIG_WIDTH, TANK, type PipeLayer } from './rigConfig'
+import { FLANGE, PIPE_LAYERS, RIG_WIDTH, TANK, TINTS, type PipeLayer } from './rigConfig'
 import { mirrorRoute, placeFlange, rigHeight, rigLayerIndex, toPath } from './rigGeometry'
 
 function PipeRun({
@@ -25,25 +26,12 @@ function PipeRun({
         key={`${spot.segment}-${spot.at}`}
         transform={`rotate(${placement.angle} ${placement.x} ${placement.y})`}
       >
-        <rect
+        <Flange
           x={placement.x - FLANGE.thickness / 2}
           y={flangeTop}
           width={FLANGE.thickness}
           height={flangeHeight}
-          rx="1"
           fill={`url(#${pipeFillId})`}
-          stroke="#2e1e13"
-          strokeWidth="1"
-        />
-        <line
-          x1={placement.x}
-          y1={flangeTop + 2}
-          x2={placement.x}
-          y2={flangeTop + flangeHeight - 2}
-          stroke="#2e1e13"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeDasharray="1.5 3.5"
         />
       </g>
     )
@@ -90,20 +78,52 @@ function PipeRun({
 }
 
 function Tank() {
+  const tint = TINTS.copper
+  const capTop = TANK.y - FLANGE.overhang
+  const capHeight = TANK.height + FLANGE.overhang * 2
+  const leftCapX = TANK.x + 16
+  const rightCapX = TANK.x + TANK.width - 16 - TANK.capWidth
+
+  const caps = [leftCapX, rightCapX].map((capX) => (
+    <Flange
+      key={capX}
+      x={capX}
+      y={capTop}
+      width={TANK.capWidth}
+      height={capHeight}
+      fill="url(#footer-tank-fill)"
+    />
+  ))
+
   return (
     <g>
+      <defs>
+        <linearGradient id="footer-tank-fill" x2="0" y2="1">
+          <stop offset="0%" stopColor={tint.shadow} />
+          <stop offset="28%" stopColor={tint.body} />
+          <stop offset="50%" stopColor={tint.shine} />
+          <stop offset="72%" stopColor={tint.body} />
+          <stop offset="100%" stopColor={tint.shadow} />
+        </linearGradient>
+      </defs>
       <rect
         x={TANK.x}
         y={TANK.y}
         width={TANK.width}
         height={TANK.height}
-        rx="4"
-        fill="url(#footer-brass)"
+        rx="16"
+        ry={TANK.height / 2}
+        fill="url(#footer-tank-fill)"
         stroke="#2e1e13"
-        strokeWidth="2"
+        strokeWidth="1.5"
       />
-      <Valve x={TANK.x + TANK.width / 2} y={TANK.y + 16} radius={12} hubFill="url(#footer-brass)" />
-      <Valve x={TANK.x + TANK.width / 2} y={TANK.y + 16} radius={12} hubFill="url(#footer-brass)" />
+      {caps}
+      <Valve
+        x={TANK.x + TANK.width / 2}
+        y={TANK.y + TANK.height / 2}
+        radius={12}
+        hubFill="url(#footer-brass)"
+      />
     </g>
   )
 }
