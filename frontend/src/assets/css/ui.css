@@ -466,7 +466,15 @@ textarea.field__control {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--fs-small);
+  font-size: 1rem;
+}
+
+.data-table .trend {
+  font-size: inherit;
+}
+
+.data-table .btn--link {
+  min-height: 44px;
 }
 
 .data-table caption {
