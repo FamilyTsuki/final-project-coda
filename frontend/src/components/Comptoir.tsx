@@ -78,7 +78,7 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
           const trend = trendLabel(item.trend)
           return (
             <li key={item.id} className="comptoir__card">
-              {item.image && <img className="comptoir__image" src={item.image} alt="" />}
+              {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
 
               <h3 className="comptoir__name">{item.name}</h3>
               {item.description && <p className="comptoir__description">{item.description}</p>}
