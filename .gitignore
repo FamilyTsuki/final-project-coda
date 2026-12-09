@@ -47,3 +47,5 @@ package.json
 .agents/
 .windsurf/
 skills-lock.json
+backend/uploads/products/*
+!backend/uploads/products/.gitkeep

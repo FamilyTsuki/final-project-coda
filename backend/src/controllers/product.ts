@@ -8,6 +8,7 @@ import {
   LOG_ENTITIES,
 } from "../lib/logger.js";
 import { calculateStockPriceVariation } from "./pricevariation.js";
+import { removeProductImage } from "./productImage.js";
 
 interface ProductBody {
   nom: string;
@@ -176,6 +177,7 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
   }
 
   await prisma.boutique__produits.delete({ where: { id } });
+  await removeProductImage(id);
 
   await logAdminAction(req, {
     action: ADMIN_ACTIONS.SUPPRESSION,
