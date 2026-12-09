@@ -298,6 +298,11 @@
   gap: var(--space-4);
 }
 
+.journal__timeline {
+  max-height: max(10rem, calc(100dvh - 32rem));
+  overflow-y: auto;
+}
+
 .timeline {
   margin: 0;
   padding: 0;
@@ -418,6 +423,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 720 / 260;
+  max-height: max(10rem, calc(100dvh - 33rem));
 }
 
 .sulfur-chart__grid {
@@ -468,6 +474,7 @@
 
 .sulfur-gauge svg {
   width: min(100%, 240px);
+  max-height: max(6rem, calc(100dvh - 39rem));
 }
 
 .sulfur-gauge__zone {
