@@ -7,7 +7,6 @@
   flex-direction: column;
   color: #f1dfc0;
   font-family: 'Special Elite', 'Courier New', monospace;
-  background: linear-gradient(to bottom, #2a1a0e 0%, #130d09 40%, #0e0906 100%);
 }
 
 .legal__main {
@@ -179,15 +178,6 @@
 .legal__card a:focus-visible {
   outline: 2px solid #f1dfc0;
   outline-offset: 3px;
-}
-
-/* Information à compléter par l'équipe : bien visible */
-.legal__todo {
-  padding: 0.05rem 0.4rem;
-  background: rgba(224, 112, 92, 0.12);
-  border: 1px dashed #e0705c;
-  color: #f0a090;
-  font-size: 0.85em;
 }
 
 /* ===== TABLETTE ET PC ===== */
