@@ -1,4 +1,73 @@
 import type { ReactNode } from 'react'
+import {
+  SPOKE_ANGLES,
+  buildInternalRackPath,
+  buildOuterToothRingPath,
+  buildRivetAngles,
+} from './gearGeometry'
+
+const GEAR_RADIUS = 322
+const GEAR_RING_PATH = buildOuterToothRingPath(36, 294, 322, 266)
+const GEAR_RACK_PATH = buildInternalRackPath(36, 270, 266, 254)
+const GEAR_RIVET_ANGLES = buildRivetAngles(18, 10)
+
+type Tint = 'brass' | 'copper'
+
+export function GearFace({ tint = 'brass' }: { tint?: Tint }) {
+  const ringMaterial = `url(#mach-${tint})`
+  let detailMaterial = 'url(#mach-copper)'
+  if (tint === 'copper') {
+    detailMaterial = 'url(#mach-brass)'
+  }
+
+  return (
+    <g>
+      {SPOKE_ANGLES.map((angleDeg) => (
+        <g key={angleDeg} transform={`rotate(${angleDeg})`}>
+          <path
+            d="M-18 -64 L-27 -270 L27 -270 L18 -64 Z"
+            fill={detailMaterial}
+            stroke="#2e180a"
+            strokeWidth={2}
+          />
+          <path
+            d="M-8 -88 L-13 -242 L13 -242 L8 -88 Z"
+            fill="#150d08"
+            stroke="#7a4520"
+            strokeWidth={1.5}
+          />
+          <circle cx={0} cy={-249} r={4} fill="#f6dc95" />
+        </g>
+      ))}
+
+      <circle r={72} fill={detailMaterial} stroke="#2e180a" strokeWidth={3} />
+      <circle r={50} fill="#140d08" stroke="#c9a03a" strokeWidth={2.5} />
+      <circle r={24} fill={ringMaterial} stroke="#2a1a0e" strokeWidth={2} />
+
+      <path d={GEAR_RING_PATH} fill={ringMaterial} fillRule="evenodd" stroke="#3b250e" strokeWidth={2} />
+      <path
+        d={GEAR_RACK_PATH}
+        fill={detailMaterial}
+        fillRule="evenodd"
+        stroke="#2e180a"
+        strokeWidth={1.5}
+      />
+
+      <circle r={280} fill="none" stroke="#3b250e" strokeWidth={2} strokeDasharray="10 8" />
+      {GEAR_RIVET_ANGLES.map((angleRad) => (
+        <circle
+          key={angleRad}
+          cx={Math.cos(angleRad) * 280}
+          cy={Math.sin(angleRad) * 280}
+          r={4.2}
+          fill="#f6dc95"
+          stroke="#3b250e"
+          strokeWidth={1.2}
+        />
+      ))}
+    </g>
+  )
+}
 
 interface GearProps {
   x: number
@@ -6,41 +75,21 @@ interface GearProps {
   radius: number
   duration: number
   reverse?: boolean
-  tint?: 'brass' | 'copper'
+  tint?: Tint
 }
 
 export function Gear({ x, y, radius, duration, reverse = false, tint = 'brass' }: GearProps) {
-  let teeth = Math.floor(radius / 6)
-  if (teeth < 8) {
-    teeth = 8
-  }
   let classes = 'mach-spin'
   if (reverse) {
     classes = 'mach-spin mach-reverse'
   }
-  const material = `url(#mach-${tint})`
-  const hub = radius * 0.66
+
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={classes} style={{ animationDuration: `${duration}s` }}>
-        <circle
-          r={radius}
-          fill="none"
-          stroke={material}
-          strokeWidth={radius * 0.24}
-          pathLength={teeth * 2}
-          strokeDasharray="1 1"
-        />
-        <circle r={radius * 0.9} fill={material} />
-        <circle r={hub} fill="#1c120b" />
-        <path
-          d={`M${-hub} 0 H${hub} M${-radius * 0.33} ${-radius * 0.57} L${radius * 0.33} ${radius * 0.57} M${-radius * 0.33} ${radius * 0.57} L${radius * 0.33} ${-radius * 0.57}`}
-          fill="none"
-          stroke={material}
-          strokeWidth={radius * 0.13}
-        />
-        <circle r={radius * 0.22} fill={material} stroke="#2a1a0e" strokeWidth={2} />
-        <circle r={radius * 0.07} fill="#1c120b" />
+        <g transform={`scale(${radius / GEAR_RADIUS})`}>
+          <GearFace tint={tint} />
+        </g>
       </g>
     </g>
   )
