@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router'
+import { useLocation, useNavigate, Link, Navigate } from 'react-router'
 import { register } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
 import { redirectTarget } from '../utils/redirect'
@@ -9,7 +9,7 @@ import '../assets/css/Register.css'
 export function Register() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { setUser } = useAuth()
+  const { user, setUser } = useAuth()
   const [pseudo, setPseudo] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -47,6 +47,10 @@ export function Register() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (user) {
+    return <Navigate to={redirectTarget(location.state)} replace />
   }
 
   return (
