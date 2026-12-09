@@ -12,9 +12,9 @@ export type PipeTint = {
 export const TINTS = {
   copper: { shadow: '#4a2410', body: '#b8733a', shine: '#e9a66a' },
   darkCopper: {
-    shadow: '#120803',
-    body: '#3d1f0c',
-    shine: '#5e3519',
+    shadow: '#2e160a',
+    body: '#7a4220',
+    shine: '#a8683c',
   },
 } satisfies Record<string, PipeTint>
 
