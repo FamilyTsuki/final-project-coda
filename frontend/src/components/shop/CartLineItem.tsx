@@ -20,7 +20,7 @@ export function CartLineItem({ line }: { line: CartLine }) {
 
   return (
     <li className="cart-line">
-      <ProductThumb className="cart-line__thumb" />
+      <ProductThumb productId={line.produit_id} className="cart-line__thumb" />
       <div className="cart-line__info">
         <h3 className="cart-line__name">
           <TextWithPercents text={line.nom} />
