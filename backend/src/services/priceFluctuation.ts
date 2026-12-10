@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { logPriceChange } from "../lib/logger.js";
+import { clampPriceToInitial } from "../controllers/pricevariation.js";
 
 const VIEW_COOLDOWN_MS = 15 * 1000;
 const VIEW_MIN_RATE = -0.04;
@@ -11,12 +12,9 @@ export function randomRate(minRate: number, maxRate: number): number {
   return minRate + Math.random() * (maxRate - minRate);
 }
 
-export function applyRate(price: number, rate: number): number {
-  const nextPrice = Math.round(price * (1 + rate));
-  if (nextPrice < 1) {
-    return 1;
-  }
-  return nextPrice;
+export function applyRate(price: number, rate: number, initialPrice?: number): number {
+  const rawNextPrice = price * (1 + rate);
+  return clampPriceToInitial(rawNextPrice, initialPrice && initialPrice > 0 ? initialPrice : price);
 }
 
 export async function fluctuateOnView(productId: number): Promise<number | null> {
