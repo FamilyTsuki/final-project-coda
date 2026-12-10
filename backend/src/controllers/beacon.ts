@@ -59,6 +59,10 @@ export const receiveBeaconLog = async (req: Request, res: Response): Promise<voi
 
         // Enregistre une variation de prix de la Bourse du cuivre dans boutique_historique_prix
         case "bourse": {
+            if (!isStaff) {
+                res.status(403).end();
+                return;
+            }
             if (
                 typeof payload.produitId === "number" &&
                 typeof payload.ancienPrix === "number" &&

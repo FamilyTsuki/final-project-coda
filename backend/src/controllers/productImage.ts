@@ -6,6 +6,8 @@ import { prisma } from "../lib/prisma.js";
 
 const UPLOAD_DIR = fileURLToPath(new URL("../../uploads/products/", import.meta.url));
 const DEFAULT_IMAGE = fileURLToPath(new URL("../../assets/image-defaut.webp", import.meta.url));
+const ILLUSTRATION_DIR = fileURLToPath(new URL("../../assets/products/", import.meta.url));
+const ILLUSTRATION_NAME = /^[a-z0-9-]+\.webp$/;
 
 function readId(raw: string | string[] | undefined): number | null {
   const id = Number(raw);
@@ -26,10 +28,31 @@ function isWebp(body: unknown): body is Buffer {
   return body.subarray(0, 4).toString("ascii") === "RIFF" && body.subarray(8, 12).toString("ascii") === "WEBP";
 }
 
-export function getProductImage(req: Request, res: Response): void {
+async function illustrationPath(id: number): Promise<string | null> {
+  const product = await prisma.boutique__produits.findUnique({ where: { id }, select: { image: true } });
+  if (!product || !product.image || !ILLUSTRATION_NAME.test(product.image)) {
+    return null;
+  }
+  const path = `${ILLUSTRATION_DIR}${product.image}`;
+  if (!existsSync(path)) {
+    return null;
+  }
+  return path;
+}
+
+export async function getProductImage(req: Request, res: Response): Promise<void> {
   const id = readId(req.params.productID);
-  if (id !== null && existsSync(imagePath(id))) {
+  if (id === null) {
+    res.sendFile(DEFAULT_IMAGE);
+    return;
+  }
+  if (existsSync(imagePath(id))) {
     res.sendFile(imagePath(id));
+    return;
+  }
+  const illustration = await illustrationPath(id);
+  if (illustration) {
+    res.sendFile(illustration);
     return;
   }
   res.sendFile(DEFAULT_IMAGE);
