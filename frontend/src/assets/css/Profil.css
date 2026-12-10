@@ -184,6 +184,18 @@
   background: rgba(224, 112, 92, 0.12);
 }
 
+.profil__logout:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.profil__delete-error {
+  margin: 0.75rem 0 0;
+  color: #ff9a86;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 /* Focus clavier visible (accessibilité) */
 .profil__button:focus-visible,
 .profil__logout:focus-visible {

@@ -122,3 +122,24 @@ export async function fetchMe(): Promise<User | null> {
     if (!data.user) return null;
     return data.user;
 }
+
+export async function deleteAccount(): Promise<void> {
+    let response: Response;
+    try {
+        response = await fetch(`${AUTH_URL}/me`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+    } catch {
+        throw new ApiRequestError("Serveur injoignable, réessayez.", 0);
+    }
+
+    if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+        const message =
+            data && typeof data === "object" && "error" in data && typeof data.error === "string"
+                ? data.error
+                : "La suppression du compte a échoué.";
+        throw new ApiRequestError(message, response.status);
+    }
+}

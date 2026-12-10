@@ -317,6 +317,37 @@ export async function logout(req: Request, res: Response) {
   return res.status(200).json({ message: "Déconnexion réussie" });
 }
 
+export async function deleteAccount(_req: Request, res: Response) {
+  const userId = res.locals.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: "Non connecté" });
+  }
+
+  try {
+    const user = await prisma.comptes__users.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!user) {
+      res.clearCookie("token", cookieOptions);
+      return res.status(401).json({ error: "Compte introuvable" });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.boutique__commandes.deleteMany({ where: { user_id: userId } });
+      await tx.comptes__users.delete({ where: { id: userId } });
+    });
+
+    res.clearCookie("token", cookieOptions);
+    res.clearCookie("pending_2fa", cookieOptions);
+    await logAccess(_req, ACCESS_ACTIONS.SUPPRESSION_COMPTE, null);
+    return res.status(204).send();
+  } catch (error) {
+    console.error("[deleteAccount] Échec de la suppression du compte :", error);
+    return res.status(500).json({ error: "Impossible de supprimer le compte pour le moment." });
+  }
+}
+
 export async function me(_req: Request, res: Response) {
   try {
     if (!res.locals.user) {

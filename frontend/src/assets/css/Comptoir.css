@@ -113,6 +113,24 @@
   margin-top: auto;
 }
 
+.comptoir__history {
+  padding-top: 0.75rem;
+  border-top: 1px solid #8a6a2a;
+  color: #c8b28e;
+  font-size: 0.85rem;
+}
+
+.comptoir__history[hidden] {
+  display: none;
+}
+
+.comptoir__history-title {
+  margin-bottom: 0.4rem;
+  color: #f1dfc0;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
 .comptoir__price {
   font-size: 1.4rem;
 }
