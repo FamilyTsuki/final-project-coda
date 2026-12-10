@@ -59,6 +59,7 @@ export const LOG_ENTITIES = {
   COMMANDE: "commande",
   EVENEMENT: "evenement",
   MESSAGE_CHAT: "message_chat",
+  SUJET_VOTE: "sujet_vote",
 } as const;
 export type LogEntity = (typeof LOG_ENTITIES)[keyof typeof LOG_ENTITIES];
 

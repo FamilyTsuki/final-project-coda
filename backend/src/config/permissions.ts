@@ -26,6 +26,11 @@ export const PERMISSIONS = {
     // sulfur
     "toxicity:simulate": [ADMIN],
 
+    // votes
+    "votes:read": [INVITE, UTILISATEUR, EDITEUR, ADMIN],
+    "votes:create": [UTILISATEUR, EDITEUR, ADMIN],
+    "votes:manage": [ADMIN],
+
     //admin & sécure
     "dashboard:access": [ADMIN],
     "users:manage": [ADMIN],

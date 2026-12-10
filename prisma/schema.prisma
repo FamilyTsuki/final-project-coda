@@ -276,6 +276,8 @@ model comptes__users {
   boutique__historique_commandes boutique__historique_commandes[]
   comptes__inventaire            comptes__inventaire[]
   comptes__historique_inventaire comptes__historique_inventaire[]
+  colonie__sujets_vote           colonie__sujets_vote[]
+  colonie__votes                 colonie__votes[]
 }
 
 /// Inventaire courant de chaque citoyen (1 ligne par couple utilisateur / produit)
@@ -314,4 +316,48 @@ model colonie__releves_soufre {
   date_releve DateTime @default(now()) @db.Timestamp(3)
 
   @@index([date_releve], map: "idx_releves_soufre_date")
+}
+
+/// Vote communautaire : sujet de décision créé par un administrateur
+model colonie__sujets_vote {
+  id                    Int                     @id @default(autoincrement())
+  createur_id           Int?
+  titre                 String                  @db.VarChar(100)
+  description           String?                 @db.Text
+  date_creation         DateTime                @default(now()) @db.Timestamp(0)
+  date_cloture          DateTime?               @db.Timestamp(0)
+  ouvert                Boolean                 @default(true)
+  comptes__users        comptes__users?         @relation(fields: [createur_id], references: [id], onDelete: SetNull, map: "fk_sujets_vote_createur")
+  colonie__options_vote colonie__options_vote[]
+  colonie__votes        colonie__votes[]
+
+  @@index([createur_id], map: "fk_sujets_vote_createur")
+  @@index([date_creation], map: "idx_sujets_vote_date")
+}
+
+/// Vote communautaire : réponses possibles d'un sujet (2 à 6, vérifié par l'API)
+model colonie__options_vote {
+  id                   Int                  @id @default(autoincrement())
+  sujet_id             Int
+  libelle              String               @db.VarChar(100)
+  ordre                Int                  @default(0)
+  colonie__sujets_vote colonie__sujets_vote @relation(fields: [sujet_id], references: [id], onDelete: Cascade, map: "fk_options_vote_sujet")
+  colonie__votes       colonie__votes[]
+
+  @@unique([sujet_id, libelle], map: "uq_options_vote_sujet_libelle")
+}
+
+/// Vote communautaire : un bulletin par citoyen et par sujet (clé composée)
+model colonie__votes {
+  user_id               Int
+  sujet_id              Int
+  option_id             Int
+  date_vote             DateTime              @default(now()) @db.Timestamp(0)
+  comptes__users        comptes__users        @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_votes_user")
+  colonie__sujets_vote  colonie__sujets_vote  @relation(fields: [sujet_id], references: [id], onDelete: Cascade, map: "fk_votes_sujet")
+  colonie__options_vote colonie__options_vote @relation(fields: [option_id], references: [id], onDelete: Cascade, map: "fk_votes_option")
+
+  @@id([user_id, sujet_id])
+  @@index([sujet_id], map: "fk_votes_sujet")
+  @@index([option_id], map: "fk_votes_option")
 }
