@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router'
+import { useLocation, useNavigate, Link, Navigate } from 'react-router'
 import { login } from '../services/auth.ts'
 import { useAuth } from '../context/AuthContext.tsx'
 import { redirectTarget } from '../utils/redirect'
@@ -8,7 +8,7 @@ import '../assets/css/Login.css'
 export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -29,6 +29,10 @@ export function Login() {
       setMessage((error as Error).message)
       console.error('Erreur lors du login')
     }
+  }
+
+  if (user) {
+    return <Navigate to={redirectTarget(location.state)} replace />
   }
 
   return (

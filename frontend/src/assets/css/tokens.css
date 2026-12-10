@@ -36,6 +36,7 @@
   --font-body: 'Special Elite', 'Courier New', monospace;
   --font-note: 'Rye', Georgia, serif;
   --font-display: 'Syncopate', Arial, sans-serif;
+  --font-figures: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
   --fs-kicker: 0.78rem;
   --fs-h1: clamp(1.6rem, 3.5vw, 2.125rem);
   --fs-h2: 1.1875rem;

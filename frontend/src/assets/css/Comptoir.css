@@ -63,6 +63,26 @@
   border-radius: 4px;
 }
 
+.comptoir__card-trigger {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comptoir__card-trigger:focus-visible {
+  outline: 2px solid #f1dfc0;
+  outline-offset: 4px;
+}
+
 .comptoir__image {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -70,12 +90,18 @@
 }
 
 .comptoir__name {
+  display: block;
   font-size: 1.1rem;
   font-weight: 400;
 }
 
 .comptoir__description {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 0.85rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* Pousse prix et boutons en bas : les cartes d'une même ligne restent alignées */

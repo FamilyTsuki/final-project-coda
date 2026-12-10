@@ -117,7 +117,8 @@ export type User = {
 // Demande au backend qui est connecté (le cookie httpOnly est envoyé automatiquement)
 export async function fetchMe(): Promise<User | null> {
     const response = await fetch(`${AUTH_URL}/me`, { credentials: "include" });
-    if (!response.ok) return null; // 401 = pas connecté
-    const data: { user: User } = await response.json();
+    if (!response.ok) return null;
+    const data: { user: User | null } = await response.json();
+    if (!data.user) return null;
     return data.user;
 }

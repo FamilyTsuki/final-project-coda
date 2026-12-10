@@ -21,6 +21,7 @@ import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
 import '../../assets/css/shop.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
+import { Percent } from '../../components/ui/Percent'
 
 const stripePublishableKey: string | undefined = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
 const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null
@@ -309,7 +310,11 @@ function PaymentForm({ order }: { order: Order }) {
         discountLabel={
           order.code_promo
             ? order.pourcentage_remise
-              ? `${order.code_promo} (${order.pourcentage_remise} %)`
+              ? (
+                  <>
+                    {order.code_promo} (<Percent>{order.pourcentage_remise} %</Percent>)
+                  </>
+                )
               : order.code_promo
             : null
         }
