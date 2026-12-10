@@ -3,10 +3,17 @@ import type { Stripe } from "stripe";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { hasPermission } from "../config/permissions.js";
-import { logJournal, logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
+import {
+  logJournal,
+  logOrderStatus,
+  logPriceChange,
+  logSecurity,
+  SECURITY_INCIDENTS,
+} from "../lib/logger.js";
 import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
 import { stripe } from "../lib/stripe.js";
+import { calculateStockPriceVariation } from "./pricevariation.js";
 
 const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
@@ -312,11 +319,19 @@ export const getOrderHistory = async (req: Request, res: Response): Promise<void
   res.json(history);
 };
 
+interface OrderPriceChange {
+  produitId: number;
+  ancienPrix: number;
+  nouveauPrix: number;
+  ancienStock: number;
+  nouveauStock: number;
+}
+
 async function finalizeOrderPayment(
   commande: LoadedOrder,
   userId: number,
   methode: PaymentMethod,
-): Promise<LoadedOrder> {
+): Promise<{ paidOrder: LoadedOrder; priceChanges: OrderPriceChange[] }> {
   for (let attempt = 1; attempt <= MAX_INVOICE_RETRY; attempt++) {
     try {
       return await prisma.$transaction(async (tx) => {
@@ -337,6 +352,8 @@ async function finalizeOrderPayment(
           throw new OrderHttpError(409, "Cette commande n'est plus en attente de paiement.");
         }
 
+        const priceChanges: OrderPriceChange[] = [];
+
         for (const ligne of commande.boutique__lignes_commande) {
           const decremented = await tx.boutique__produits.updateMany({
             where: { id: ligne.produit_id, stock: { gte: ligne.quantite } },
@@ -352,16 +369,51 @@ async function finalizeOrderPayment(
               `Stock insuffisant pour « ${ligne.boutique__produits.nom} » (disponible : ${fresh?.stock ?? 0}, demandé : ${ligne.quantite}).`,
             );
           }
+
+          // Recalcul du prix en fonction de la baisse de stock liée à l'achat
+          const current = await tx.boutique__produits.findUnique({
+            where: { id: ligne.produit_id },
+            select: { prix: true, prix_initial: true, stock: true },
+          });
+
+          if (current) {
+            const stockBefore = current.stock + ligne.quantite;
+            const stockAfter = current.stock;
+            const newPrice = calculateStockPriceVariation(
+              current.prix,
+              stockBefore,
+              stockAfter,
+              current.prix_initial,
+            );
+
+            await tx.boutique__produits.update({
+              where: { id: ligne.produit_id },
+              data: {
+                prix: newPrice,
+                stock_veille: stockAfter,
+              },
+            });
+
+            priceChanges.push({
+              produitId: ligne.produit_id,
+              ancienPrix: current.prix,
+              nouveauPrix: newPrice,
+              ancienStock: stockBefore,
+              nouveauStock: stockAfter,
+            });
+          }
         }
 
         await tx.boutique__panier.deleteMany({
           where: { user_id: userId },
         });
 
-        return tx.boutique__commandes.findUniqueOrThrow({
+        const paidOrder = await tx.boutique__commandes.findUniqueOrThrow({
           where: { id: commande.id },
           include: orderInclude,
         });
+
+        return { paidOrder, priceChanges };
       });
     } catch (error) {
       if (
@@ -418,9 +470,12 @@ async function completeOrderPayment(
   methode: PaymentMethod,
 ): Promise<LoadedOrder> {
   let paidOrder: LoadedOrder;
+  let priceChanges: OrderPriceChange[] = [];
 
   try {
-    paidOrder = await finalizeOrderPayment(commande, userId, methode);
+    const finalized = await finalizeOrderPayment(commande, userId, methode);
+    paidOrder = finalized.paidOrder;
+    priceChanges = finalized.priceChanges;
   } catch (error) {
     if (error instanceof OrderHttpError && error.status === 409) {
       const fresh = await prisma.boutique__commandes.findUnique({
@@ -449,6 +504,10 @@ async function completeOrderPayment(
     (sum, ligne) => sum + ligne.quantite,
     0,
   );
+
+  for (const change of priceChanges) {
+    await logPriceChange({ ...change, userId, logUnchanged: true });
+  }
 
   await logOrderStatus({
     commandeId: paidOrder.id,
