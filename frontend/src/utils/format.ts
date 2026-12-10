@@ -2,7 +2,6 @@ const numberFormat = new Intl.NumberFormat('fr-FR')
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
 const shortDateTimeFormat = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-const longDateFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export function formatNumber(value: number): string {
   return numberFormat.format(value)
@@ -26,11 +25,6 @@ export function formatDate(value: string | Date): string {
 
 export function formatTime(value: string | Date): string {
   return timeFormat.format(new Date(value))
-}
-
-export function formatLongDate(value: Date): string {
-  const text = longDateFormat.format(value)
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export function formatDateTime(value: string | Date): string {

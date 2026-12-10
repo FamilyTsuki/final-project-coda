@@ -9,15 +9,6 @@ export type AdminUser = {
   date_creation: string
 }
 
-export type AdminStats = {
-  ventes_jour: number
-  commandes: number
-  citoyens_actifs: number
-  ventes_7_jours: { jour: string; total: number }[]
-  commandes_en_preparation: number
-  produits_en_rupture: number
-}
-
 export type AdminOrderSummary = {
   id: number
   id_facture?: number | null

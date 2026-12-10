@@ -2,7 +2,6 @@ import { API_URL, ApiError, http } from './http'
 import type {
   CatalogProduct,
   Category,
-  LikeResult,
   PriceHistoryEntry,
   ProductInput,
 } from '../types/shop'
@@ -25,10 +24,6 @@ export function fetchPriceHistory(productId: number, signal?: AbortSignal): Prom
 
 export function recordProductView(productId: number): Promise<{ prix: number }> {
   return http.post<{ prix: number }>(`/products/${productId}/view`)
-}
-
-export function toggleLike(productId: number): Promise<LikeResult> {
-  return http.post<LikeResult>(`/products/${productId}/like`)
 }
 
 export function createProduct(input: ProductInput): Promise<CatalogProduct> {

@@ -31,12 +31,6 @@ export type ProductInput = {
   id_categorie: number | null
 }
 
-export type LikeResult = {
-  productId: number
-  liked: boolean
-  likes?: number
-}
-
 export type CartLine = {
   produit_id: number
   nom: string
