@@ -31,6 +31,7 @@ export function Home() {
             name: p.nom,
             description: p.description ?? '',
             price: p.prix,
+            stock: p.stock,
             trend: p.priceTrend,
             change: p.priceChangePercent ?? 0,
             likes: p.likesCount ?? 0,

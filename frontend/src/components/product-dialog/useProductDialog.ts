@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { fetchPriceHistory, recordProductView } from '../../services/catalog'
-import type { HistoryState } from './priceHistory'
+import type { HistoryState } from './priceHistoryUtils'
 
 export function useProductDialog(
   itemId: number | undefined,

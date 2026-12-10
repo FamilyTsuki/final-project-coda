@@ -1,6 +1,6 @@
 import type { PriceHistoryEntry } from '../../types/shop'
 import { formatNumber } from '../../utils/format'
-import { chronologicalPrices } from './priceHistory'
+import { chronologicalPrices } from './priceHistoryUtils'
 
 const CHART_WIDTH = 480
 const CHART_HEIGHT = 160

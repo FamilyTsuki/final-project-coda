@@ -198,7 +198,68 @@
   font-weight: 400;
 }
 
+.product-dialog__actions {
+  align-items: stretch;
+}
+
+.product-dialog__stock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #3a2a1a;
+  border-radius: 4px;
+  background: #120c08;
+  color: #f1dfc0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.product-dialog__stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.product-dialog__stock--ok .product-dialog__stock-dot {
+  background: var(--ok, #7fc06a);
+}
+
+.product-dialog__stock--low {
+  border-color: rgba(216, 163, 46, 0.55);
+  color: var(--warn, #d8a32e);
+}
+
+.product-dialog__stock--low .product-dialog__stock-dot {
+  background: var(--warn, #d8a32e);
+}
+
+.product-dialog__stock--out {
+  border-color: rgba(224, 85, 63, 0.55);
+  color: var(--trend-down, #f0a890);
+}
+
+.product-dialog__stock--out .product-dialog__stock-dot {
+  background: var(--danger, #e0553f);
+}
+
 @media (max-width: 480px) {
+  .product-dialog__actions {
+    flex-wrap: wrap;
+  }
+
+  .product-dialog__stock {
+    flex: 1;
+  }
+
+  .product-dialog__actions .comptoir__cart {
+    flex: 1 1 100%;
+  }
+
   .product-dialog__body {
     padding: 1rem;
   }
