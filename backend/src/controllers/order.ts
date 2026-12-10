@@ -14,8 +14,6 @@ const VALID_PAYMENT_METHODS = new Set(["carte", "troc"]);
 const MAX_INVOICE_RETRY = 3;
 export const CANCELLED_JOURNAL_MESSAGE = "Une commande a été annulée au comptoir.";
 const PAYMENT_FAILED_STATUS = "paiement_echoue";
-const CANCELLED_JOURNAL_MESSAGE = "Une commande a été annulée au comptoir.";
-const PAYMENT_FAILED_STATUS = "paiement_echoue";
 
 type DeliverySlot = "matin" | "soir";
 type PaymentMethod = "carte" | "troc";
