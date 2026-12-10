@@ -5,6 +5,7 @@ export const INVENTORY_MOTIFS = {
    ACHAT: "achat",
    UTILISATION: "utilisation",
    AJUSTEMENT: "ajustement",
+   TROC: "troc",
 } as const;
 
 //kit de départ
