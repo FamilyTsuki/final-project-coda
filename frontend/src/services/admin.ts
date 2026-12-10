@@ -1,6 +1,5 @@
 import { http } from './http'
 import type {
-  AdminOrderSummary,
   AdminUser,
   ContactMessage,
   DiscountCode,
@@ -33,13 +32,6 @@ export function fetchAdminOrders(
     { statut, page, search: search?.trim() || undefined },
     signal,
   )
-}
-
-export function updateOrderStatus(
-  orderId: number,
-  statut: OrderStatus,
-): Promise<AdminOrderSummary> {
-  return http.patch<AdminOrderSummary>(`/admin/orders/${orderId}`, { statut })
 }
 
 export function fetchAdminOrderInvoice(orderId: number, signal?: AbortSignal): Promise<Order> {

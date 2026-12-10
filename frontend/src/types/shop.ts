@@ -1,8 +1,3 @@
-export type Category = {
-  id: number
-  nom: string
-}
-
 export type CatalogProduct = {
   id: number
   id_categorie: number | null
