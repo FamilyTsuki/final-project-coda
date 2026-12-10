@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AUTH_URL } from '../services/auth'
+import { AUTH_URL, deleteAccount } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
 import '../assets/css/Profil.css'
 
@@ -26,6 +27,8 @@ const ROLES: Record<string, { label: string; description: string }> = {
 export function Profil() {
   const { user, loading, setUser } = useAuth()
   const navigate = useNavigate()
+  const [deletingAccount, setDeletingAccount] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const handleLogout = async () => {
     try {
@@ -39,6 +42,25 @@ export function Profil() {
       }
     } catch (error) {
       console.error('Échec de la déconnexion', error)
+    }
+  }
+
+  const handleDeleteAccount = async () => {
+    const confirmed = window.confirm(
+      'Supprimer définitivement votre compte ? Cette action supprimera aussi vos commandes et factures et ne peut pas être annulée.',
+    )
+    if (!confirmed) return
+
+    setDeletingAccount(true)
+    setDeleteError(null)
+    try {
+      await deleteAccount()
+      setUser(null)
+      await navigate('/', { replace: true })
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'La suppression du compte a échoué.')
+    } finally {
+      setDeletingAccount(false)
     }
   }
 
@@ -126,6 +148,21 @@ export function Profil() {
 
         <button type="button" className="profil__logout" onClick={handleLogout}>
           <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Déconnexion
+        </button>
+        {deleteError && (
+          <p className="profil__delete-error" role="alert">
+            {deleteError}
+          </p>
+        )}
+        <button
+          type="button"
+          className="profil__logout"
+          onClick={handleDeleteAccount}
+          disabled={deletingAccount}
+          aria-busy={deletingAccount}
+        >
+          <i className="fa-solid fa-trash-can" aria-hidden="true"></i>{' '}
+          {deletingAccount ? 'Suppression…' : 'Supprimer mon compte'}
         </button>
       </section>
     </div>

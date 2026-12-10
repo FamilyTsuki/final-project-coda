@@ -34,6 +34,7 @@ export const ACCESS_ACTIONS = {
   CODE_2FA_ENVOYE: "code 2FA envoyé",
   CODE_2FA_VALIDE: "code 2FA validé",
   CODE_2FA_INVALIDE: "code 2FA invalide",
+  SUPPRESSION_COMPTE: "suppression de compte",
 } as const;
 export type AccessAction = (typeof ACCESS_ACTIONS)[keyof typeof ACCESS_ACTIONS];
 
