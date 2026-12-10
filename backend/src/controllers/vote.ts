@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { logAdminAction, logJournal, ADMIN_ACTIONS, LOG_ENTITIES } from "../lib/logger.js";
 
@@ -161,7 +162,112 @@ export const createSujet = async (req: Request, res: Response): Promise<void> =>
     res.status(201).json(formatSujet(nouveauSujet!));
 };
 
-export const castVote    = async (req: Request, res: Response): Promise<void> => { /* POST /:id/ballots */ };
-export const closeSujet  = async (req: Request, res: Response): Promise<void> => { /* PATCH /:id/close  */ };
-export const deleteSujet = async (req: Request, res: Response): Promise<void> => { /* DELETE /:id */ };
+export const castVote = async (req: Request, res: Response): Promise<void> => {
+    req.body ??= {};
+
+    const id = parseId(req.params.id);
+    const optionId = parseId(req.body.option_id);
+    if (id === null || optionId === null) {
+        res.status(400).json({ message: "ID de sujet ou d'option invalide" });
+        return;
+    }
+
+    const userId = req.user!.id;
+    const sujet = await findSujet(id, userId);
+    if (!sujet) {
+        res.status(404).json({ message: "Sujet introuvable" });
+        return;
+    }
+
+    if (!isSujetOuvert(sujet)) {
+        res.status(409).json({ message: "Ce sujet de vote est clos" });
+        return;
+    }
+
+    const optionAppartient = sujet.colonie__options_vote.some((option) => option.id === optionId);
+    if (!optionAppartient) {
+        res.status(400).json({ message: "Option invalide pour ce sujet" });
+        return;
+    }
+
+    try {
+        await prisma.colonie__votes.create({
+            data: {
+                user_id: userId,
+                sujet_id: id,
+                option_id: optionId,
+            },
+        });
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            res.status(409).json({ message: "Vous avez déjà voté pour ce sujet" });
+            return;
+        }
+        throw error;
+    }
+
+    const sujetAJour = await findSujet(id, userId);
+    res.status(201).json(formatSujet(sujetAJour!));
+};
+
+export const closeSujet = async (req: Request, res: Response): Promise<void> => {
+    const id = parseId(req.params.id);
+    if (id === null) {
+        res.status(400).json({ message: "ID invalide" });
+        return;
+    }
+
+    const sujet = await prisma.colonie__sujets_vote.findUnique({ where: { id } });
+    if (!sujet) {
+        res.status(404).json({ message: "Sujet introuvable" });
+        return;
+    }
+
+    if (!isSujetOuvert(sujet)) {
+        res.status(409).json({ message: "Ce sujet est déjà clos" });
+        return;
+    }
+
+    await prisma.colonie__sujets_vote.update({
+        where: { id },
+        data: { ouvert: false },
+    });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.MODIFICATION,
+        entite: LOG_ENTITIES.SUJET_VOTE,
+        entiteId: id,
+        details: { titre: sujet.titre, ouvert: false },
+    });
+    await logJournal(`Vote clôturé à la colonie : « ${sujet.titre} ».`, req.user?.id);
+
+    const sujetFerme = await findSujet(id, req.user?.id);
+    res.status(200).json(formatSujet(sujetFerme!));
+};
+
+export const deleteSujet = async (req: Request, res: Response): Promise<void> => {
+    const id = parseId(req.params.id);
+    if (id === null) {
+        res.status(400).json({ message: "ID invalide" });
+        return;
+    }
+
+    const sujet = await prisma.colonie__sujets_vote.findUnique({ where: { id } });
+    if (!sujet) {
+        res.status(404).json({ message: "Sujet introuvable" });
+        return;
+    }
+
+    await prisma.colonie__sujets_vote.delete({ where: { id } });
+
+    await logAdminAction(req, {
+        action: ADMIN_ACTIONS.SUPPRESSION,
+        entite: LOG_ENTITIES.SUJET_VOTE,
+        entiteId: id,
+        details: { titre: sujet.titre },
+    });
+    await logJournal(`Vote supprimé de la colonie : « ${sujet.titre} ».`, req.user?.id);
+
+    res.status(204).send();
+};
 
