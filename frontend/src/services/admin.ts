@@ -1,7 +1,5 @@
 import { http } from './http'
 import type {
-  AdminOrderSummary,
-  AdminStats,
   AdminUser,
   ContactMessage,
   DiscountCode,
@@ -10,10 +8,6 @@ import type {
 } from '../types/admin'
 import type { Role } from '../types/roles'
 import type { Order, OrderStatus } from '../types/shop'
-
-export function fetchAdminStats(signal?: AbortSignal): Promise<AdminStats> {
-  return http.get<AdminStats>('/admin/stats', undefined, signal)
-}
 
 export function fetchAdminUsers(signal?: AbortSignal): Promise<AdminUser[]> {
   return http.get<AdminUser[]>('/admin/users', undefined, signal)
@@ -38,13 +32,6 @@ export function fetchAdminOrders(
     { statut, page, search: search?.trim() || undefined },
     signal,
   )
-}
-
-export function updateOrderStatus(
-  orderId: number,
-  statut: OrderStatus,
-): Promise<AdminOrderSummary> {
-  return http.patch<AdminOrderSummary>(`/admin/orders/${orderId}`, { statut })
 }
 
 export function fetchAdminOrderInvoice(orderId: number, signal?: AbortSignal): Promise<Order> {

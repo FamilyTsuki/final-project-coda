@@ -12,8 +12,6 @@
   box-sizing: border-box;
   color: #f1dfc0;
   font-family: 'Special Elite', 'Courier New', monospace;
-  /* Fond temporaire, remplacé par les décors (engrenages...) */
-  background: linear-gradient(to bottom, #2a1a0e 0%, #130d09 60%, #0e0906 100%);
 }
 
 /* Calque réservé à la personne qui fait les décors */

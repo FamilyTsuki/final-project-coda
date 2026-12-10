@@ -1,9 +1,11 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { loadStripe, type Appearance } from '@stripe/stripe-js'
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { useCart } from '../../hooks/useCart'
 import { useAsync } from '../../hooks/useAsync'
 import { MISSING_ORDER, useOrderId } from '../../hooks/useOrderId'
-import { fetchOrder, payOrder } from '../../services/orders'
+import { cancelOrder, createPaymentIntent, fetchOrder, payOrder } from '../../services/orders'
 import { errorMessage } from '../../services/http'
 import type { Order, PaymentMethod } from '../../types/shop'
 import { orderTotals } from '../../utils/cart'
@@ -11,47 +13,193 @@ import { formatTokens } from '../../utils/format'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { CopperPanel } from '../../components/ui/CopperPanel'
 import { Button } from '../../components/ui/Button'
-import { CheckboxField, ChoiceCard, TextField } from '../../components/ui/FormFields'
+import { CheckboxField, ChoiceCard } from '../../components/ui/FormFields'
+import { GearSpinner } from '../../components/ui/GearSpinner'
 import { StatusMessage } from '../../components/ui/StatusMessage'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
 import '../../assets/css/shop.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
+import { Percent } from '../../components/ui/Percent'
+
+const stripePublishableKey: string | undefined = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null
+
+const STRIPE_APPEARANCE: Appearance = {
+  theme: 'night',
+  variables: {
+    colorPrimary: '#c9a03a',
+    colorBackground: '#0f0a07',
+    colorText: '#f4e6c8',
+    colorTextSecondary: '#d9c4a0',
+    colorTextPlaceholder: '#9b8970',
+    colorDanger: '#e0553f',
+    colorSuccess: '#7fc06a',
+    fontFamily: "'Special Elite', 'Courier New', monospace",
+    borderRadius: '3px',
+  },
+  rules: {
+    '.Input': {
+      border: '1px solid #9a5e2e',
+      backgroundColor: '#0f0a07',
+    },
+    '.Input:focus': {
+      border: '1px solid #c9a03a',
+      boxShadow: '0 0 0 1px #c9a03a',
+    },
+    '.Label': {
+      color: '#d9c4a0',
+    },
+    '.Tab': {
+      backgroundColor: '#1d1510',
+      border: '1px solid #9a5e2e',
+      color: '#d9c4a0',
+    },
+    '.Tab--selected': {
+      backgroundColor: '#140e09',
+      borderColor: '#c9a03a',
+      color: '#f4e6c8',
+    },
+  },
+}
 
 const METHODS: readonly { value: PaymentMethod; title: string; hint: string }[] = [
-  { value: 'carte', title: 'Carte bancaire', hint: 'Paiement par carte de test' },
+  { value: 'carte', title: 'Carte bancaire', hint: 'Paiement sécurisé via Stripe' },
   { value: 'troc', title: 'Troc', hint: 'Échange à valider au guichet' },
 ]
 
-const TEST_CARD = /^4242(\s?4242){3}$/
-
-type CardErrors = {
-  numero?: string
-  expiration?: string
-  cryptogramme?: string
+function MethodSelector({
+  method,
+  onChange,
+}: {
+  method: PaymentMethod
+  onChange: (method: PaymentMethod) => void
+}) {
+  return (
+    <fieldset className="choice-group">
+      <legend className="field__label">Moyen de paiement</legend>
+      <div className="payment-form__methods">
+        {METHODS.map((entry) => (
+          <ChoiceCard
+            key={entry.value}
+            name="methode"
+            value={entry.value}
+            title={entry.title}
+            hint={entry.hint}
+            checked={method === entry.value}
+            onChange={() => onChange(entry.value)}
+          />
+        ))}
+      </div>
+    </fieldset>
+  )
 }
 
-function validateCard(numero: string, expiration: string, cryptogramme: string): CardErrors {
-  const errors: CardErrors = {}
-  if (!TEST_CARD.test(numero.trim())) errors.numero = 'Utilisez la carte de test 4242 4242 4242 4242.'
-  if (!/^(0[1-9]|1[0-2])\s?\/\s?\d{2}$/.test(expiration.trim())) errors.expiration = 'Format attendu : MM / AA.'
-  if (!/^\d{3}$/.test(cryptogramme.trim())) errors.cryptogramme = 'Trois chiffres attendus.'
-  return errors
+function StripePaymentForm({
+  orderId,
+  method,
+  onMethodChange,
+  autoInvoice,
+  onAutoInvoiceChange,
+  setPending,
+  error,
+  setError,
+  onReadyChange,
+  onPaymentSucceeded,
+}: {
+  orderId: number
+  method: PaymentMethod
+  onMethodChange: (method: PaymentMethod) => void
+  autoInvoice: boolean
+  onAutoInvoiceChange: (checked: boolean) => void
+  setPending: (pending: boolean) => void
+  error: string | null
+  setError: (error: string | null) => void
+  onReadyChange: (ready: boolean) => void
+  onPaymentSucceeded: () => Promise<void>
+}) {
+  const stripe = useStripe()
+  const elements = useElements()
+
+  useEffect(() => {
+    onReadyChange(Boolean(stripe && elements))
+    return () => onReadyChange(false)
+  }, [stripe, elements, onReadyChange])
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!stripe || !elements) return
+
+    setPending(true)
+    setError(null)
+    try {
+      const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/commande/${orderId}/confirmation`,
+        },
+        redirect: 'if_required',
+      })
+
+      if (stripeError) {
+        setError(stripeError.message ?? 'Le paiement par carte a échoué.')
+        setPending(false)
+        return
+      }
+
+      if (paymentIntent?.status === 'succeeded') {
+        await onPaymentSucceeded()
+        return
+      }
+
+      setError('Le paiement n’a pas pu être confirmé. Veuillez réessayer.')
+      setPending(false)
+    } catch (caught) {
+      setError(errorMessage(caught))
+      setPending(false)
+    }
+  }
+
+  return (
+    <form id="payment-form" className="form-grid payment-form" onSubmit={handleSubmit} noValidate>
+      <MethodSelector method={method} onChange={onMethodChange} />
+
+      <fieldset className="choice-group">
+        <legend className="field__label">Coordonnées bancaires</legend>
+        <PaymentElement />
+      </fieldset>
+
+      <CheckboxField checked={autoInvoice} onChange={(event) => onAutoInvoiceChange(event.target.checked)}>
+        Éditer automatiquement la facture après paiement
+      </CheckboxField>
+      {error && <StatusMessage tone="error">{error}</StatusMessage>}
+    </form>
+  )
 }
 
 function PaymentForm({ order }: { order: Order }) {
   const navigate = useNavigate()
   const { refresh, clearDiscount } = useCart()
   const [method, setMethod] = useState<PaymentMethod>('carte')
-  const [numero, setNumero] = useState('')
-  const [expiration, setExpiration] = useState('')
-  const [cryptogramme, setCryptogramme] = useState('')
   const [autoInvoice, setAutoInvoice] = useState(true)
-  const [cardErrors, setCardErrors] = useState<CardErrors>({})
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [stripeReady, setStripeReady] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
   const totals = orderTotals(order)
+
+  const paymentIntent = useAsync(
+    () => createPaymentIntent(order.id),
+    `payment-intent-${order.id}`,
+  )
+  const clientSecret = paymentIntent.data?.clientSecret ?? null
+  const elementsOptions = useMemo(
+    () => (clientSecret ? { clientSecret, appearance: STRIPE_APPEARANCE } : null),
+    [clientSecret],
+  )
+
   useEffect(() => {
     sendLogBeacon('commande', {
       commandeId: order.id,
@@ -60,20 +208,14 @@ function PaymentForm({ order }: { order: Order }) {
     })
   }, [order.id, order.statut])
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (method === 'carte') {
-      const found = validateCard(numero, expiration, cryptogramme)
-      setCardErrors(found)
-      if (Object.keys(found).length > 0) return
-    }
-    setPending(true)
+  const handleMethodChange = (next: PaymentMethod) => {
+    setMethod(next)
     setError(null)
-    try {
-      await payOrder(order.id, { methode: method, facture_auto: autoInvoice })
-      setNumero('')
-      setExpiration('')
-      setCryptogramme('')
+  }
+
+  const finalizeOrder = useCallback(
+    async (methode: PaymentMethod) => {
+      await payOrder(order.id, { methode, facture_auto: autoInvoice })
       clearDiscount()
       await refresh()
       sendLogBeacon('commande', {
@@ -82,82 +224,114 @@ function PaymentForm({ order }: { order: Order }) {
         nouveauStatut: 'paiement_soumis',
       })
       navigate(`/commande/${order.id}/confirmation`, { replace: true })
+    },
+    [order.id, autoInvoice, clearDiscount, refresh, navigate],
+  )
+
+  const handleTrocSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setPending(true)
+    setError(null)
+    try {
+      await finalizeOrder('troc')
     } catch (caught) {
       setError(errorMessage(caught))
       setPending(false)
     }
   }
 
+  const handleCancel = async () => {
+    if (!window.confirm('Annuler définitivement cette commande ? Votre panier sera conservé.')) return
+    setCancelling(true)
+    setCancelError(null)
+    try {
+      await cancelOrder(order.id)
+      navigate('/panier', { replace: true })
+    } catch (caught) {
+      setCancelError(errorMessage(caught))
+      setCancelling(false)
+    }
+  }
+
+  const submitDisabled =
+    pending ||
+    cancelling ||
+    (method === 'carte' && (!stripeReady || !elementsOptions || !stripePromise))
+
   return (
     <div className="checkout__layout">
       <CopperPanel className="checkout__main" title="Banque de la Guilde">
-        <StatusMessage tone="warning">
-          Attention : module de paiement simulé — aucun débit réel n’est effectué.
-        </StatusMessage>
-        <form id="payment-form" className="form-grid payment-form" onSubmit={handleSubmit} noValidate>
-          <fieldset className="choice-group">
-            <legend className="field__label">Moyen de paiement</legend>
-            <div className="payment-form__methods">
-              {METHODS.map((entry) => (
-                <ChoiceCard
-                  key={entry.value}
-                  name="methode"
-                  value={entry.value}
-                  title={entry.title}
-                  hint={entry.hint}
-                  checked={method === entry.value}
-                  onChange={() => setMethod(entry.value)}
-                />
-              ))}
-            </div>
-          </fieldset>
-
-          {method === 'carte' && (
-            <fieldset className="choice-group">
-              <legend className="field__label">Carte de test (aucune donnée n’est transmise)</legend>
-              <div className="form-grid">
-                <TextField
-                  label="Numéro de carte"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="4242 4242 4242 4242"
-                  value={numero}
-                  error={cardErrors.numero}
-                  onChange={(event) => setNumero(event.target.value)}
-                />
-                <div className="form-grid form-grid--2">
-                  <TextField
-                    label="Expiration"
-                    autoComplete="off"
-                    placeholder="12 / 28"
-                    value={expiration}
-                    error={cardErrors.expiration}
-                    onChange={(event) => setExpiration(event.target.value)}
-                  />
-                  <TextField
-                    label="Cryptogramme"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={3}
-                    value={cryptogramme}
-                    error={cardErrors.cryptogramme}
-                    onChange={(event) => setCryptogramme(event.target.value)}
-                  />
-                </div>
-              </div>
-            </fieldset>
-          )}
-
-          <CheckboxField checked={autoInvoice} onChange={(event) => setAutoInvoice(event.target.checked)}>
-            Éditer automatiquement la facture après paiement
-          </CheckboxField>
-          {error && <StatusMessage tone="error">{error}</StatusMessage>}
-        </form>
+        {method === 'troc' ? (
+          <form id="payment-form" className="form-grid payment-form" onSubmit={handleTrocSubmit} noValidate>
+            <MethodSelector method={method} onChange={handleMethodChange} />
+            <CheckboxField checked={autoInvoice} onChange={(event) => setAutoInvoice(event.target.checked)}>
+              Éditer automatiquement la facture après paiement
+            </CheckboxField>
+            {error && <StatusMessage tone="error">{error}</StatusMessage>}
+          </form>
+        ) : elementsOptions && stripePromise ? (
+          <Elements stripe={stripePromise} options={elementsOptions}>
+            <StripePaymentForm
+              orderId={order.id}
+              method={method}
+              onMethodChange={handleMethodChange}
+              autoInvoice={autoInvoice}
+              onAutoInvoiceChange={setAutoInvoice}
+              setPending={setPending}
+              error={error}
+              setError={setError}
+              onReadyChange={setStripeReady}
+              onPaymentSucceeded={() => finalizeOrder('carte')}
+            />
+          </Elements>
+        ) : (
+          <form
+            id="payment-form"
+            className="form-grid payment-form"
+            onSubmit={(event) => event.preventDefault()}
+            noValidate
+          >
+            <MethodSelector method={method} onChange={handleMethodChange} />
+            {!stripePromise ? (
+              <StatusMessage tone="error">
+                Configuration Stripe manquante : vérifiez VITE_STRIPE_PUBLISHABLE_KEY.
+              </StatusMessage>
+            ) : paymentIntent.error ? (
+              <StatusMessage
+                tone="error"
+                action={
+                  <Button variant="ghost" size="sm" onClick={paymentIntent.reload}>
+                    Réessayer
+                  </Button>
+                }
+              >
+                {paymentIntent.error}
+              </StatusMessage>
+            ) : (
+              <GearSpinner label="Initialisation du paiement sécurisé…" />
+            )}
+            <CheckboxField checked={autoInvoice} onChange={(event) => setAutoInvoice(event.target.checked)}>
+              Éditer automatiquement la facture après paiement
+            </CheckboxField>
+          </form>
+        )}
         <p className="checkout__back">
           <Link to="/commande/livraison" className="text-link">
             ‹ Modifier la livraison
           </Link>
         </p>
+        <p className="checkout__back">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleCancel}
+            disabled={cancelling || pending}
+          >
+            {cancelling ? 'Annulation en cours…' : 'Annuler la commande'}
+          </Button>
+        </p>
+        {cancelError && <StatusMessage tone="error">{cancelError}</StatusMessage>}
       </CopperPanel>
 
       <OrderSummary
@@ -165,16 +339,24 @@ function PaymentForm({ order }: { order: Order }) {
         discountLabel={
           order.code_promo
             ? order.pourcentage_remise
-              ? `${order.code_promo} (${order.pourcentage_remise} %)`
+              ? (
+                  <>
+                    {order.code_promo} (<Percent>{order.pourcentage_remise} %</Percent>)
+                  </>
+                )
               : order.code_promo
             : null
         }
         footer={
           <>
-            <Button type="submit" form="payment-form" size="lg" block disabled={pending}>
+            <Button type="submit" form="payment-form" size="lg" block disabled={submitDisabled}>
               {pending ? 'Transaction en cours…' : `Payer ${formatTokens(totals.total)}`}
             </Button>
-            <p className="order-summary__note">Transaction simulée : aucune donnée bancaire n’est conservée.</p>
+            <p className="order-summary__note">
+              {method === 'carte'
+                ? 'Paiement sécurisé par Stripe — aucune donnée bancaire n’est conservée par la Guilde.'
+                : 'Échange à valider au guichet de la Guilde.'}
+            </p>
           </>
         }
       />

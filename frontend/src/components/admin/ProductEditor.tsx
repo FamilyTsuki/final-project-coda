@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import type { CatalogProduct, Category, ProductInput } from '../../types/shop'
+import type { CatalogProduct, ProductInput } from '../../types/shop'
 import { productImageUrl } from '../../services/catalog'
 import { errorMessage } from '../../services/http'
 import { compressImage } from '../../utils/compressImage'
 import { Button } from '../ui/Button'
-import { SelectField, TextAreaField, TextField } from '../ui/FormFields'
+import { TextAreaField, TextField } from '../ui/FormFields'
 import { StatusMessage } from '../ui/StatusMessage'
 import '../../assets/css/admin.css'
 
 type ProductEditorProps = {
   product: CatalogProduct | null
-  categories: readonly Category[]
   onSave: (input: ProductInput, image: Blob | null) => Promise<void>
   onDelete: (product: CatalogProduct) => Promise<void>
   onClose: () => void
@@ -36,7 +35,7 @@ function validate(values: ProductInput): Errors {
   return errors
 }
 
-export function ProductEditor({ product, categories, onSave, onDelete, onClose }: ProductEditorProps) {
+export function ProductEditor({ product, onSave, onDelete, onClose }: ProductEditorProps) {
   const [values, setValues] = useState<ProductInput>(() => toInput(product))
   const [errors, setErrors] = useState<Errors>({})
   const [error, setError] = useState<string | null>(null)
@@ -116,11 +115,6 @@ export function ProductEditor({ product, categories, onSave, onDelete, onClose }
     void run(() => onSave({ ...values, nom: values.nom.trim(), description: values.description.trim() }, image))
   }
 
-  const categoryOptions = [
-    { value: '', label: 'Sans catégorie' },
-    ...categories.map((category) => ({ value: String(category.id), label: category.nom })),
-  ]
-
   return (
     <aside className="panel drawer" aria-labelledby="product-editor-title">
       <div className="drawer__header">
@@ -145,22 +139,13 @@ export function ProductEditor({ product, categories, onSave, onDelete, onClose }
           error={errors.nom}
           onChange={(event) => update('nom', event.target.value)}
         />
-        {categories.length > 0 ? (
-          <SelectField
-            label="Catégorie"
-            options={categoryOptions}
-            value={values.id_categorie === null ? '' : String(values.id_categorie)}
-            onChange={(event) => update('id_categorie', event.target.value ? Number(event.target.value) : null)}
-          />
-        ) : (
-          <TextField
-            label="Identifiant de catégorie"
-            type="number"
-            min={1}
-            value={values.id_categorie ?? ''}
-            onChange={(event) => update('id_categorie', event.target.value ? Number(event.target.value) : null)}
-          />
-        )}
+        <TextField
+          label="Identifiant de catégorie"
+          type="number"
+          min={1}
+          value={values.id_categorie ?? ''}
+          onChange={(event) => update('id_categorie', event.target.value ? Number(event.target.value) : null)}
+        />
         <div className="form-grid form-grid--2">
           <TextField
             label="Stock"

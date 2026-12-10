@@ -2,9 +2,15 @@ import type { Request, Response } from "express";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { ROLES, type Role } from "../config/roles.js";
-import { logAdminAction, logOrderStatus, ADMIN_ACTIONS, LOG_ENTITIES } from "../lib/logger.js";
+import { logAdminAction, logJournal, logOrderStatus, ADMIN_ACTIONS, LOG_ENTITIES } from "../lib/logger.js";
 import { formatIsoDate, parseIsoDate, todayIsoDate } from "../lib/promo.js";
-import { formatOrder, orderInclude } from "./order.js";
+import { stripe } from "../lib/stripe.js";
+import {
+  CANCELLED_JOURNAL_MESSAGE,
+  formatOrder,
+  orderInclude,
+  refundStripePaymentIfNeeded,
+} from "./order.js";
 
 const VALID_ROLES = Object.values(ROLES) as string[];
 const LOGS_LIMIT = 100;
@@ -480,6 +486,47 @@ async function assignStatusWithInvoice(id: number, statut: string): Promise<Admi
   throw new Error("Impossible d'attribuer un numéro de facture unique.");
 }
 
+/** Rembourse un PaymentIntent, ou confirme qu'un remboursement existe déjà. */
+async function ensureStripeRefund(paymentIntentId: string): Promise<boolean> {
+  if (await refundStripePaymentIfNeeded(paymentIntentId)) return true;
+  try {
+    const refunds = await stripe.refunds.list({ payment_intent: paymentIntentId, limit: 10 });
+    return refunds.data.some((refund) => refund.status === "succeeded" || refund.status === "pending");
+  } catch (error) {
+    console.error(`[admin] Vérification du remboursement impossible pour ${paymentIntentId} :`, error);
+    return false;
+  }
+}
+
+class AdminOrderConflictError extends Error {}
+
+/** B6 : commande payée -> annulée. Statut et remise en stock dans une seule transaction. */
+async function cancelPaidOrder(id: number, fromStatut: string): Promise<AdminOrderRow> {
+  return prisma.$transaction(async (tx) => {
+    const locked = await tx.boutique__commandes.updateMany({
+      where: { id, statut: fromStatut },
+      data: { statut: "annulee" },
+    });
+    if (locked.count === 0) throw new AdminOrderConflictError();
+
+    const lignes = await tx.boutique__lignes_commande.findMany({
+      where: { commande_id: id },
+      select: { produit_id: true, quantite: true },
+    });
+    for (const ligne of lignes) {
+      await tx.boutique__produits.update({
+        where: { id: ligne.produit_id },
+        data: { stock: { increment: ligne.quantite } },
+      });
+    }
+
+    return tx.boutique__commandes.findUniqueOrThrow({
+      where: { id },
+      include: adminOrderInclude,
+    });
+  });
+}
+
 // GET /api/admin/orders — Lister toutes les commandes (paginé, filtrable, recherchable)
 export const getAdminOrders = async (req: Request, res: Response): Promise<void> => {
   const { statut, page, limit, search } = req.query;
@@ -562,14 +609,43 @@ export const updateAdminOrderStatus = async (req: Request, res: Response): Promi
     return;
   }
 
-  const updated =
-    before.id_facture === null && PAID_ORDER_STATUSES.has(statut)
-      ? await assignStatusWithInvoice(id, statut)
-      : await prisma.boutique__commandes.update({
-          where: { id },
-          data: { statut },
-          include: adminOrderInclude,
-        });
+  // B6 : une commande annulée est définitive.
+  if (before.statut === "annulee") {
+    res.status(409).json({ error: "Une commande annulée est définitive." });
+    return;
+  }
+
+  let updated: AdminOrderRow;
+  if (statut === "annulee" && PAID_ORDER_STATUSES.has(before.statut)) {
+    // Stripe d'abord : on n'annule jamais une commande débitée sans rendre l'argent.
+    if (before.paiement === "carte" && before.stripePaymentIntentId) {
+      const refunded = await ensureStripeRefund(before.stripePaymentIntentId);
+      if (!refunded) {
+        res
+          .status(502)
+          .json({ error: "Le remboursement Stripe a échoué : la commande n'a pas été annulée." });
+        return;
+      }
+    }
+    try {
+      updated = await cancelPaidOrder(id, before.statut);
+    } catch (error) {
+      if (error instanceof AdminOrderConflictError) {
+        res.status(409).json({ error: "La commande a changé de statut entre-temps. Rechargez." });
+        return;
+      }
+      throw error;
+    }
+  } else {
+    updated =
+      before.id_facture === null && PAID_ORDER_STATUSES.has(statut)
+        ? await assignStatusWithInvoice(id, statut)
+        : await prisma.boutique__commandes.update({
+            where: { id },
+            data: { statut },
+            include: adminOrderInclude,
+          });
+  }
 
   await logOrderStatus({
     commandeId: id,
@@ -577,6 +653,9 @@ export const updateAdminOrderStatus = async (req: Request, res: Response): Promi
     nouveauStatut: updated.statut,
     userId: req.user?.id ?? null,
   });
+  if (updated.statut === "annulee") {
+    await logJournal(CANCELLED_JOURNAL_MESSAGE, null);
+  }
   await logAdminAction(req, {
     action: ADMIN_ACTIONS.MODIFICATION,
     entite: LOG_ENTITIES.COMMANDE,

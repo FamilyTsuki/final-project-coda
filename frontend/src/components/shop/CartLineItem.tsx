@@ -6,6 +6,7 @@ import { PriceTrend } from '../ui/PriceTrend'
 import { QuantityStepper } from '../ui/QuantityStepper'
 import { ProductThumb } from './ProductThumb'
 import '../../assets/css/shop.css'
+import { TextWithPercents } from '../ui/Percent'
 
 export function CartLineItem({ line }: { line: CartLine }) {
   // Un fetcher par ligne : chaque article a son propre état d'attente et d'erreur
@@ -19,9 +20,11 @@ export function CartLineItem({ line }: { line: CartLine }) {
 
   return (
     <li className="cart-line">
-      <ProductThumb className="cart-line__thumb" />
+      <ProductThumb productId={line.produit_id} className="cart-line__thumb" />
       <div className="cart-line__info">
-        <h3 className="cart-line__name">{line.nom}</h3>
+        <h3 className="cart-line__name">
+          <TextWithPercents text={line.nom} />
+        </h3>
         <p className="cart-line__unit">
           <span>{formatTokens(line.prix)} / unité</span>
           <PriceTrend value={line.tendance} />

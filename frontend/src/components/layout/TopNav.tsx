@@ -10,6 +10,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSulfur } from '../../hooks/useSulfur'
 import { sulfurZone } from '../../utils/sulfur'
 import { GearIcon } from '../ui/GearIcon'
+import { Percent } from '../ui/Percent'
 
 function isSectionActive(section: string, pathname: string, hash: string): boolean {
   if (pathname !== '/') return false
@@ -27,7 +28,9 @@ function SulfurPill() {
       aria-label={level === null ? 'Taux de soufre indisponible' : `Taux de soufre ${text}`}
     >
       <span className="sulfur-pill__dot" aria-hidden="true" />
-      <span aria-hidden="true">Soufre {text}</span>
+      <span aria-hidden="true">
+        Soufre <Percent>{text}</Percent>
+      </span>
     </span>
   )
 }

@@ -300,6 +300,7 @@ export const checkoutCart = async (req: Request, res: Response): Promise<void> =
           previousProduct.prix,
           previousProduct.stock,
           newStock,
+          previousProduct.prix_initial,
         );
         const updated = await tx.boutique__produits.updateMany({
           where: { id: item.produit_id, stock: { gte: item.quantite } },

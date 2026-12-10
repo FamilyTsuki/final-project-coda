@@ -7,7 +7,6 @@ import { useCart } from '../hooks/useCart'
 import { errorMessage } from '../services/http'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { sendLogBeacon } from '../services/beaconLogger'
 import { Machinery } from '../components/home/Machinery'
 import { HeroClockwork } from '../components/home/machinery/HeroClockwork'
 import { Walkway } from '../components/home/machinery/Walkway'
@@ -32,7 +31,9 @@ export function Home() {
             name: p.nom,
             description: p.description ?? '',
             price: p.prix,
+            stock: p.stock,
             trend: p.priceTrend,
+            change: p.priceChangePercent ?? 0,
             likes: p.likesCount ?? 0,
             liked: p.likedByMe ?? false,
             image: productImageUrl(p.id),
@@ -65,17 +66,27 @@ export function Home() {
     }
   }
 
+  const handlePriceChange = (itemId: number, price: number) => {
+    setItems((previous) =>
+      previous.map((item) => {
+        if (item.id !== itemId || item.price === price) {
+          return item
+        }
+        const change = Math.round(((price - item.price) / item.price) * 1000) / 10
+        let trend: CatalogItem['trend'] = 'down'
+        if (price > item.price) {
+          trend = 'up'
+        }
+        return { ...item, price, trend, change }
+      }),
+    )
+  }
+
   const handleAddToCart = (item: CatalogItem) => {
     setCartMessage('')
     addItem(item.id)
       .then(() => {
         setCartMessage(`${item.name} a rejoint votre panier.`)
-        const nouveauPrix = Math.max(item.price + 1, Math.round(item.price * 1.01))
-        sendLogBeacon('bourse', {
-          produitId: item.id,
-          ancienPrix: item.price,
-          nouveauPrix,
-        })
       })
       .catch((err: unknown) => setCartMessage(errorMessage(err)))
   }
@@ -138,7 +149,12 @@ export function Home() {
         {error && <p role="alert">{error}</p>}
         {cartMessage && <p role="status">{cartMessage}</p>}
         {items.length > 0 && (
-          <Comptoir items={items} onAddToCart={handleAddToCart} onLike={handleLike} />
+          <Comptoir
+            items={items}
+            onAddToCart={handleAddToCart}
+            onLike={handleLike}
+            onPriceChange={handlePriceChange}
+          />
         )}
       </section>
     </div>

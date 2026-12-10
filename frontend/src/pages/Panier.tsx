@@ -12,6 +12,7 @@ import { CartLineItem } from '../components/shop/CartLineItem'
 import { OrderSummary } from '../components/shop/OrderSummary'
 import { DiscountForm } from '../components/shop/DiscountForm'
 import '../assets/css/shop.css'
+import { Percent } from '../components/ui/Percent'
 
 export function Panier() {
   const { user } = useAuth()
@@ -59,7 +60,11 @@ export function Panier() {
 
         <OrderSummary
           totals={totals}
-          discountLabel={discount ? `${discount.code} (${discount.pourcentage} %)` : null}
+          discountLabel={discount && (
+            <>
+              {discount.code} (<Percent>{discount.pourcentage} %</Percent>)
+            </>
+          )}
           footer={
             user ? (
               <ButtonLink
