@@ -15,7 +15,9 @@ import eventsRouter from "./routes/events.js";
 import shiftNotesRouter from "./routes/shiftNotes.js";
 import sulfurRouter from "./routes/sulfur.js";
 import { handleStripeWebhook } from "./controllers/order.js";
+import voteRouter from "./routes/vote.js";
 import { apiLimiter } from "./middlewares/rateLimit.js";
+
 
 const app = express();
 
@@ -51,6 +53,7 @@ app.use("/api/inventory", inventoryRouter);
 app.use("/api/events", eventsRouter);
 app.use("/api/shift-notes", shiftNotesRouter);
 app.use("/api/sulfur", sulfurRouter);
+app.use("/api/votes", voteRouter)
 
 // Route 404
 app.use((_req: Request, res: Response) => {
