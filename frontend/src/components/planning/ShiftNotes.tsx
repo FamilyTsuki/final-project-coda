@@ -78,7 +78,7 @@ export function ShiftNotes({ date }: { date: Date }) {
     )
   }
 
-  if (notes.loading && notes.data === null) return <GearSpinner label="Lecture du registre…" />
+  if (notes.loading) return <GearSpinner label="Lecture du registre…" />
   if (notes.error) return <StatusMessage tone="error">{notes.error}</StatusMessage>
 
   const replaceNote = (saved: ShiftNote) =>
