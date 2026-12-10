@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS `boutique__commandes` (
   `livraison_adresse` varchar(255) DEFAULT NULL,
   `livraison_creneau` varchar(20) DEFAULT NULL,
   `livraison_instructions` varchar(255) DEFAULT NULL,
-  `date_commande` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+  `date_commande` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `stripePaymentIntentId` varchar(191) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -292,6 +293,7 @@ ALTER TABLE `boutique__code_promos`
 ALTER TABLE `boutique__commandes`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_commandes_facture` (`id_facture`),
+  ADD UNIQUE KEY `boutique__commandes_stripePaymentIntentId_key` (`stripePaymentIntentId`),
   ADD KEY `fk_commandes_user` (`user_id`),
   ADD KEY `fk_commandes_code_promo` (`code_promo_id`);
 
