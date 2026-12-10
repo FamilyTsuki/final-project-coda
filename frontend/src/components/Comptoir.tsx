@@ -10,6 +10,7 @@ export interface CatalogItem {
   name: string
   description: string
   price: number
+  stock: number
   trend: 'up' | 'down' | 'stable'
   change: number
   likes: number

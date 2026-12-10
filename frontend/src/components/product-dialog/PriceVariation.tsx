@@ -1,5 +1,5 @@
 import type { PriceHistoryEntry } from '../../types/shop'
-import { variationPercent } from './priceHistory'
+import { variationPercent } from './priceHistoryUtils'
 
 export function PriceVariation({ oldPrice, newPrice }: { oldPrice: number; newPrice: number }) {
   const percent = variationPercent(oldPrice, newPrice)

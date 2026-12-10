@@ -1,7 +1,7 @@
 import { PriceChart } from './PriceChart'
 import { PriceHistoryTable } from './PriceHistoryTable'
 import { TotalVariation } from './PriceVariation'
-import type { HistoryState } from './priceHistory'
+import type { HistoryState } from './priceHistoryUtils'
 
 function PriceHistoryPlaceholder() {
   return (
