@@ -12,6 +12,10 @@ const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
 const VALID_PAYMENT_METHODS = new Set(["carte", "troc"]);
 const MAX_INVOICE_RETRY = 3;
+export const CANCELLED_JOURNAL_MESSAGE = "Une commande a été annulée au comptoir.";
+const PAYMENT_FAILED_STATUS = "paiement_echoue";
+const CANCELLED_JOURNAL_MESSAGE = "Une commande a été annulée au comptoir.";
+const PAYMENT_FAILED_STATUS = "paiement_echoue";
 
 type DeliverySlot = "matin" | "soir";
 type PaymentMethod = "carte" | "troc";
@@ -354,8 +358,12 @@ async function finalizeOrderPayment(
           }
         }
 
+        // B7 : ne retirer du panier que les produits de la commande, pas ceux ajoutés entre-temps.
         await tx.boutique__panier.deleteMany({
-          where: { user_id: userId },
+          where: {
+            user_id: userId,
+            produit_id: { in: commande.boutique__lignes_commande.map((ligne) => ligne.produit_id) },
+          },
         });
 
         return tx.boutique__commandes.findUniqueOrThrow({
@@ -400,7 +408,7 @@ async function verifyStripePaymentForOrder(commande: LoadedOrder): Promise<Strip
   return paymentIntent;
 }
 
-async function refundStripePaymentIfNeeded(paymentIntentId: string | null): Promise<boolean> {
+export async function refundStripePaymentIfNeeded(paymentIntentId: string | null): Promise<boolean> {
   if (!paymentIntentId) return false;
 
   try {
@@ -410,6 +418,29 @@ async function refundStripePaymentIfNeeded(paymentIntentId: string | null): Prom
     console.error(`[stripe] Échec du remboursement automatique pour ${paymentIntentId} :`, error);
     return false;
   }
+}
+
+/**
+ * Seul point d'annulation en base (bouton, webhook, remboursement).
+ * Idempotent : ne touche que les commandes encore en attente.
+ * Ne parle ni à Stripe ni à la réponse HTTP.
+ * Renvoie true si CET appel a annulé la commande.
+ */
+async function markOrderCancelled(commandeId: number, userId: number | null): Promise<boolean> {
+  const result = await prisma.boutique__commandes.updateMany({
+    where: { id: commandeId, statut: "en_attente" },
+    data: { statut: "annulee" },
+  });
+  if (result.count === 0) return false;
+
+  await logOrderStatus({
+    commandeId,
+    ancienStatut: "en_attente",
+    nouveauStatut: "annulee",
+    userId,
+  });
+  await logJournal(CANCELLED_JOURNAL_MESSAGE, userId);
+  return true;
 }
 
 async function completeOrderPayment(
@@ -434,6 +465,9 @@ async function completeOrderPayment(
 
       if (methode === "carte" && fresh?.statut === "en_attente" && commande.stripePaymentIntentId) {
         const refunded = await refundStripePaymentIfNeeded(commande.stripePaymentIntentId);
+        // B1 / R4 : argent rendu => la commande ne doit plus pouvoir être validée.
+        // Si le remboursement échoue, elle reste en attente (erreur journalisée) pour traitement manuel.
+        if (refunded) await markOrderCancelled(commande.id, null);
         throw new OrderHttpError(
           409,
           refunded
@@ -537,6 +571,31 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
       res.status(200).json(formatOrder(commande));
       return;
     }
+
+    // B2 / R5 : paiement réussi sur une commande annulée => rembourser, jamais valider.
+    if (methode === "carte" && commande.statut === "annulee" && commande.stripePaymentIntentId) {
+      let message = "Cette commande a été annulée : aucun débit n'a été conservé.";
+      try {
+        const paymentIntent = await stripe.paymentIntents.retrieve(commande.stripePaymentIntentId);
+        if (paymentIntent.status === "succeeded") {
+          const refunded = await refundStripePaymentIfNeeded(commande.stripePaymentIntentId);
+          message = refunded
+            ? "Cette commande a été annulée : votre paiement par carte a été automatiquement remboursé."
+            : "Cette commande a été annulée : votre paiement par carte est remboursé (ou en cours de remboursement). Contactez le support s'il n'apparaît pas sous quelques jours.";
+        }
+      } catch (error) {
+        console.error(
+          `[payOrder] Lecture du PaymentIntent impossible pour la commande annulée #${commande.id} :`,
+          error,
+        );
+        message =
+          "Cette commande a été annulée : si votre carte a été débitée, elle sera remboursée. Contactez le support en cas de doute.";
+      }
+
+      res.status(409).json({ error: message });
+      return;
+    }
+
     res.status(409).json({ error: "Cette commande n'est plus en attente de paiement." });
     return;
   }
@@ -558,6 +617,188 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
     throw error;
   }
 };
+
+// POST /api/orders/:orderId/cancel
+export const cancelOrder = async (req: Request, res: Response): Promise<void> => {
+  // A. Charger la commande et vérifier qu'elle appartient au citoyen (400 / 403 / 404).
+  const commande = await loadAuthorizedOrder(req, res, false);
+  if (!commande) return;
+
+  // B. Déjà annulée : idempotent.
+  if (commande.statut === "annulee") {
+    res.status(200).json(formatOrder(commande));
+    return;
+  }
+
+  // C. Seule une commande en attente peut être annulée.
+  if (commande.statut !== "en_attente") {
+    res.status(409).json({ error: "Seule une commande en attente de paiement peut être annulée." });
+    return;
+  }
+
+  // D. Stripe d'abord, la base ensuite.
+  if (commande.stripePaymentIntentId) {
+    let paymentIntent: Stripe.PaymentIntent;
+    try {
+      paymentIntent = await stripe.paymentIntents.retrieve(commande.stripePaymentIntentId);
+    } catch (error) {
+      console.error(`[cancelOrder] Lecture du PaymentIntent impossible (commande #${commande.id}) :`, error);
+      res.status(502).json({ error: "Le service de paiement n'a pas répondu. Réessayez." });
+      return;
+    }
+
+    if (paymentIntent.status === "succeeded" || paymentIntent.status === "processing") {
+      res.status(409).json({ error: "Annulation impossible : le paiement est en cours ou validé." });
+      return;
+    }
+
+    if (paymentIntent.status !== "canceled") {
+      try {
+        await stripe.paymentIntents.cancel(paymentIntent.id);
+      } catch (error) {
+        console.error(`[cancelOrder] Annulation Stripe impossible (commande #${commande.id}) :`, error);
+        res.status(502).json({ error: "Le service de paiement n'a pas pu annuler. Réessayez." });
+        return; // surtout ne pas modifier la base
+      }
+    }
+  }
+
+  // E. Annulation en base (idempotente). Si false, la commande a changé entre-temps :
+  //    la relecture ci-dessous renverra son vrai statut.
+  await markOrderCancelled(commande.id, req.user!.id);
+
+  // F. Relecture et réponse au format habituel.
+  const fresh = await prisma.boutique__commandes.findUniqueOrThrow({
+    where: { id: commande.id },
+    include: orderInclude,
+  });
+  res.status(200).json(formatOrder(fresh));
+};
+
+/** Webhook : paiement réussi. Ne répond jamais lui-même (seul le webhook répond). */
+async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent): Promise<void> {
+  let commande = await prisma.boutique__commandes.findUnique({
+    where: { stripePaymentIntentId: paymentIntent.id },
+    include: orderInclude,
+  });
+
+  if (!commande) {
+    const metadataOrderId = parseOrderId(paymentIntent.metadata.orderId);
+    if (metadataOrderId) {
+      const candidate = await prisma.boutique__commandes.findUnique({
+        where: { id: metadataOrderId },
+        include: orderInclude,
+      });
+      if (
+        candidate &&
+        (candidate.stripePaymentIntentId === paymentIntent.id ||
+          candidate.stripePaymentIntentId === null)
+      ) {
+        commande = candidate;
+      }
+    }
+  }
+
+  if (!commande) {
+    console.warn(`[stripe webhook] Commande introuvable pour PaymentIntent ${paymentIntent.id}.`);
+    return;
+  }
+
+  // B2 / R5 : argent débité sur une commande annulée => rembourser et s'arrêter là.
+  // Stripe refuse un second remboursement : un webhook rejoué est sans effet.
+  if (commande.statut === "annulee") {
+    const refunded = await refundStripePaymentIfNeeded(paymentIntent.id);
+    if (refunded) {
+      console.warn(
+        `[stripe webhook] Paiement ${paymentIntent.id} reçu sur la commande annulée #${commande.id} : remboursé.`,
+      );
+    }
+    return;
+  }
+
+  if (paymentIntent.amount !== commande.total * 100 || paymentIntent.currency !== "eur") {
+    console.error(
+      `[stripe webhook] Incohérence montant/devise pour commande #${commande.id} (${paymentIntent.amount} ${paymentIntent.currency} vs ${commande.total * 100} eur).`,
+    );
+    return;
+  }
+
+  if (commande.statut === "en_attente") {
+    if (!commande.stripePaymentIntentId) {
+      await prisma.boutique__commandes.update({
+        where: { id: commande.id },
+        data: { stripePaymentIntentId: paymentIntent.id },
+      });
+      commande = { ...commande, stripePaymentIntentId: paymentIntent.id };
+    }
+
+    try {
+      await completeOrderPayment(commande, commande.user_id, "carte");
+    } catch (error) {
+      if (error instanceof OrderHttpError) {
+        console.error(
+          `[stripe webhook] Finalisation impossible pour commande #${commande.id} :`,
+          error.message,
+        );
+        return;
+      }
+      throw error;
+    }
+  }
+}
+
+/** Webhook : carte refusée (R1). La commande reste en attente ; trace privée uniquement. */
+async function handlePaymentIntentFailed(
+  paymentIntent: Stripe.PaymentIntent,
+  eventCreatedAt: Date,
+): Promise<void> {
+  const commande = await prisma.boutique__commandes.findUnique({
+    where: { stripePaymentIntentId: paymentIntent.id },
+    select: { id: true, statut: true },
+  });
+
+  if (!commande) {
+    console.warn(`[stripe webhook] Commande introuvable pour PaymentIntent ${paymentIntent.id} (échec).`);
+    return;
+  }
+  if (commande.statut !== "en_attente") return;
+
+  // Idempotence : un événement rejoué a déjà produit une trace datée après sa création.
+  const alreadyTraced = await prisma.boutique__historique_commandes.findFirst({
+    where: {
+      commande_id: commande.id,
+      nouveau_statut: PAYMENT_FAILED_STATUS,
+      date_changement: { gte: eventCreatedAt },
+    },
+    select: { id: true },
+  });
+  if (alreadyTraced) return;
+
+  await logOrderStatus({
+    commandeId: commande.id,
+    ancienStatut: "en_attente",
+    nouveauStatut: PAYMENT_FAILED_STATUS,
+    userId: null,
+  });
+}
+
+/** Webhook : PaymentIntent annulé côté Stripe (R3). */
+async function handlePaymentIntentCanceled(paymentIntent: Stripe.PaymentIntent): Promise<void> {
+  const commande = await prisma.boutique__commandes.findUnique({
+    where: { stripePaymentIntentId: paymentIntent.id },
+    select: { id: true },
+  });
+
+  if (!commande) {
+    console.warn(
+      `[stripe webhook] Commande introuvable pour PaymentIntent ${paymentIntent.id} (annulation).`,
+    );
+    return;
+  }
+
+  // Déjà annulée (ex. par le bouton) ou payée : markOrderCancelled ne fait rien.
+  await markOrderCancelled(commande.id, null);
+}
 
 // POST /api/webhooks/stripe
 export const handleStripeWebhook = async (req: Request, res: Response): Promise<void> => {
@@ -583,68 +824,20 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
     return;
   }
 
-  if (event.type === "payment_intent.succeeded") {
-    const paymentIntent = event.data.object as Stripe.PaymentIntent;
-
-    let commande = await prisma.boutique__commandes.findUnique({
-      where: { stripePaymentIntentId: paymentIntent.id },
-      include: orderInclude,
-    });
-
-    if (!commande) {
-      const metadataOrderId = parseOrderId(paymentIntent.metadata.orderId);
-      if (metadataOrderId) {
-        const candidate = await prisma.boutique__commandes.findUnique({
-          where: { id: metadataOrderId },
-          include: orderInclude,
-        });
-        if (
-          candidate &&
-          (candidate.stripePaymentIntentId === paymentIntent.id ||
-            candidate.stripePaymentIntentId === null)
-        ) {
-          commande = candidate;
-        }
-      }
-    }
-
-    if (!commande) {
-      console.warn(`[stripe webhook] Commande introuvable pour PaymentIntent ${paymentIntent.id}.`);
-      res.status(200).json({ received: true });
-      return;
-    }
-
-    if (paymentIntent.amount !== commande.total * 100 || paymentIntent.currency !== "eur") {
-      console.error(
-        `[stripe webhook] Incohérence montant/devise pour commande #${commande.id} (${paymentIntent.amount} ${paymentIntent.currency} vs ${commande.total * 100} eur).`,
-      );
-      res.status(200).json({ received: true });
-      return;
-    }
-
-    if (commande.statut === "en_attente") {
-      if (!commande.stripePaymentIntentId) {
-        await prisma.boutique__commandes.update({
-          where: { id: commande.id },
-          data: { stripePaymentIntentId: paymentIntent.id },
-        });
-        commande = { ...commande, stripePaymentIntentId: paymentIntent.id };
-      }
-
-      try {
-        await completeOrderPayment(commande, commande.user_id, "carte");
-      } catch (error) {
-        if (error instanceof OrderHttpError) {
-          console.error(
-            `[stripe webhook] Finalisation impossible pour commande #${commande.id} :`,
-            error.message,
-          );
-          res.status(200).json({ received: true });
-          return;
-        }
-        throw error;
-      }
-    }
+  const paymentIntent = event.data.object as Stripe.PaymentIntent;
+  switch (event.type) {
+    case "payment_intent.succeeded":
+      await handlePaymentIntentSucceeded(paymentIntent);
+      break;
+    case "payment_intent.payment_failed":
+      await handlePaymentIntentFailed(paymentIntent, new Date(event.created * 1000));
+      break;
+    case "payment_intent.canceled":
+      await handlePaymentIntentCanceled(paymentIntent);
+      break;
+    default:
+      // Événement sans intérêt : accepté sans rien faire.
+      break;
   }
 
   res.status(200).json({ received: true });

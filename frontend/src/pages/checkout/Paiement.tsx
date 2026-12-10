@@ -5,7 +5,7 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import { useCart } from '../../hooks/useCart'
 import { useAsync } from '../../hooks/useAsync'
 import { MISSING_ORDER, useOrderId } from '../../hooks/useOrderId'
-import { createPaymentIntent, fetchOrder, payOrder } from '../../services/orders'
+import { cancelOrder, createPaymentIntent, fetchOrder, payOrder } from '../../services/orders'
 import { errorMessage } from '../../services/http'
 import type { Order, PaymentMethod } from '../../types/shop'
 import { orderTotals } from '../../utils/cart'
@@ -186,6 +186,8 @@ function PaymentForm({ order }: { order: Order }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [stripeReady, setStripeReady] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
   const totals = orderTotals(order)
 
   const paymentIntent = useAsync(
@@ -238,8 +240,23 @@ function PaymentForm({ order }: { order: Order }) {
     }
   }
 
+  const handleCancel = async () => {
+    if (!window.confirm('Annuler définitivement cette commande ? Votre panier sera conservé.')) return
+    setCancelling(true)
+    setCancelError(null)
+    try {
+      await cancelOrder(order.id)
+      navigate('/panier', { replace: true })
+    } catch (caught) {
+      setCancelError(errorMessage(caught))
+      setCancelling(false)
+    }
+  }
+
   const submitDisabled =
-    pending || (method === 'carte' && (!stripeReady || !elementsOptions || !stripePromise))
+    pending ||
+    cancelling ||
+    (method === 'carte' && (!stripeReady || !elementsOptions || !stripePromise))
 
   return (
     <div className="checkout__layout">
@@ -303,6 +320,18 @@ function PaymentForm({ order }: { order: Order }) {
             ‹ Modifier la livraison
           </Link>
         </p>
+        <p className="checkout__back">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleCancel}
+            disabled={cancelling || pending}
+          >
+            {cancelling ? 'Annulation en cours…' : 'Annuler la commande'}
+          </Button>
+        </p>
+        {cancelError && <StatusMessage tone="error">{cancelError}</StatusMessage>}
       </CopperPanel>
 
       <OrderSummary
