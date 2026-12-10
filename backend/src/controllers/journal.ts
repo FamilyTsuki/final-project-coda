@@ -35,23 +35,6 @@ function isValidCategory(value: unknown): value is JournalCategory {
 }
 
 
-const MAX_MESSAGE_LENGTH = 255;
-
-// Enregistre une nouvelle entrée dans colonie__journal (sans jamais faire échouer l'appelant)
-export async function recordJournalEntry(message: string, userId?: number | null): Promise<void> {
-  try {
-    await prisma.colonie__journal.create({
-      data: {
-        message: message.slice(0, MAX_MESSAGE_LENGTH),
-        user_id: userId ?? null,
-      },
-    });
-  } catch (error) {
-    console.error("Erreur écriture journal :", error);
-  }
-}
-
-
 const JOURNAL_LIMIT = 50;
 const JOURNAL_MAX_LIMIT = 100;
 const BATCH_SIZE = 200;

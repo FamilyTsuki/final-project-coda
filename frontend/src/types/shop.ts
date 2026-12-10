@@ -1,8 +1,3 @@
-export type Category = {
-  id: number
-  nom: string
-}
-
 export type CatalogProduct = {
   id: number
   id_categorie: number | null
@@ -29,12 +24,6 @@ export type ProductInput = {
   prix: number
   stock: number
   id_categorie: number | null
-}
-
-export type LikeResult = {
-  productId: number
-  liked: boolean
-  likes?: number
 }
 
 export type CartLine = {

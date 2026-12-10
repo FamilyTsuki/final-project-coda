@@ -1,8 +1,6 @@
 import { API_URL, ApiError, http } from './http'
 import type {
   CatalogProduct,
-  Category,
-  LikeResult,
   PriceHistoryEntry,
   ProductInput,
 } from '../types/shop'
@@ -11,24 +9,12 @@ export function fetchCatalog(signal?: AbortSignal): Promise<CatalogProduct[]> {
   return http.get<CatalogProduct[]>('/products', undefined, signal)
 }
 
-export async function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
-  try {
-    return await http.get<Category[]>('/categories', undefined, signal)
-  } catch {
-    return []
-  }
-}
-
 export function fetchPriceHistory(productId: number, signal?: AbortSignal): Promise<PriceHistoryEntry[]> {
   return http.get<PriceHistoryEntry[]>(`/products/${productId}/price-history`, undefined, signal)
 }
 
 export function recordProductView(productId: number): Promise<{ prix: number }> {
   return http.post<{ prix: number }>(`/products/${productId}/view`)
-}
-
-export function toggleLike(productId: number): Promise<LikeResult> {
-  return http.post<LikeResult>(`/products/${productId}/like`)
 }
 
 export function createProduct(input: ProductInput): Promise<CatalogProduct> {

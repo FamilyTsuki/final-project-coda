@@ -13,7 +13,3 @@ export const ORDER_STATUSES: readonly { value: OrderStatus; label: string; tone:
 export function statusInfo(status: string): { label: string; tone: BadgeTone } {
   return ORDER_STATUSES.find((entry) => entry.value === status) ?? { label: status, tone: 'muted' }
 }
-
-export function isOrderStatus(value: string): value is OrderStatus {
-  return ORDER_STATUSES.some((entry) => entry.value === value)
-}
