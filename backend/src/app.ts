@@ -16,8 +16,12 @@ import shiftNotesRouter from "./routes/shiftNotes.js";
 import sulfurRouter from "./routes/sulfur.js";
 import { handleStripeWebhook } from "./controllers/order.js";
 import voteRouter from "./routes/vote.js";
+import { apiLimiter } from "./middlewares/rateLimit.js";
+
 
 const app = express();
+
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
 // Middleware
 app.use(
@@ -33,6 +37,7 @@ app.post(
 );
 app.use(express.json());
 app.use(cookieParser());
+app.use("/api", apiLimiter);
 
 // Routes
 app.use("/api/auth", authRouter);
