@@ -1,8 +1,7 @@
-import { Suspense } from 'react'
 import { Outlet } from 'react-router'
-import { GearSpinner } from '../ui/GearSpinner'
 import { TopNav } from './TopNav'
 import { Footer } from '../Footer'
+import { PageDecor } from './PageDecor'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import '../../assets/css/layout.css'
 
@@ -10,14 +9,13 @@ export function PageLayout() {
   useDocumentTitle()
   return (
     <div className="page">
+      <PageDecor />
       <a href="#contenu" className="skip-link">
         Aller au contenu
       </a>
       <TopNav />
       <main id="contenu" className="page__main" tabIndex={-1}>
-        <Suspense fallback={<GearSpinner label="Ouverture de la galerie…" />}>
-          <Outlet />
-        </Suspense>
+        <Outlet />
       </main>
       <Footer />
     </div>

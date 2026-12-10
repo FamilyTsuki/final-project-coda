@@ -2,6 +2,7 @@ import { http } from './http'
 import type {
   ColonyEvent,
   ContactInput,
+  EventType,
   JournalCategory,
   JournalEntry,
   JournalStats,
@@ -38,10 +39,25 @@ export function fetchSulfurHistory(minutes: number, signal?: AbortSignal): Promi
   return http.get<SulfurReading[]>('/sulfur/history', { minutes }, signal)
 }
 
-export function simulateSulfurSpike(): Promise<SulfurReading> {
-  return http.post<SulfurReading>('/sulfur/spike')
-}
-
 export function sendContactMessage(input: ContactInput): Promise<{ message: string }> {
   return http.post<{ message: string }>('/contact', input)
+}
+
+export type ColonyEventInput = {
+  titre: string
+  type_evenement: EventType
+  date_debut: string
+  date_fin: string | null
+}
+
+export function fetchAllEvents(signal?: AbortSignal): Promise<ColonyEvent[]> {
+  return http.get<ColonyEvent[]>('/events', undefined, signal)
+}
+
+export function createColonyEvent(input: ColonyEventInput): Promise<ColonyEvent> {
+  return http.post<ColonyEvent>('/events', input)
+}
+
+export function deleteColonyEvent(eventId: number): Promise<void> {
+  return http.delete<void>(`/events/${eventId}`)
 }

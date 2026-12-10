@@ -12,6 +12,7 @@ import { statusInfo } from '../../components/admin/orderStatus'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { Button } from '../../components/ui/Button'
 import '../../assets/css/invoice.css'
+import { TextWithPercents } from '../../components/ui/Percent'
 
 const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   carte: 'carte bancaire (simulé)',
@@ -89,7 +90,9 @@ function InvoiceSheet({ order }: { order: Order }) {
         <tbody>
           {order.lignes.map((line) => (
             <tr key={line.produit_id}>
-              <td>{line.nom}</td>
+              <td>
+                <TextWithPercents text={line.nom} />
+              </td>
               <td className="num">{line.quantite}</td>
               <td className="num">{formatNumber(line.prix_unitaire)}</td>
               <td className="num">{formatNumber(line.prix_unitaire * line.quantite)}</td>

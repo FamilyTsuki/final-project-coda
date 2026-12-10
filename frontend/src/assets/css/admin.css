@@ -62,45 +62,6 @@
 .status-select--info { border-color: var(--info); }
 .status-select--danger { border-color: var(--danger); }
 
-.sales-chart {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-3);
-  height: 220px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sales-chart__bar {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.sales-chart__value {
-  color: var(--ink-dim);
-  font-size: 0.7rem;
-}
-
-.sales-chart__fill {
-  width: 100%;
-  min-height: 2px;
-  background: var(--copper-2);
-}
-
-.sales-chart__bar--today .sales-chart__fill {
-  background: var(--brass);
-}
-
-.sales-chart__label {
-  color: var(--ink-dim);
-  font-size: var(--fs-small);
-}
-
 .todo-list {
   margin: 0;
   padding: 0;
@@ -164,8 +125,6 @@
   font-size: var(--fs-small);
 }
 
-.stock--out { color: var(--danger); }
-.stock--low { color: var(--warn); }
 
 .price-cell {
   display: inline-flex;
@@ -230,13 +189,11 @@
 }
 
 .drawer__preview {
-  display: grid;
-  place-items: center;
-  min-height: 120px;
-  border: 1px dashed var(--copper-frame);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--copper-frame);
   background: var(--field);
-  color: var(--ink-muted);
-  font-size: var(--fs-small);
+  object-fit: contain;
 }
 
 .drawer__actions {

@@ -26,6 +26,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { to: '/admin/produits', label: 'Produits', icon: 'fa-box-open', permission: 'products:manage' },
   { to: '/admin/commandes', label: 'Commandes', icon: 'fa-scroll', permission: 'orders:readAll' },
   { to: '/admin/remises', label: 'Remises', icon: 'fa-ticket', permission: 'promos:manage' },
+  { to: '/admin/evenements', label: 'Éphémérides', icon: 'fa-calendar-days', permission: 'calendar:manage' },
   { to: '/admin/telegraphe', label: 'Télégraphe', icon: 'fa-tower-broadcast', permission: 'chat:access' },
   { to: '/admin/reception', label: 'Boite de réception', icon: 'fa-envelope', permission: 'reception:read' },
 ]

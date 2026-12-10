@@ -1,25 +1,10 @@
 import { lazy } from "react";
 
-export const Login = lazy(() => import("../pages/Login.tsx").then((m) => ({ default: m.Login })));
-export const Register = lazy(() => import("../pages/Register.tsx").then((m) => ({ default: m.Register })));
-export const Verify2FA = lazy(() => import("../pages/Verify2FA.tsx").then((m) => ({ default: m.Verify2FA })));
-export const Profil = lazy(() => import("../pages/Profil.tsx").then((m) => ({ default: m.Profil })));
-export const MentionsLegales = lazy(() => import("../pages/MentionsLegales.tsx").then((m) => ({ default: m.MentionsLegales })));
-export const Panier = lazy(() => import("../pages/Panier.tsx").then((m) => ({ default: m.Panier })));
-export const Livraison = lazy(() => import("../pages/checkout/Livraison.tsx").then((m) => ({ default: m.Livraison })));
-export const Paiement = lazy(() => import("../pages/checkout/Paiement.tsx").then((m) => ({ default: m.Paiement })));
-export const Confirmation = lazy(() => import("../pages/checkout/Confirmation.tsx").then((m) => ({ default: m.Confirmation })));
-export const Facture = lazy(() => import("../pages/checkout/Facture.tsx").then((m) => ({ default: m.Facture })));
-export const Planning = lazy(() => import("../pages/Planning.tsx").then((m) => ({ default: m.Planning })));
-export const Journal = lazy(() => import("../pages/Journal.tsx").then((m) => ({ default: m.Journal })));
-export const Moniteur = lazy(() => import("../pages/Moniteur.tsx").then((m) => ({ default: m.Moniteur })));
-export const Contact = lazy(() => import("../pages/Contact.tsx").then((m) => ({ default: m.Contact })));
-export const NotFound = lazy(() => import("../pages/NotFound.tsx").then((m) => ({ default: m.NotFound })));
-export const Unauthorized = lazy(() => import("../pages/Unauthorized.tsx").then((m) => ({ default: m.Unauthorized })));
 export const AdminOverview = lazy(() => import("../pages/admin/AdminOverview.tsx").then((m) => ({ default: m.AdminOverview })));
 export const AdminUsers = lazy(() => import("../pages/admin/AdminUsers.tsx").then((m) => ({ default: m.AdminUsers })));
 export const AdminProducts = lazy(() => import("../pages/admin/AdminProducts.tsx").then((m) => ({ default: m.AdminProducts })));
 export const AdminOrders = lazy(() => import("../pages/admin/AdminOrders.tsx").then((m) => ({ default: m.AdminOrders })));
 export const AdminDiscounts = lazy(() => import("../pages/admin/AdminDiscounts.tsx").then((m) => ({ default: m.AdminDiscounts })));
 export const AdminTelegraphe = lazy(() => import("../pages/admin/AdminTelegraphe.tsx").then((m) => ({ default: m.AdminTelegraphe })));
+export const AdminEvents = lazy(() => import("../pages/admin/AdminEvents.tsx").then((m) => ({ default: m.AdminEvents })));
 export const AdminReception = lazy(() => import("../pages/admin/AdminReception.tsx").then((m) => ({ default: m.AdminReception })));

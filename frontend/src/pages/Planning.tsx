@@ -17,7 +17,6 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { CopperPanel } from '../components/ui/CopperPanel'
 import { Button } from '../components/ui/Button'
 import { FilterChips } from '../components/ui/FilterChips'
-import { GearSpinner } from '../components/ui/GearSpinner'
 import { StatusMessage } from '../components/ui/StatusMessage'
 import { MonthCalendar } from '../components/planning/MonthCalendar'
 import { ShiftNotes } from '../components/planning/ShiftNotes'
@@ -104,9 +103,7 @@ export function Planning() {
               {events.error}
             </StatusMessage>
           )}
-          {events.loading && events.data === null && events.error === null ? (
-            <GearSpinner label="Lecture des éphémérides…" />
-          ) : (
+          <div aria-busy={events.loading}>
             <MonthCalendar
               days={days}
               month={view === 'mois' ? month : null}
@@ -116,7 +113,7 @@ export function Planning() {
               expanded={view === 'semaine'}
               onSelect={selectDay}
             />
-          )}
+          </div>
 
           <ul className="planning__legend" aria-label="Légende">
             {EVENT_TYPES.map((type) => (

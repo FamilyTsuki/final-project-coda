@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
+import type { Stripe } from "stripe";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { hasPermission } from "../config/permissions.js";
 import { logJournal, logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
 import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
+import { stripe } from "../lib/stripe.js";
 
 const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
@@ -376,8 +378,102 @@ async function finalizeOrderPayment(
   throw new Error("Impossible d'attribuer un numéro de facture unique.");
 }
 
-// POST /api/orders/:orderId/pay
-export const payOrder = async (req: Request, res: Response): Promise<void> => {
+async function verifyStripePaymentForOrder(commande: LoadedOrder): Promise<Stripe.PaymentIntent> {
+  if (!commande.stripePaymentIntentId) {
+    throw new OrderHttpError(400, "Aucun paiement Stripe associé à cette commande.");
+  }
+
+  const paymentIntent = await stripe.paymentIntents.retrieve(commande.stripePaymentIntentId);
+
+  if (paymentIntent.status !== "succeeded") {
+    throw new OrderHttpError(402, "Le paiement par carte n'a pas encore été validé par Stripe.");
+  }
+
+  if (paymentIntent.amount !== commande.total * 100 || paymentIntent.currency !== "eur") {
+    throw new OrderHttpError(400, "Le montant du paiement Stripe ne correspond pas à la commande.");
+  }
+
+  if (paymentIntent.metadata.orderId !== String(commande.id)) {
+    throw new OrderHttpError(400, "Ce paiement Stripe ne correspond pas à cette commande.");
+  }
+
+  return paymentIntent;
+}
+
+async function refundStripePaymentIfNeeded(paymentIntentId: string | null): Promise<boolean> {
+  if (!paymentIntentId) return false;
+
+  try {
+    await stripe.refunds.create({ payment_intent: paymentIntentId });
+    return true;
+  } catch (error) {
+    console.error(`[stripe] Échec du remboursement automatique pour ${paymentIntentId} :`, error);
+    return false;
+  }
+}
+
+async function completeOrderPayment(
+  commande: LoadedOrder,
+  userId: number,
+  methode: PaymentMethod,
+): Promise<LoadedOrder> {
+  let paidOrder: LoadedOrder;
+
+  try {
+    paidOrder = await finalizeOrderPayment(commande, userId, methode);
+  } catch (error) {
+    if (error instanceof OrderHttpError && error.status === 409) {
+      const fresh = await prisma.boutique__commandes.findUnique({
+        where: { id: commande.id },
+        include: orderInclude,
+      });
+
+      if (methode === "carte" && fresh?.statut === "payee" && fresh.paiement === "carte") {
+        return fresh;
+      }
+
+      if (methode === "carte" && fresh?.statut === "en_attente" && commande.stripePaymentIntentId) {
+        const refunded = await refundStripePaymentIfNeeded(commande.stripePaymentIntentId);
+        throw new OrderHttpError(
+          409,
+          refunded
+            ? `${error.message} Votre paiement par carte a été automatiquement remboursé.`
+            : `${error.message} Contactez le support pour le remboursement de votre paiement.`,
+        );
+      }
+    }
+    throw error;
+  }
+
+  const totalArticles = paidOrder.boutique__lignes_commande.reduce(
+    (sum, ligne) => sum + ligne.quantite,
+    0,
+  );
+
+  await logOrderStatus({
+    commandeId: paidOrder.id,
+    ancienStatut: "en_attente",
+    nouveauStatut: paidOrder.statut,
+    userId,
+  });
+  await logJournal(
+    `Une commande de ${totalArticles} article(s) a été réglée au comptoir.`,
+    userId,
+  );
+
+  const formattedPaidOrder = formatOrder(paidOrder);
+
+  void sendOrderConfirmationEmail(formattedPaidOrder).then((mail) => {
+    if (!mail.ok) {
+      console.error("[payOrder] email de confirmation non envoyé :", mail.error);
+    }
+  });
+
+  return paidOrder;
+}
+
+// POST /api/orders/:orderId/payment-intent
+export const createPaymentIntent = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, false);
   if (!commande) return;
 
@@ -386,6 +482,49 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
+  const amount = commande.total * 100;
+  if (amount < 50) {
+    res
+      .status(400)
+      .json({ error: "Le montant de la commande est trop faible pour un paiement par carte." });
+    return;
+  }
+
+  if (commande.stripePaymentIntentId) {
+    const existing = await stripe.paymentIntents.retrieve(commande.stripePaymentIntentId);
+    if (existing.status === "succeeded") {
+      res.status(409).json({ error: "Le paiement par carte de cette commande a déjà été validé." });
+      return;
+    }
+    if (existing.status !== "canceled" && existing.amount === amount && existing.client_secret) {
+      res.status(200).json({ clientSecret: existing.client_secret });
+      return;
+    }
+  }
+
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount,
+    currency: "eur",
+    automatic_payment_methods: { enabled: true },
+    metadata: {
+      orderId: String(commande.id),
+      userId: String(req.user!.id),
+    },
+  });
+
+  await prisma.boutique__commandes.update({
+    where: { id: commande.id },
+    data: { stripePaymentIntentId: paymentIntent.id },
+  });
+
+  res.status(200).json({ clientSecret: paymentIntent.client_secret });
+};
+
+// POST /api/orders/:orderId/pay
+export const payOrder = async (req: Request, res: Response): Promise<void> => {
+  const commande = await loadAuthorizedOrder(req, res, false);
+  if (!commande) return;
+
   const body = (req.body ?? {}) as { methode?: unknown };
   const methode = parsePaymentMethod(body.methode);
   if (!methode) {
@@ -393,45 +532,24 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  const userId = req.user!.id;
-  const order = formatOrder(commande);
+  if (commande.statut !== "en_attente") {
+    if (methode === "carte" && commande.statut === "payee" && commande.paiement === "carte") {
+      res.status(200).json(formatOrder(commande));
+      return;
+    }
+    res.status(409).json({ error: "Cette commande n'est plus en attente de paiement." });
+    return;
+  }
 
-  // TODO(Stripe): Toutes les informations de la commande sont prêtes dans `order` :
-  // - order.total (montant final en centimes/jetons après remise et frais de livraison)
-  // - order.sous_total, order.remise, order.frais_livraison
-  // - order.code_promo, order.pourcentage_remise
-  // - order.lignes, order.client, order.livraison
-  // Remplacer la simulation ci-dessous par la vérification Stripe (PaymentIntent / Checkout Session)
-  // avant d'appeler `finalizeOrderPayment(commande, userId, methode)`.
-  void order;
+  const userId = req.user!.id;
 
   try {
-    const paidOrder = await finalizeOrderPayment(commande, userId, methode);
-    const totalArticles = paidOrder.boutique__lignes_commande.reduce(
-      (sum, ligne) => sum + ligne.quantite,
-      0,
-    );
+    if (methode === "carte") {
+      await verifyStripePaymentForOrder(commande);
+    }
 
-    await logOrderStatus({
-      commandeId: paidOrder.id,
-      ancienStatut: "en_attente",
-      nouveauStatut: paidOrder.statut,
-      userId,
-    });
-    await logJournal(
-      `Une commande de ${totalArticles} article(s) a été réglée au comptoir.`,
-      userId,
-    );
-
-    const formattedPaidOrder = formatOrder(paidOrder);
-
-    void sendOrderConfirmationEmail(formattedPaidOrder).then((mail) => {
-      if (!mail.ok) {
-        console.error("[payOrder] email de confirmation non envoyé :", mail.error);
-      }
-    });
-
-    res.status(200).json(formattedPaidOrder);
+    const paidOrder = await completeOrderPayment(commande, userId, methode);
+    res.status(200).json(formatOrder(paidOrder));
   } catch (error) {
     if (error instanceof OrderHttpError) {
       res.status(error.status).json({ error: error.message });
@@ -439,4 +557,95 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
     }
     throw error;
   }
+};
+
+// POST /api/webhooks/stripe
+export const handleStripeWebhook = async (req: Request, res: Response): Promise<void> => {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error("[stripe webhook] STRIPE_WEBHOOK_SECRET non configuré.");
+    res.status(500).json({ error: "STRIPE_WEBHOOK_SECRET non configuré." });
+    return;
+  }
+
+  const signature = req.headers["stripe-signature"];
+  if (typeof signature !== "string") {
+    res.status(400).json({ error: "Signature Stripe manquante." });
+    return;
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body as Buffer, signature, webhookSecret);
+  } catch (error) {
+    console.error("[stripe webhook] Signature invalide :", error);
+    res.status(400).json({ error: "Signature Stripe invalide." });
+    return;
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    const paymentIntent = event.data.object as Stripe.PaymentIntent;
+
+    let commande = await prisma.boutique__commandes.findUnique({
+      where: { stripePaymentIntentId: paymentIntent.id },
+      include: orderInclude,
+    });
+
+    if (!commande) {
+      const metadataOrderId = parseOrderId(paymentIntent.metadata.orderId);
+      if (metadataOrderId) {
+        const candidate = await prisma.boutique__commandes.findUnique({
+          where: { id: metadataOrderId },
+          include: orderInclude,
+        });
+        if (
+          candidate &&
+          (candidate.stripePaymentIntentId === paymentIntent.id ||
+            candidate.stripePaymentIntentId === null)
+        ) {
+          commande = candidate;
+        }
+      }
+    }
+
+    if (!commande) {
+      console.warn(`[stripe webhook] Commande introuvable pour PaymentIntent ${paymentIntent.id}.`);
+      res.status(200).json({ received: true });
+      return;
+    }
+
+    if (paymentIntent.amount !== commande.total * 100 || paymentIntent.currency !== "eur") {
+      console.error(
+        `[stripe webhook] Incohérence montant/devise pour commande #${commande.id} (${paymentIntent.amount} ${paymentIntent.currency} vs ${commande.total * 100} eur).`,
+      );
+      res.status(200).json({ received: true });
+      return;
+    }
+
+    if (commande.statut === "en_attente") {
+      if (!commande.stripePaymentIntentId) {
+        await prisma.boutique__commandes.update({
+          where: { id: commande.id },
+          data: { stripePaymentIntentId: paymentIntent.id },
+        });
+        commande = { ...commande, stripePaymentIntentId: paymentIntent.id };
+      }
+
+      try {
+        await completeOrderPayment(commande, commande.user_id, "carte");
+      } catch (error) {
+        if (error instanceof OrderHttpError) {
+          console.error(
+            `[stripe webhook] Finalisation impossible pour commande #${commande.id} :`,
+            error.message,
+          );
+          res.status(200).json({ received: true });
+          return;
+        }
+        throw error;
+      }
+    }
+  }
+
+  res.status(200).json({ received: true });
 };

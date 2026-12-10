@@ -6,7 +6,7 @@ import '../../assets/css/shop.css'
 
 type OrderSummaryProps = {
   totals: Totals
-  discountLabel?: string | null
+  discountLabel?: ReactNode
   children?: ReactNode
   footer?: ReactNode
 }
@@ -24,7 +24,7 @@ export function OrderSummary({ totals, discountLabel, children, footer }: OrderS
       <dl className="order-summary__rows">
         {totals.remise > 0 && (
           <div className="order-summary__row order-summary__row--discount">
-            <dt>Remise{discountLabel ? ` ${discountLabel}` : ''}</dt>
+            <dt>Remise {discountLabel}</dt>
             <dd>− {formatTokens(totals.remise)}</dd>
           </div>
         )}

@@ -11,7 +11,10 @@ import contactRouter from "./routes/contact.js";
 import journalRouter from "./routes/journal.js";
 import beaconRouter from "./routes/beacon.js";
 import inventoryRouter from "./routes/inventory.js";
+import eventsRouter from "./routes/events.js";
+import shiftNotesRouter from "./routes/shiftNotes.js";
 import sulfurRouter from "./routes/sulfur.js";
+import { handleStripeWebhook } from "./controllers/order.js";
 
 const app = express();
 
@@ -21,6 +24,11 @@ app.use(
     origin: process.env.FRONT_URL || "http://localhost:5173",
     credentials: true,
   }),
+);
+app.post(
+  "/api/webhooks/stripe",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook,
 );
 app.use(express.json());
 app.use(cookieParser());
@@ -36,6 +44,8 @@ app.use("/api/contact", contactRouter);
 app.use("/api/journal", journalRouter);
 app.use("/api/logs", beaconRouter);
 app.use("/api/inventory", inventoryRouter);
+app.use("/api/events", eventsRouter);
+app.use("/api/shift-notes", shiftNotesRouter);
 app.use("/api/sulfur", sulfurRouter);
 
 // Route 404

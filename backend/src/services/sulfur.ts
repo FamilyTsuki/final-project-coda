@@ -129,12 +129,5 @@ export function startSulfurSimulation(){
     timer = setInterval(tick, TICK_MS);
 }
 
-export function stopSulfurSimulation(){
-    if(timer !== null) {
-        clearInterval(timer);
-    };
-    timer = null;
-}
-
 
 

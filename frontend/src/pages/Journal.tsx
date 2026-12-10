@@ -34,7 +34,7 @@ const CATEGORY_STYLE: Record<JournalCategory, { label: string; tone: BadgeTone }
 
 function JournalTimeline({ entries }: { entries: JournalEntry[] }) {
   return (
-    <ol className="timeline">
+    <ol className="timeline journal__timeline" tabIndex={0} aria-label="Entrées du journal">
       {entries.map((entry) => {
         const style = entry.categorie ? CATEGORY_STYLE[entry.categorie] : null
         return (
@@ -96,6 +96,7 @@ export function Journal() {
           <FilterChips label="Filtrer le journal" options={FILTERS} value={filter} onChange={setFilter} />
           <div aria-live="polite" aria-busy={journal.loading}>
             <AsyncContent
+              className="journal__entries"
               data={journal.data}
               loading={journal.loading}
               error={journal.error}

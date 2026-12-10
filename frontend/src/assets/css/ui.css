@@ -234,9 +234,9 @@ textarea.field__control {
 
 .checkbox input {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
   accent-color: var(--brass);
 }
 
@@ -318,6 +318,18 @@ textarea.field__control {
   border-color: var(--brass);
   background: color-mix(in srgb, var(--brass) 18%, transparent);
   color: var(--brass-light);
+}
+
+.async-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 10rem;
+}
+
+.async-content > .spinner,
+.async-content > .empty-state,
+.async-content > .status {
+  margin: auto 0;
 }
 
 .spinner {
@@ -466,7 +478,15 @@ textarea.field__control {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--fs-small);
+  font-size: 1rem;
+}
+
+.data-table .trend {
+  font-size: inherit;
+}
+
+.data-table .btn--link {
+  min-height: 44px;
 }
 
 .data-table caption {
@@ -549,4 +569,10 @@ textarea.field__control {
   .btn {
     transition: none;
   }
+}
+
+.percent {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiRequestError, resend2FA, verify2FA } from '../services/auth'
 import { useAuth } from '../context/AuthContext.tsx'
 import { redirectTarget } from '../utils/redirect'
+import '../assets/css/Login.css'
 import '../assets/css/Verify2FA.css'
 
 const RESEND_DELAY = 60
@@ -85,49 +86,66 @@ export function Verify2FA() {
   }
 
   return (
-    <div className="verify2fa">
-      <h1>Vérification en deux étapes</h1>
-      <p>Un code à 6 chiffres vient de vous être envoyé par email. Il est valable 10 minutes.</p>
+    <div className="login verify2fa">
+      <section className="login__card">
+        <h1 className="login__title">Vérification</h1>
+        <p className="verify2fa__intro">
+          Un code à 6 chiffres vient de vous être envoyé par email. Il est valable 10 minutes.
+        </p>
 
-      <form onSubmit={handleSubmit} className="verify2fa__form">
-        <label htmlFor="verify-code">Code reçu par email</label>
-        <input
-          id="verify-code"
-          ref={inputRef}
-          className="verify2fa__input"
-          type="text"
-          autoComplete="one-time-code"
+        <form onSubmit={handleSubmit} className="login__form">
+          <div className="login__field">
+            <label htmlFor="verify-code">Code reçu par email</label>
+            <input
+              id="verify-code"
+              ref={inputRef}
+              className="verify2fa__input"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={handleChange}
+              disabled={locked}
+              aria-describedby="verify-message"
+            />
+          </div>
+          <button
+            type="submit"
+            className="login__submit"
+            disabled={code.length !== 6 || loading || locked}
+          >
+            {loading ? 'Vérification…' : 'Valider'}
+          </button>
+        </form>
 
-          value={code}
-          onChange={handleChange}
-          disabled={locked}
-          aria-describedby="verify-message"
-        />
-        <button type="submit" disabled={code.length !== 6 || loading || locked}>
-          {loading ? 'Vérification…' : 'Valider'}
+        <p
+          id="verify-message"
+          role={isError ? 'alert' : 'status'}
+          className={`verify2fa__message${isError ? ' verify2fa__message--error' : ''}`}
+        >
+          {message}
+        </p>
+
+        <div className="login__divider">
+          <span>ou</span>
+        </div>
+
+        <button
+          type="button"
+          className="login__guest verify2fa__resend"
+          onClick={handleResend}
+          disabled={secondsLeft > 0 || loading || locked}
+        >
+          {secondsLeft > 0 ? `Renvoyer dans ${secondsLeft} s` : 'Renvoyer le code'}
         </button>
-      </form>
 
-      <button
-        type="button"
-        className="verify2fa__resend"
-        onClick={handleResend}
-        disabled={secondsLeft > 0 || loading || locked}
-      >
-        {secondsLeft > 0 ? `Renvoyer dans ${secondsLeft} s` : 'Renvoyer le code'}
-      </button>
-
-      <Link to="/login" className="verify2fa__back">
-        Retour à la connexion
-      </Link>
-
-      <p
-        id="verify-message"
-        role={isError ? 'alert' : 'status'}
-        className={`verify2fa__message${isError ? ' verify2fa__message--error' : ''}`}
-      >
-        {message}
-      </p>
+        <p className="login__footer">
+          <Link to="/login" className="login__link">
+            ← Retour à la connexion
+          </Link>
+        </p>
+      </section>
     </div>
   )
 }

@@ -13,6 +13,40 @@
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.5;
+  isolation: isolate;
+}
+
+.page-decor {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 10px 10px, #24170e 0 3px, transparent 3.5px),
+    linear-gradient(#1c130c 0 2px, transparent 2px),
+    linear-gradient(90deg, #1c130c 0 2px, transparent 2px);
+  background-size:
+    90px 70px,
+    180px 140px,
+    180px 140px;
+}
+
+.page-decor__corner {
+  position: absolute;
+  width: min(42vw, 560px);
+  height: auto;
+  opacity: 0.22;
+}
+
+.page-decor__corner--bottom {
+  bottom: 4%;
+  left: -14%;
+}
+
+.page-decor__corner--top {
+  top: -14%;
+  right: -12%;
 }
 
 .site {
@@ -20,6 +54,7 @@
   flex-direction: column;
   min-height: 100vh;
   background: var(--bg);
+  isolation: isolate;
 }
 
 .site__content {
@@ -42,7 +77,7 @@
   width: 100%;
   max-width: calc(var(--content-max) + 2 * var(--space-4));
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) calc(var(--space-6) * 2);
+  padding: var(--space-6) var(--space-4) 3rem;
   box-sizing: border-box;
 }
 
@@ -237,6 +272,12 @@ body.alert-red::after {
   color: var(--ink);
   font-size: 1.1rem;
   text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.topnav__cart:hover {
+  color: var(--brass-light);
+  transform: scale(1.1);
 }
 
 .topnav__cart-label {
@@ -541,16 +582,24 @@ body.alert-red::after {
 @media (min-width: 901px) {
   .admin-shell {
     flex-direction: row;
+    padding-left: var(--admin-sidebar);
   }
 
   .admin-sidebar {
-    position: sticky;
+    position: fixed;
     top: var(--nav-height);
-    flex: 0 0 var(--admin-sidebar);
-    height: calc(100vh - var(--nav-height));
+    left: 0;
+    z-index: 10;
+    width: var(--admin-sidebar);
+    height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
     border-right: 1px solid var(--copper-frame);
     border-bottom: none;
     box-sizing: border-box;
+  }
+
+  .page--admin .footer {
+    padding-left: var(--admin-sidebar);
   }
 
   .admin-sidebar__links {

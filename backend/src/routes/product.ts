@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import {
   getProducts,
   getProduct,
@@ -7,7 +7,9 @@ import {
   deleteProduct,
   toggleLikeProduct,
   getProductPriceHistory,
+  viewProduct,
 } from "../controllers/product.js";
+import { getProductImage, uploadProductImage } from "../controllers/productImage.js";
 import { authenticate, optionalAuth } from "../middlewares/auth.js";
 import { requirePermission } from "../middlewares/authorize.js";
 
@@ -17,6 +19,8 @@ const router = Router();
 router.get("/", optionalAuth, getProducts);
 router.get("/:productID", optionalAuth, getProduct);
 router.get("/:productID/price-history", getProductPriceHistory);
+router.post("/:productID/view", viewProduct);
+router.get("/:productID/image", getProductImage);
 
 //Utilisateur
 router.post(
@@ -38,6 +42,13 @@ router.put(
   authenticate,
   requirePermission("products:manage"),
   updateProduct,
+);
+router.put(
+  "/:productID/image",
+  authenticate,
+  requirePermission("products:manage"),
+  express.raw({ type: "image/webp", limit: "2mb" }),
+  uploadProductImage,
 );
 router.delete(
   "/:productID",

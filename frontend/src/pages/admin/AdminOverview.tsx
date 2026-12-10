@@ -3,9 +3,9 @@ import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { useSulfur } from '../../hooks/useSulfur'
 import { hasPermission } from '../../config/permissions'
-import { fetchAdminOrders, fetchAdminStats } from '../../services/admin'
-import type { AdminOrderSummary, AdminStats } from '../../types/admin'
-import { formatDateTime, formatNumber, formatShortTokens, orderNumber } from '../../utils/format'
+import { fetchAdminOrders } from '../../services/admin'
+import type { AdminOrderSummary } from '../../types/admin'
+import { formatDateTime, formatShortTokens, orderNumber } from '../../utils/format'
 import { sulfurVerdict } from '../../utils/sulfur'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { CopperPanel } from '../../components/ui/CopperPanel'
@@ -15,6 +15,7 @@ import { DataTable, type Column } from '../../components/ui/DataTable'
 import { Badge } from '../../components/ui/Badge'
 import { statusInfo } from '../../components/admin/orderStatus'
 import '../../assets/css/admin.css'
+import { Percent } from '../../components/ui/Percent'
 
 const RECENT_COLUMNS: readonly Column<AdminOrderSummary>[] = [
   { key: 'numero', header: 'N°', render: (row) => orderNumber(row.id, row.date_commande) },
@@ -31,26 +32,10 @@ const RECENT_COLUMNS: readonly Column<AdminOrderSummary>[] = [
   { key: 'date', header: 'Date', render: (row) => formatDateTime(row.date_commande) },
 ]
 
-function SalesChart({ days }: { days: AdminStats['ventes_7_jours'] }) {
-  const max = Math.max(1, ...days.map((day) => day.total))
-  return (
-    <ol className="sales-chart" aria-label="Ventes des 7 derniers cycles, en jetons">
-      {days.map((day, index) => (
-        <li key={day.jour} className={`sales-chart__bar${index === days.length - 1 ? ' sales-chart__bar--today' : ''}`}>
-          <span className="sales-chart__value">{formatNumber(day.total)}</span>
-          <span className="sales-chart__fill" style={{ height: `${(day.total / max) * 100}%` }} aria-hidden="true" />
-          <span className="sales-chart__label">{day.jour}</span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
 export function AdminOverview() {
   const { user } = useAuth()
   const { level } = useSulfur()
   const canReadOrders = hasPermission(user?.role, 'orders:readAll')
-  const stats = useAsync((signal) => fetchAdminStats(signal), 'admin-stats')
   const recent = useAsync(
     (signal) => (canReadOrders ? fetchAdminOrders(undefined, 1, signal) : Promise.resolve(null)),
     `admin-recent-${canReadOrders}`,
@@ -60,54 +45,42 @@ export function AdminOverview() {
     <section aria-labelledby="admin-overview-title">
       <PageHeader kicker="Dashboard d’administration" title="Vue d’ensemble" titleId="admin-overview-title" />
 
-      <AsyncContent data={stats.data} loading={stats.loading} error={stats.error} onRetry={stats.reload}>
-        {(data) => (
-          <>
-            <div className="kpi-grid">
-              <KpiTile label="Ventes du jour" value={formatShortTokens(data.ventes_jour)} />
-              <KpiTile label="Commandes" value={formatNumber(data.commandes)} />
-              <KpiTile label="Citoyens actifs" value={formatNumber(data.citoyens_actifs)} />
-              <KpiTile
-                label="Soufre"
-                value={level === null ? '— %' : `${Math.round(level)} %`}
-                hint={level === null ? 'Relevé indisponible' : sulfurVerdict(level)}
-              />
-            </div>
-            <div className="admin-grid">
-              <CopperPanel title="Ventes — 7 derniers cycles">
-                <SalesChart days={data.ventes_7_jours} />
-              </CopperPanel>
-              <CopperPanel title="À traiter">
-                <ul className="todo-list">
-                  <li>
-                    <Link to="/admin/commandes" className="todo-list__link">
-                      <span className="todo-list__dot todo-list__dot--warn" aria-hidden="true" />
-                      {data.commandes_en_preparation} commande{data.commandes_en_preparation > 1 ? 's' : ''} en préparation
-                      <span aria-hidden="true">›</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/admin/produits" className="todo-list__link">
-                      <span className="todo-list__dot todo-list__dot--danger" aria-hidden="true" />
-                      {data.produits_en_rupture} produit{data.produits_en_rupture > 1 ? 's' : ''} en rupture de stock
-                      <span aria-hidden="true">›</span>
-                    </Link>
-                  </li>
-                  {hasPermission(user?.role, 'chat:access') && (
-                    <li>
-                      <Link to="/admin/telegraphe" className="todo-list__link">
-                        <span className="todo-list__dot todo-list__dot--warn" aria-hidden="true" />
-                        Consulter le télégraphe
-                        <span aria-hidden="true">›</span>
-                      </Link>
-                    </li>
-                  )}
-                </ul>
-              </CopperPanel>
-            </div>
-          </>
-        )}
-      </AsyncContent>
+      <div className="kpi-grid">
+        <KpiTile
+          label="Soufre"
+          value={<Percent>{level === null ? '— %' : `${Math.round(level)} %`}</Percent>}
+          hint={level === null ? 'Relevé indisponible' : sulfurVerdict(level)}
+        />
+      </div>
+      <div className="admin-grid">
+        <CopperPanel title="À traiter">
+          <ul className="todo-list">
+            <li>
+              <Link to="/admin/commandes" className="todo-list__link">
+                <span className="todo-list__dot todo-list__dot--warn" aria-hidden="true" />
+                Commandes en préparation
+                <span aria-hidden="true">›</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/admin/produits" className="todo-list__link">
+                <span className="todo-list__dot todo-list__dot--danger" aria-hidden="true" />
+                Produits en rupture de stock
+                <span aria-hidden="true">›</span>
+              </Link>
+            </li>
+            {hasPermission(user?.role, 'chat:access') && (
+              <li>
+                <Link to="/admin/telegraphe" className="todo-list__link">
+                  <span className="todo-list__dot todo-list__dot--warn" aria-hidden="true" />
+                  Consulter le télégraphe
+                  <span aria-hidden="true">›</span>
+                </Link>
+              </li>
+            )}
+          </ul>
+        </CopperPanel>
+      </div>
 
       {canReadOrders && (
         <CopperPanel title="Dernières commandes" className="admin-block">

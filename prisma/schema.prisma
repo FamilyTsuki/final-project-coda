@@ -41,6 +41,8 @@ model boutique__commandes {
   comptes__users                 comptes__users                   @relation(fields: [user_id], references: [id], map: "fk_commandes_user")
   boutique__lignes_commande      boutique__lignes_commande[]
   boutique__historique_commandes boutique__historique_commandes[]
+  stripePaymentIntentId          String?                          @unique
+
 
   @@index([code_promo_id], map: "fk_commandes_code_promo")
   @@index([user_id], map: "fk_commandes_user")
@@ -106,6 +108,7 @@ model boutique__produits {
   prix                      Int                         @db.UnsignedInt
   stock                     Int                         @default(0)
   stock_veille              Int                         @default(0)
+  image                     String?                     @db.VarChar(100)
   boutique__historique_prix boutique__historique_prix[]
   boutique__lignes_commande boutique__lignes_commande[]
   boutique__like            boutique__like[]
@@ -169,6 +172,7 @@ model colonie__notes_quart {
   jour           DateTime       @db.Date
   quart          String         @db.VarChar(100)
   contenu        String         @db.Text
+  date_modification DateTime    @default(now()) @updatedAt @db.Timestamp(0)
   comptes__users comptes__users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_notes_user")
 
   @@unique([user_id, jour, quart], map: "uq_notes_user_jour_quart")

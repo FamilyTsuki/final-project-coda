@@ -1,66 +1,69 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAsync } from '../../hooks/useAsync'
-import { createProduct, deleteProduct, fetchCatalog, fetchCategories, updateProduct } from '../../services/catalog'
-import type { CatalogProduct, Category, ProductInput } from '../../types/shop'
+import {
+  createProduct,
+  deleteProduct,
+  fetchCatalog,
+  updateProduct,
+  uploadProductImage,
+} from '../../services/catalog'
+import type { CatalogProduct, ProductInput } from '../../types/shop'
 import { formatShortTokens } from '../../utils/format'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { CopperPanel } from '../../components/ui/CopperPanel'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { DataTable, type Column } from '../../components/ui/DataTable'
-import { SelectField, TextField } from '../../components/ui/FormFields'
+import { TextField } from '../../components/ui/FormFields'
 import { Button } from '../../components/ui/Button'
 import { PriceTrend } from '../../components/ui/PriceTrend'
 import { StatusMessage } from '../../components/ui/StatusMessage'
 import { ProductEditor } from '../../components/admin/ProductEditor'
 import '../../assets/css/admin.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
+import { TextWithPercents } from '../../components/ui/Percent'
 
-const LOW_STOCK = 10
-
-type CatalogData = {
-  products: CatalogProduct[]
-  categories: Category[]
-}
 
 type EditorState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; product: CatalogProduct }
 
+function categoryLabel(id: number | null): string {
+  if (id === null) {
+    return '—'
+  }
+  return `#${id}`
+}
+
 function StockCell({ stock }: { stock: number }) {
-  if (stock <= 0) return <span className="stock stock--out">Rupture</span>
-  if (stock < LOW_STOCK) return <span className="stock stock--low">{stock}</span>
+  if (stock <= 0) {
+    return <span>Rupture</span>
+  }
   return <span>{stock}</span>
 }
 
 export function AdminProducts() {
-  const catalog = useAsync<CatalogData>(async (signal) => {
-    const [products, categories] = await Promise.all([fetchCatalog(signal), fetchCategories(signal)])
-    return { products, categories }
-  }, 'admin-products')
+  const catalog = useAsync((signal) => fetchCatalog(signal), 'admin-products')
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('all')
   const [editor, setEditor] = useState<EditorState>({ mode: 'closed' })
   const [feedback, setFeedback] = useState<string | null>(null)
   const { setData } = catalog
 
-  const categories = catalog.data?.categories ?? []
-  const categoryName = (id: number | null) => categories.find((entry) => entry.id === id)?.nom ?? (id === null ? '—' : `#${id}`)
-
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('fr')
-    return (catalog.data?.products ?? []).filter(
-      (product) =>
-        (category === 'all' || String(product.id_categorie) === category) &&
-        (query === '' || product.nom.toLocaleLowerCase('fr').includes(query)),
+    return (catalog.data ?? []).filter(
+      (product) => query === '' || product.nom.toLocaleLowerCase('fr').includes(query),
     )
-  }, [catalog.data, search, category])
+  }, [catalog.data, search])
 
   const closeEditor = useCallback(() => setEditor({ mode: 'closed' }), [])
 
   const replaceProducts = (updater: (products: CatalogProduct[]) => CatalogProduct[]) =>
-    setData((previous) => previous && { ...previous, products: updater(previous.products) })
+    setData((previous) => previous && updater(previous))
 
-  const handleSave = async (input: ProductInput) => {
+  const handleSave = async (input: ProductInput, image: Blob | null) => {
     if (editor.mode === 'edit') {
       const saved = await updateProduct(editor.product.id, input)
+      if (image) {
+        await uploadProductImage(saved.id, image)
+      }
       replaceProducts((products) => products.map((entry) => (entry.id === saved.id ? { ...entry, ...saved } : entry)))
       setFeedback(`« ${saved.nom} » a été mis à jour.`)
       sendLogBeacon('audit', {
@@ -71,6 +74,9 @@ export function AdminProducts() {
       })
     } else {
       const saved = await createProduct(input)
+      if (image) {
+        await uploadProductImage(saved.id, image)
+      }
       replaceProducts((products) => [...products, saved])
       setFeedback(`« ${saved.nom} » a rejoint le catalogue.`)
       sendLogBeacon('audit', {
@@ -97,8 +103,8 @@ export function AdminProducts() {
   }
 
   const columns: readonly Column<CatalogProduct>[] = [
-    { key: 'nom', header: 'Produit', render: (row) => row.nom },
-    { key: 'categorie', header: 'Cat.', render: (row) => categoryName(row.id_categorie) },
+    { key: 'nom', header: 'Produit', render: (row) => <TextWithPercents text={row.nom} /> },
+    { key: 'categorie', header: 'Cat.', render: (row) => categoryLabel(row.id_categorie) },
     {
       key: 'prix',
       header: 'Prix',
@@ -122,11 +128,6 @@ export function AdminProducts() {
     },
   ]
 
-  const categoryOptions = [
-    { value: 'all', label: 'Toutes catégories' },
-    ...categories.map((entry) => ({ value: String(entry.id), label: entry.nom })),
-  ]
-
   return (
     <section aria-labelledby="admin-products-title">
       <PageHeader kicker="Gestion du catalogue · éditeur" title="Produits" titleId="admin-products-title">
@@ -142,14 +143,6 @@ export function AdminProducts() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            {categories.length > 0 && (
-              <SelectField
-                label="Catégorie"
-                options={categoryOptions}
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-              />
-            )}
           </div>
           {feedback && <StatusMessage tone="success">{feedback}</StatusMessage>}
           <AsyncContent data={catalog.data} loading={catalog.loading} error={catalog.error} onRetry={catalog.reload}>
@@ -169,7 +162,6 @@ export function AdminProducts() {
           <ProductEditor
             key={editor.mode === 'edit' ? editor.product.id : 'new'}
             product={editor.mode === 'edit' ? editor.product : null}
-            categories={categories}
             onSave={handleSave}
             onDelete={handleDelete}
             onClose={closeEditor}

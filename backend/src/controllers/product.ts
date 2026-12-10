@@ -8,6 +8,8 @@ import {
   LOG_ENTITIES,
 } from "../lib/logger.js";
 import { calculateStockPriceVariation } from "./pricevariation.js";
+import { removeProductImage } from "./productImage.js";
+import { fluctuateOnView } from "../services/priceFluctuation.js";
 
 interface ProductBody {
   nom: string;
@@ -44,14 +46,25 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     const priceDifference = latestPriceChange
       ? latestPriceChange.nouveau_prix - latestPriceChange.ancien_prix
       : 0;
-    const priceTrend =
-      Math.abs(priceDifference) < 100 ? "stable" : priceDifference > 0 ? "up" : "down";
+    let priceTrend = "stable";
+    let priceChangePercent = 0;
+    if (latestPriceChange && latestPriceChange.ancien_prix > 0) {
+      const changeRate = priceDifference / latestPriceChange.ancien_prix;
+      priceChangePercent = Math.round(changeRate * 1000) / 10;
+      if (changeRate > 0.005) {
+        priceTrend = "up";
+      }
+      if (changeRate < -0.005) {
+        priceTrend = "down";
+      }
+    }
 
     return {
       ...product,
       likesCount: _count.boutique__like,
       likedByMe: Array.isArray(boutique__like) && boutique__like.length > 0,
       priceTrend,
+      priceChangePercent,
     };
   });
   res.json(formatted);
@@ -176,6 +189,7 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
   }
 
   await prisma.boutique__produits.delete({ where: { id } });
+  await removeProductImage(id);
 
   await logAdminAction(req, {
     action: ADMIN_ACTIONS.SUPPRESSION,
@@ -249,6 +263,22 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
   });
 };
 
+// POST /api/products/:productID/view
+export const viewProduct = async (req: Request, res: Response): Promise<void> => {
+  const id = parseId(req.params.productID);
+  if (!id) {
+    res.status(400).json({ message: "ID invalide" });
+    return;
+  }
+
+  const price = await fluctuateOnView(id);
+  if (price === null) {
+    res.status(404).json({ message: "Produit introuvable" });
+    return;
+  }
+  res.json({ prix: price });
+};
+
 // GET /api/products/:productID/price-history
 export const getProductPriceHistory = async (req: Request, res: Response): Promise<void> => {
   const id = parseId(req.params.productID);
@@ -260,6 +290,8 @@ export const getProductPriceHistory = async (req: Request, res: Response): Promi
   const history = await prisma.boutique__historique_prix.findMany({
     where: { produit_id: id },
     orderBy: { date_changement: "desc" },
+    take: 30,
+    select: { id: true, produit_id: true, ancien_prix: true, nouveau_prix: true, date_changement: true },
   });
   res.json(history);
 };

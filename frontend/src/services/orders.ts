@@ -16,3 +16,7 @@ export function payOrder(orderId: number, input: PaymentInput): Promise<Order> {
 export function fetchInvoice(orderId: number, signal?: AbortSignal): Promise<Order> {
   return http.get<Order>(`/orders/${orderId}/invoice`, undefined, signal)
 }
+
+export function createPaymentIntent(orderId: number): Promise<{ clientSecret: string }> {
+  return http.post(`/orders/${orderId}/payment-intent`)
+}
