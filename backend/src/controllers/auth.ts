@@ -91,7 +91,7 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ error: "Identifiants incorrects." });
     }
 
-    /* === 2FA : décommenter ce bloc pour réactiver la vérification par code email ===
+    // === 2FA : commenter ce bloc pour désactiver la vérification par code email ===
     const result = await createCode(user.id);
     if (result.status === "ok") {
       const mail = await send2FACodeEmail(user.email, result.code);
@@ -105,9 +105,9 @@ export async function login(req: Request, res: Response) {
 
     pending_2FA(res, user, "login");
     return res.status(200).json({ twoFactorRequired: true });
-    === Fin du bloc 2FA === */
+    // === Fin du bloc 2FA ===
 
-    // Connexion directe tant que le bloc 2FA ci-dessus est en commentaire
+    /* === Connexion directe sans 2FA : décommenter ce bloc (et commenter le bloc 2FA ci-dessus) pour désactiver la 2FA ===
     openSession(res, user);
     await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id);
 
@@ -115,7 +115,7 @@ export async function login(req: Request, res: Response) {
       message: "Connecté",
       user: { id: user.id, pseudo: user.pseudo, email: user.email, role: user.role },
     });
-    //Enlever bloc ci dessus
+    === Fin du bloc sans 2FA === */
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Erreur interne du serveur" });
@@ -252,7 +252,7 @@ export async function register(req: Request, res: Response) {
       console.error("[register] Echec attribution kit de départ :", kitError);
     }
 
-    /* === 2FA : décommenter ce bloc pour réactiver la vérification par code email ===
+    // === 2FA : commenter ce bloc pour désactiver la vérification par code email ===
     const result = await createCode(user.id);
     if (result.status !== "ok") {
       await prisma.comptes__users.delete({ where: { id: user.id } });
@@ -275,9 +275,9 @@ export async function register(req: Request, res: Response) {
     await logAccess(req, ACCESS_ACTIONS.CODE_2FA_ENVOYE, user.id);
 
     return res.status(201).json({ message: "Compte créé", twoFactorRequired: true });
-    === Fin du bloc 2FA === */
+    // === Fin du bloc 2FA ===
 
-    // Connexion automatique directe tant que le bloc 2FA ci-dessus est en commentaire
+    /* === Connexion automatique directe sans 2FA : décommenter ce bloc (et commenter le bloc 2FA ci-dessus) pour désactiver la 2FA ===
     openSession(res, user);
 
     await logAccess(req, ACCESS_ACTIONS.INSCRIPTION, user.id, {
@@ -292,7 +292,7 @@ export async function register(req: Request, res: Response) {
     });
 
     return res.status(201).json({ message: "Compte créé", user });
-    //Enlever bloc ci dessus
+    === Fin du bloc sans 2FA === */
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       await logAccess(req, ACCESS_ACTIONS.ECHEC_INSCRIPTION, null, {
