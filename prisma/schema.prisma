@@ -106,6 +106,7 @@ model boutique__produits {
   nom                       String                      @db.VarChar(100)
   description               String?                     @db.Text
   prix                      Int                         @db.UnsignedInt
+  prix_initial              Int                         @default(0) @db.UnsignedInt
   stock                     Int                         @default(0)
   stock_veille              Int                         @default(0)
   image                     String?                     @db.VarChar(100)

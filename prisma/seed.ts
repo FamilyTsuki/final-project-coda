@@ -247,6 +247,7 @@ async function main() {
       nom: item.nom,
       description: item.description ?? null,
       prix: item.prix,
+      prix_initial: item.prix,
       stock: item.stock,
       stock_veille: item.stock,
       id_categorie: categoryIds.get(item.categorie) ?? null,
