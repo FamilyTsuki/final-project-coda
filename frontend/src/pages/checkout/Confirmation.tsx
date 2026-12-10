@@ -107,6 +107,26 @@ export function Confirmation() {
             return <Navigate to={`/commande/${data.id}/paiement`} replace />
           }
 
+          if (data.statut === 'annulee') {
+            return (
+              <CopperPanel className="confirmation">
+                <h1 className="confirmation__title" id="confirmation-title">
+                  Commande n° {orderNumber(data.id, data.date_commande)} annulée
+                </h1>
+                <StatusMessage tone="error">
+                  Cette commande a été annulée. Si votre carte a été débitée, le montant vous est
+                  intégralement remboursé.
+                </StatusMessage>
+                <div className="confirmation__actions">
+                  <ButtonLink to="/panier">Retour au panier</ButtonLink>
+                  <ButtonLink to="/" variant="ghost">
+                    Retour au comptoir
+                  </ButtonLink>
+                </div>
+              </CopperPanel>
+            )
+          }
+
           const articles = countArticles(data)
           return (
             <CopperPanel className="confirmation">
