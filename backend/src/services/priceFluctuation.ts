@@ -20,7 +20,7 @@ export function applyRate(price: number, rate: number, initialPrice?: number): n
 export async function fluctuateOnView(productId: number): Promise<number | null> {
   const product = await prisma.boutique__produits.findUnique({
     where: { id: productId },
-    select: { prix: true, stock: true },
+    select: { prix: true, prix_initial: true, stock: true },
   });
   if (!product) {
     return null;
@@ -33,7 +33,11 @@ export async function fluctuateOnView(productId: number): Promise<number | null>
   }
   lastFluctuationAt.set(productId, now);
 
-  const nextPrice = applyRate(product.prix, randomRate(VIEW_MIN_RATE, VIEW_MAX_RATE));
+  const nextPrice = applyRate(
+    product.prix,
+    randomRate(VIEW_MIN_RATE, VIEW_MAX_RATE),
+    product.prix_initial,
+  );
   if (nextPrice === product.prix) {
     return product.prix;
   }
