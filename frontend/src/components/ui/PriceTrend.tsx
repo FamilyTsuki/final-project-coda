@@ -1,4 +1,5 @@
 import '../../assets/css/ui.css'
+import { Percent } from './Percent'
 
 export function PriceTrend({ value, verbose = false }: { value: number | undefined; verbose?: boolean }) {
   const trend = value ?? 0
@@ -13,8 +14,10 @@ export function PriceTrend({ value, verbose = false }: { value: number | undefin
       <span className="trend__arrow" aria-hidden="true" />
       <span className="visually-hidden">{word} de </span>
       {verbose && <span aria-hidden="true">{word} </span>}
-      {sign}
-      {Math.abs(trend)} %
+      <Percent>
+        {sign}
+        {Math.abs(trend)} %
+      </Percent>
     </span>
   )
 }

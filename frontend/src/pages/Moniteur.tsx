@@ -84,15 +84,15 @@ export function Moniteur() {
               <dl className="monitor__stats">
                 <div>
                   <dt>Minimum (1 h)</dt>
-                  <dd>{formatPercent(stats.min)}</dd>
+                  <dd className="percent">{formatPercent(stats.min)}</dd>
                 </div>
                 <div>
                   <dt>Maximum (1 h)</dt>
-                  <dd>{formatPercent(stats.max)}</dd>
+                  <dd className="percent">{formatPercent(stats.max)}</dd>
                 </div>
                 <div>
                   <dt>Moyenne</dt>
-                  <dd>{formatPercent(stats.avg)}</dd>
+                  <dd className="percent">{formatPercent(stats.avg)}</dd>
                 </div>
               </dl>
             )}

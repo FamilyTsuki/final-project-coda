@@ -103,7 +103,8 @@ CREATE TABLE IF NOT EXISTS `boutique__produits` (
   `description` text,
   `prix` int UNSIGNED NOT NULL COMMENT 'en centimes (1050 = 10,50 €)',
   `stock` int NOT NULL DEFAULT '0',
-  `stock_veille` int NOT NULL DEFAULT '0'
+  `stock_veille` int NOT NULL DEFAULT '0',
+  `image` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------

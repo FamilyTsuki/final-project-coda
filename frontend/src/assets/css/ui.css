@@ -234,9 +234,9 @@ textarea.field__control {
 
 .checkbox input {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
   accent-color: var(--brass);
 }
 
@@ -569,4 +569,10 @@ textarea.field__control {
   .btn {
     transition: none;
   }
+}
+
+.percent {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

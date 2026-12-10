@@ -108,6 +108,7 @@ model boutique__produits {
   prix                      Int                         @db.UnsignedInt
   stock                     Int                         @default(0)
   stock_veille              Int                         @default(0)
+  image                     String?                     @db.VarChar(100)
   boutique__historique_prix boutique__historique_prix[]
   boutique__lignes_commande boutique__lignes_commande[]
   boutique__like            boutique__like[]

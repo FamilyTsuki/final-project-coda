@@ -2,6 +2,8 @@ import '../assets/css/Comptoir.css'
 import likeIcon from '../assets/images/like-steampunk.png'
 import { useMemo, useState } from 'react'
 import { PlateSelect, type PlateOption } from './ui/PlateSelect'
+import { ProductDialog } from './product-dialog/ProductDialog'
+import { Percent, TextWithPercents } from './ui/Percent'
 
 export interface CatalogItem {
   id: number
@@ -9,6 +11,7 @@ export interface CatalogItem {
   description: string
   price: number
   trend: 'up' | 'down' | 'stable'
+  change: number
   likes: number
   liked?: boolean
   image?: string
@@ -18,12 +21,18 @@ interface ComptoirProps {
   items?: CatalogItem[]
   onAddToCart?: (item: CatalogItem) => void
   onLike?: (item: CatalogItem) => void
+  onPriceChange?: (itemId: number, price: number) => void
 }
 
-function trendLabel(trend: CatalogItem['trend']) {
-  if (trend === 'up') return { icon: '▲', text: 'hausse', cls: 'up' }
-  if (trend === 'down') return { icon: '▼', text: 'baisse', cls: 'down' }
-  return { icon: '■', text: 'stable', cls: 'flat' }
+function trendLabel(trend: CatalogItem['trend'], change: number) {
+  const percent = Math.abs(change).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+  if (trend === 'up') {
+    return { icon: '▲', text: `+${percent} %`, spoken: `en hausse de ${percent} %`, cls: 'up' }
+  }
+  if (trend === 'down') {
+    return { icon: '▼', text: `−${percent} %`, spoken: `en baisse de ${percent} %`, cls: 'down' }
+  }
+  return { icon: '■', text: 'stable', spoken: 'stable', cls: 'flat' }
 }
 
 type SortOption = 'default' | 'likes' | 'price-asc' | 'price-desc'
@@ -44,8 +53,9 @@ function normalize(text: string) {
     .trim()
 }
 
-export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
+export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: ComptoirProps) {
   const [sortBy, setSortBy] = useState<SortOption>('default')
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null)
   const [search, setSearch] = useState('')
 
   const sortedItems = useMemo(() => {
@@ -70,6 +80,7 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
   }, [items, sortBy, search])
 
   const hasSearch = search.trim() !== ''
+  const selectedItem = items.find((item) => item.id === selectedItemId) ?? null
   return (
     <div className="comptoir">
       {/*
@@ -125,23 +136,37 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
       {/* Une carte par produit */}
       <ul className="comptoir__grid">
         {sortedItems.map((item) => {
-          const trend = trendLabel(item.trend)
+          const trend = trendLabel(item.trend, item.change)
           return (
             <li key={item.id} className="comptoir__card">
-              {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
+              <button
+                type="button"
+                className="comptoir__card-trigger"
+                aria-haspopup="dialog"
+                aria-label={`Voir la fiche de ${item.name}, ${item.price.toLocaleString('fr-FR')} jetons, dernière variation ${trend.spoken}`}
+                onClick={() => setSelectedItemId(item.id)}
+              >
+                {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
 
-              <h3 className="comptoir__name">{item.name}</h3>
-              {item.description && <p className="comptoir__description">{item.description}</p>}
+                <span className="comptoir__name" role="heading" aria-level={3}>
+                  <TextWithPercents text={item.name} />
+                </span>
+                {item.description && (
+                  <span className="comptoir__description">
+                    <TextWithPercents text={item.description} />
+                  </span>
+                )}
 
-              <div className="comptoir__price-row">
-                <span className="comptoir__price">
-                  {item.price.toLocaleString('fr-FR')}{' '}
-                  <span className="comptoir__unit">jetons</span>
+                <span className="comptoir__price-row">
+                  <span className="comptoir__price">
+                    {item.price.toLocaleString('fr-FR')}{' '}
+                    <span className="comptoir__unit">jetons</span>
+                  </span>
+                  <span className={`comptoir__trend comptoir__trend--${trend.cls}`} title="Dernière variation de prix">
+                    <span aria-hidden="true">{trend.icon}</span> <Percent>{trend.text}</Percent>
+                  </span>
                 </span>
-                <span className={`comptoir__trend comptoir__trend--${trend.cls}`}>
-                  <span aria-hidden="true">{trend.icon}</span> {trend.text}
-                </span>
-              </div>
+              </button>
 
               <div className="comptoir__actions">
                 <button
@@ -154,7 +179,6 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
                   <span aria-hidden="true">
                     <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
                   </span>
-                  {''}
                   <span className="comptoir__like-count">{item.likes}</span>
                 </button>
                 <button
@@ -170,6 +194,14 @@ export function Comptoir({ items = [], onAddToCart, onLike }: ComptoirProps) {
           )
         })}
       </ul>
+
+      <ProductDialog
+        item={selectedItem}
+        onClose={() => setSelectedItemId(null)}
+        onPriceChange={onPriceChange}
+        onAddToCart={onAddToCart}
+        onLike={onLike}
+      />
     </div>
   )
 }

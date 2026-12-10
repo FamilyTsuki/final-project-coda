@@ -320,7 +320,7 @@ export async function logout(req: Request, res: Response) {
 export async function me(_req: Request, res: Response) {
   try {
     if (!res.locals.user) {
-      return res.status(401).json({ error: "Non connecté" });
+      return res.status(200).json({ user: null });
     }
 
     const user = await prisma.comptes__users.findUnique({
@@ -329,7 +329,7 @@ export async function me(_req: Request, res: Response) {
     });
 
     if (!user) {
-      return res.status(401).json({ error: "Non connecté" });
+      return res.status(200).json({ user: null });
     }
 
     return res.status(200).json({ user });

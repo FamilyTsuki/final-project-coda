@@ -21,6 +21,7 @@ import { StatusMessage } from '../../components/ui/StatusMessage'
 import { ProductEditor } from '../../components/admin/ProductEditor'
 import '../../assets/css/admin.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
+import { TextWithPercents } from '../../components/ui/Percent'
 
 
 type CatalogData = {
@@ -110,7 +111,7 @@ export function AdminProducts() {
   }
 
   const columns: readonly Column<CatalogProduct>[] = [
-    { key: 'nom', header: 'Produit', render: (row) => row.nom },
+    { key: 'nom', header: 'Produit', render: (row) => <TextWithPercents text={row.nom} /> },
     { key: 'categorie', header: 'Cat.', render: (row) => categoryName(row.id_categorie) },
     {
       key: 'prix',
