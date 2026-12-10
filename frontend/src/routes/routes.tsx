@@ -29,6 +29,7 @@ import {
   AdminProducts,
   AdminOrders,
   AdminDiscounts,
+  AdminEvents,
   AdminTelegraphe,
   AdminReception,
 } from './lazyPages.ts'
@@ -134,6 +135,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireAuth permission="promos:manage">
                 <AdminDiscounts />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: 'evenements',
+            element: (
+              <RequireAuth permission="calendar:manage">
+                <AdminEvents />
               </RequireAuth>
             ),
           },
