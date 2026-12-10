@@ -5,6 +5,7 @@ import { hasPermission } from "../config/permissions.js";
 import { logJournal, logOrderStatus, logSecurity, SECURITY_INCIDENTS } from "../lib/logger.js";
 import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
+import { stripe } from "../lib/stripe.js";
 
 const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
@@ -376,6 +377,50 @@ async function finalizeOrderPayment(
   throw new Error("Impossible d'attribuer un numéro de facture unique.");
 }
 
+// POST /api/orders/:orderId/payment-intent
+export const createPaymentIntent = async (req: Request, res: Response): Promise<void> => {
+  const commande = await loadAuthorizedOrder(req, res, false);
+  if (!commande) return;
+
+  if (commande.statut !== "en_attente") {
+    res.status(409).json({ error: "Cette commande n'est plus en attente de paiement." });
+    return;
+  }
+
+  if (commande.stripePaymentIntentId) {
+    const existing = await stripe.paymentIntents.retrieve(commande.stripePaymentIntentId);
+    if (existing.status !== "canceled" && existing.client_secret) {
+      res.status(200).json({ clientSecret: existing.client_secret });
+      return;
+    }
+  }
+
+  const amount = commande.total * 100;
+  if (amount < 50) {
+    res
+      .status(400)
+      .json({ error: "Le montant de la commande est trop faible pour un paiement par carte." });
+    return;
+  }
+
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount,
+    currency: "eur",
+    automatic_payment_methods: { enabled: true },
+    metadata: {
+      orderId: String(commande.id),
+      userId: String(req.user!.id),
+    },
+  });
+
+  await prisma.boutique__commandes.update({
+    where: { id: commande.id },
+    data: { stripePaymentIntentId: paymentIntent.id },
+  });
+
+  res.status(200).json({ clientSecret: paymentIntent.client_secret });
+};
+
 // POST /api/orders/:orderId/pay
 export const payOrder = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, false);
@@ -395,14 +440,6 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
 
   const userId = req.user!.id;
   const order = formatOrder(commande);
-
-  // TODO(Stripe): Toutes les informations de la commande sont prêtes dans `order` :
-  // - order.total (montant final en centimes/jetons après remise et frais de livraison)
-  // - order.sous_total, order.remise, order.frais_livraison
-  // - order.code_promo, order.pourcentage_remise
-  // - order.lignes, order.client, order.livraison
-  // Remplacer la simulation ci-dessous par la vérification Stripe (PaymentIntent / Checkout Session)
-  // avant d'appeler `finalizeOrderPayment(commande, userId, methode)`.
   void order;
 
   try {
