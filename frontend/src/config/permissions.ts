@@ -21,6 +21,9 @@ export const PERMISSIONS = {
   'users:manage': ['admin'],
   'logs:read': ['admin'],
   'reception:read': ['admin'],
+  'votes:read': ['invite', 'utilisateur', 'editeur', 'admin'],
+  'votes:cast': ['utilisateur', 'editeur', 'admin'],
+  'votes:manage': ['admin'],
 } as const satisfies Record<string, readonly Role[]>
 
 export type Permission = keyof typeof PERMISSIONS

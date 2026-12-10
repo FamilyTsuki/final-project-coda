@@ -7,3 +7,5 @@ export const AdminOrders = lazy(() => import("../pages/admin/AdminOrders.tsx").t
 export const AdminDiscounts = lazy(() => import("../pages/admin/AdminDiscounts.tsx").then((m) => ({ default: m.AdminDiscounts })));
 export const AdminTelegraphe = lazy(() => import("../pages/admin/AdminTelegraphe.tsx").then((m) => ({ default: m.AdminTelegraphe })));
 export const AdminReception = lazy(() => import("../pages/admin/AdminReception.tsx").then((m) => ({ default: m.AdminReception })));
+export const Votes = lazy(() => import("../pages/Votes.tsx").then((m) => ({ default: m.Votes })));
+export const AdminVotes = lazy(() => import("../pages/admin/AdminVotes.tsx").then((m) => ({ default: m.AdminVotes })));

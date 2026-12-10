@@ -30,6 +30,8 @@ import {
   AdminDiscounts,
   AdminTelegraphe,
   AdminReception,
+  Votes,
+  AdminVotes,
 } from './lazyPages.ts'
 
 export const router = createBrowserRouter([
@@ -90,6 +92,7 @@ export const router = createBrowserRouter([
       { path: '/journal', element: <Journal /> },
       { path: '/moniteur', element: <Moniteur /> },
       { path: '/contact', element: <Contact /> },
+      { path: '/votes', element: <Votes /> },
       { path: '/401', element: <Unauthorized /> },
       { path: '*', element: <NotFound /> },
     ],
@@ -145,6 +148,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="reception:read">
             <AdminReception />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'votes',
+        element: (
+          <RequireAuth permission="votes:manage">
+            <AdminVotes />
           </RequireAuth>
         ),
       },
