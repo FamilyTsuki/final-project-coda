@@ -7,7 +7,11 @@ import {
   ADMIN_ACTIONS,
   LOG_ENTITIES,
 } from "../lib/logger.js";
-import { calculateStockPriceVariation } from "./pricevariation.js";
+import {
+  calculateLikePriceVariation,
+  calculateStockPriceVariation,
+  canFluctuateOnLike,
+} from "./pricevariation.js";
 import { removeProductImage } from "./productImage.js";
 import { fluctuateOnView } from "../services/priceFluctuation.js";
 
@@ -96,7 +100,15 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
   }
 
   const product = await prisma.boutique__produits.create({
-    data: { nom, description, prix, stock, id_categorie },
+    data: {
+      nom,
+      description,
+      prix,
+      prix_initial: prix,
+      stock,
+      stock_veille: stock,
+      id_categorie,
+    },
   });
 
   await logAdminAction(req, {
@@ -122,18 +134,34 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
     const before = await tx.boutique__produits.findUnique({ where: { id } });
     if (!before) return null;
 
+    const body = (req.body ?? {}) as Partial<ProductBody>;
+    const priceEditedByAdmin = body.prix !== undefined && body.prix !== before.prix;
+
     let product = await tx.boutique__produits.update({
       where: { id },
-      data: req.body,
+      data: {
+        ...body,
+        ...(priceEditedByAdmin ? { prix_initial: body.prix } : {}),
+      },
     });
 
-    if (product.stock !== before.stock) {
+    if (product.stock !== before.stock && !priceEditedByAdmin) {
       product = await tx.boutique__produits.update({
         where: { id },
         data: {
-          prix: calculateStockPriceVariation(product.prix, before.stock, product.stock),
+          prix: calculateStockPriceVariation(
+            product.prix,
+            before.stock,
+            product.stock,
+            product.prix_initial,
+          ),
           stock_veille: product.stock,
         },
+      });
+    } else if (product.stock !== before.stock) {
+      product = await tx.boutique__produits.update({
+        where: { id },
+        data: { stock_veille: product.stock },
       });
     }
 
@@ -248,6 +276,27 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
     where: { produit_id: produitId },
   });
 
+  // Variation de prix liée à la popularité (like = +2 %, unlike = -2 %, borné au prix initial)
+  let currentPrice = product.prix;
+  if (canFluctuateOnLike(userId, produitId)) {
+    const nextPrice = calculateLikePriceVariation(product.prix, liked, product.prix_initial);
+    if (nextPrice !== product.prix) {
+      await prisma.boutique__produits.update({
+        where: { id: produitId },
+        data: { prix: nextPrice },
+      });
+      await logPriceChange({
+        produitId,
+        ancienPrix: product.prix,
+        nouveauPrix: nextPrice,
+        ancienStock: product.stock,
+        nouveauStock: product.stock,
+        userId,
+      });
+      currentPrice = nextPrice;
+    }
+  }
+
   if (liked && [5, 10, 20].includes(likesCount)) {
     await logJournal(
       `Pression populaire : « ${product.nom} » atteint ${likesCount} votes au Comptoir !`,
@@ -260,6 +309,7 @@ export const toggleLikeProduct = async (req: Request, res: Response): Promise<vo
     produit_id: produitId,
     liked,
     likesCount,
+    prix: currentPrice,
   });
 };
 
