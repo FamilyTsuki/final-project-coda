@@ -41,6 +41,8 @@ model boutique__commandes {
   comptes__users                 comptes__users                   @relation(fields: [user_id], references: [id], map: "fk_commandes_user")
   boutique__lignes_commande      boutique__lignes_commande[]
   boutique__historique_commandes boutique__historique_commandes[]
+  stripePaymentIntentId          String?                          @unique
+
 
   @@index([code_promo_id], map: "fk_commandes_code_promo")
   @@index([user_id], map: "fk_commandes_user")
