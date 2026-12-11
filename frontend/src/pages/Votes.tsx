@@ -6,6 +6,7 @@ import { errorMessage } from '../services/http'
 import { fetchVotes, voter } from '../services/votes'
 import { formatDateTime } from '../utils/format'
 import type { VoteSujet } from '../types/votes'
+import '../assets/css/Votes.css'
 // ⚠️ À vérifier : chemins des composants UI (voir components/ui/)
 import { PageHeader } from '../components/ui/PageHeader'
 import { CopperPanel } from '../components/ui/CopperPanel'
@@ -49,26 +50,29 @@ function SujetCard({ sujet, onVoted }: SujetCardProps) {
 
   return (
     <CopperPanel title={sujet.titre}>
-      <p>
+      <p className="votes__meta">
         {sujet.ouvert ? <Badge tone="ok">Ouvert</Badge> : <Badge tone="muted">Clos</Badge>}
         {sujet.date_cloture && <> Clôture : {formatDateTime(sujet.date_cloture)}</>}
       </p>
-      {sujet.description && <p>{sujet.description}</p>}
+      {sujet.description && <p className="votes__description">{sujet.description}</p>}
 
       {afficherFormulaire ? (
-        <form onSubmit={handleSubmit}>
-          <fieldset>
-            <legend>{sujet.titre}</legend>
+        <form className="votes__form" onSubmit={handleSubmit}>
+          <fieldset className="votes__fieldset">
+            <legend className="votes__sr">{sujet.titre}</legend>
             {sujet.options.map((option) => (
-              <label key={option.id}>
+              <label
+                key={option.id}
+                className={`votes__option${choix === option.id ? ' votes__option--on' : ''}`}
+              >
                 <input
                   type="radio"
                   name={`vote-${sujet.id}`}
                   value={option.id}
                   checked={choix === option.id}
                   onChange={() => setChoix(option.id)}
-                />{' '}
-                {option.libelle}
+                />
+                <span>{option.libelle}</span>
               </label>
             ))}
           </fieldset>
@@ -78,23 +82,31 @@ function SujetCard({ sujet, onVoted }: SujetCardProps) {
         </form>
       ) : (
         <>
-          <ul>
+          <ul className="votes__results">
             {sujet.options.map((option) => {
               const labelId = `vote-${sujet.id}-option-${option.id}`
               const estMonChoix = sujet.monVote === option.id
               return (
-                <li key={option.id}>
-                  <span id={labelId}>{option.libelle}</span>{' '}
-                  <meter aria-labelledby={labelId} min={0} max={100} value={option.pourcentage} />{' '}
-                  <span>
-                    {option.pourcentage} % ({option.votes} voix)
-                  </span>{' '}
+                <li key={option.id} className={`votes__result${estMonChoix ? ' votes__result--mine' : ''}`}>
+                  <span id={labelId} className="votes__result-label">
+                    {option.libelle}
+                  </span>
                   {estMonChoix && <Badge tone="brass">Votre choix</Badge>}
+                  <meter
+                    className="votes__meter"
+                    aria-labelledby={labelId}
+                    min={0}
+                    max={100}
+                    value={option.pourcentage}
+                  />
+                  <span className="votes__result-score">
+                    {option.pourcentage} % ({option.votes} voix)
+                  </span>
                 </li>
               )
             })}
           </ul>
-          <p>
+          <p className="votes__total">
             {sujet.totalVotes} {sujet.totalVotes > 1 ? 'votes' : 'vote'} au total
           </p>
         </>
@@ -116,6 +128,7 @@ export function Votes() {
 
   return (
     <>
+      <div className="votes">
       <PageHeader kicker="Conseil de la colonie" title="Votes" />
       <AsyncContent
         data={votes.data}
@@ -126,7 +139,7 @@ export function Votes() {
         empty="Aucun sujet soumis au vote pour le moment."
       >
         {(liste) => (
-          <ul>
+          <ul className="votes__list">
             {liste.map((sujet) => (
               <li key={sujet.id}>
                 <SujetCard sujet={sujet} onVoted={remplacerSujet} />
@@ -135,6 +148,7 @@ export function Votes() {
           </ul>
         )}
       </AsyncContent>
+      </div>
     </>
   )
 }
