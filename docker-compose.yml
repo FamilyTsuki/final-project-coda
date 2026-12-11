@@ -35,6 +35,7 @@ services:
       PORT: 5000
       DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/final-project?allowPublicKeyRetrieval=true
       JWT_SECRET: ${JWT_SECRET}
+      DEMO_SKIP_2FA: ${DEMO_SKIP_2FA:-false}
     volumes:
       - product-images:/app/backend/uploads/products
 
