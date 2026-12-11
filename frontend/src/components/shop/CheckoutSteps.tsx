@@ -23,9 +23,8 @@ function stepState(step: number, current: number): StepState {
 function StepContent({ step, label }: { step: number; label: string }) {
   return (
     <>
-      <span className="checkout-steps__number" aria-hidden="true">
-        {step}
-      </span>
+      <span className="checkout-steps__number">{step}</span>
+      <span className="visually-hidden"> : </span>
       <span className="checkout-steps__label">{label}</span>
     </>
   )
@@ -35,7 +34,10 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
   const orderPaid = current === 4
 
   return (
-    <ol className="checkout-steps" aria-label={`Étape ${current} sur ${STEPS.length} du tunnel d’achat`}>
+    <ol
+      className="checkout-steps"
+      aria-label={`Étape ${current} sur ${STEPS.length} du tunnel d’achat`}
+    >
       {STEPS.map((entry, index) => {
         const step = index + 1
         const state = stepState(step, current)
@@ -46,9 +48,14 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
         const canGoBack = state === 'done' && entry.to !== null && !orderPaid
 
         return (
-          <li key={entry.label} className={`checkout-steps__item checkout-steps__item--${state}`} aria-current={ariaCurrent}>
+          <li
+            key={entry.label}
+            className={`checkout-steps__item checkout-steps__item--${state}`}
+            aria-current={ariaCurrent}
+          >
             {canGoBack ? (
-              <Link to={entry.to} className="checkout-steps__link" aria-label={`Revenir à l’étape ${step} : ${entry.label}`}>
+              <Link to={entry.to} className="checkout-steps__link">
+                <span className="visually-hidden">Revenir à l’étape </span>
                 <StepContent step={step} label={entry.label} />
               </Link>
             ) : (
