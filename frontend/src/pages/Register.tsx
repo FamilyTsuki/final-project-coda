@@ -114,28 +114,34 @@ export function Register() {
             />
           </div>
 
-          <label className="register__consent" htmlFor="register-consent">
+          <div className="register__consent">
             <input
               id="register-consent"
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
+              aria-describedby="register-consent-details"
               required
             />
-            <span>
-              J&apos;accepte la charte de la colonie et l&apos;utilisation de mon pseudo et de mon
-              email pour gérer mon compte (voir les{' '}
-              <Link
-                to="/mentions-legales#donnees"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="login__link"
-              >
-                mentions légales (nouvel onglet)
-              </Link>
-              ).
-            </span>
-          </label>
+            <div>
+              <label htmlFor="register-consent">
+                J&apos;accepte la charte de la colonie et l&apos;utilisation de mon pseudo et de mon
+                email pour gérer mon compte.
+              </label>
+              <p id="register-consent-details" className="register__consent-details">
+                Détails dans les{' '}
+                <Link
+                  to="/mentions-legales#donnees"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="login__link"
+                >
+                  mentions légales (nouvel onglet)
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
 
           <button type="submit" className="login__submit" disabled={loading}>
             {loading ? 'Envoi du code…' : "S'inscrire"}
