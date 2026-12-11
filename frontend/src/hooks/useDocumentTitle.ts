@@ -17,6 +17,7 @@ const EXACT_TITLES: Record<string, string> = {
   '/inventaire': 'Coffre du citoyen',
   '/moniteur': 'Moniteur de toxicité',
   '/contact': 'Bureau de poste',
+  '/votes': 'Votes du conseil de la colonie',
   '/401': 'Accès refusé',
   '/admin': 'Administration',
   '/admin/utilisateurs': 'Utilisateurs · Administration',
@@ -25,6 +26,7 @@ const EXACT_TITLES: Record<string, string> = {
   '/admin/remises': 'Remises · Administration',
   '/admin/telegraphe': 'Télégraphe · Administration',
   '/admin/reception': 'Boîte de réception · Administration',
+  '/admin/votes': 'Votes · Administration',
 }
 
 const PATTERN_TITLES: [RegExp, string][] = [
