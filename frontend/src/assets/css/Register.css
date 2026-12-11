@@ -73,7 +73,14 @@
   font-size: 0.8rem;
   line-height: 1.5;
   color: #d9c4a0;
+}
+
+.register__consent label {
   cursor: pointer;
+}
+
+.register__consent-details {
+  margin: 0.3rem 0 0;
 }
 
 .register__consent input {
