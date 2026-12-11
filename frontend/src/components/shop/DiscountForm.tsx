@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { announce } from '../../utils/announce'
 import { Link, useFetcher } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../hooks/useCart'
@@ -14,6 +15,21 @@ export function DiscountForm() {
   const [code, setCode] = useState(discount?.code ?? '')
   const pending = fetcher.state !== 'idle'
   const error = fetcher.data?.error ?? null
+  const appliedCode = discount?.code
+  const appliedPercent = discount?.pourcentage
+
+  const previousCodeRef = useRef(appliedCode)
+
+  useEffect(() => {
+    if (appliedCode === previousCodeRef.current) {
+      return
+    }
+    previousCodeRef.current = appliedCode
+    if (!appliedCode) {
+      return
+    }
+    announce(`Code ${appliedCode} appliqué : ${appliedPercent} % sur le total`)
+  }, [appliedCode, appliedPercent])
 
   if (!user) {
     return (
@@ -53,7 +69,7 @@ export function DiscountForm() {
         </p>
       )}
       {discount && !error && (
-        <p className="discount-form__applied" id="discount-applied" role="status">
+        <p className="discount-form__applied" id="discount-applied">
           {discount.code} — <Percent>{discount.pourcentage} %</Percent> sur le total{' '}
           <button
             type="button"

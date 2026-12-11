@@ -28,12 +28,12 @@ interface ComptoirProps {
 function trendLabel(trend: CatalogItem['trend'], change: number) {
   const percent = Math.abs(change).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
   if (trend === 'up') {
-    return { icon: '▲', text: `+${percent} %`, spoken: `en hausse de ${percent} %`, cls: 'up' }
+    return { icon: '▲', text: `+${percent} %`, cls: 'up' }
   }
   if (trend === 'down') {
-    return { icon: '▼', text: `−${percent} %`, spoken: `en baisse de ${percent} %`, cls: 'down' }
+    return { icon: '▼', text: `−${percent} %`, cls: 'down' }
   }
-  return { icon: '■', text: 'stable', spoken: 'stable', cls: 'flat' }
+  return { icon: '■', text: 'stable', cls: 'flat' }
 }
 
 const LOW_STOCK_THRESHOLD = 5
@@ -59,11 +59,7 @@ const SORT_OPTIONS: PlateOption[] = [
 
 // Minuscules + sans accents : "Gravé" et "grave" deviennent identiques
 function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim()
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 }
 
 export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: ComptoirProps) {
@@ -152,36 +148,53 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
           const trend = trendLabel(item.trend, item.change)
           const stock = stockInfo(item.stock)
           const soldOut = item.stock <= 0
+          let descriptionId: string | undefined
+          if (item.description) {
+            descriptionId = `comptoir-description-${item.id}`
+          }
+          let cartLabel = `Ajouter ${item.name} au panier`
+          let cartText = '+ Panier'
+          if (soldOut) {
+            cartLabel = `${item.name} : épuisé`
+            cartText = 'Épuisé'
+          }
           return (
             <li key={item.id} className="comptoir__card">
               <button
                 type="button"
                 className="comptoir__card-trigger"
                 aria-haspopup="dialog"
-                aria-label={`Voir la fiche de ${item.name}, ${item.price.toLocaleString('fr-FR')} jetons, dernière variation ${trend.spoken}, ${stock.text}`}
+                aria-describedby={descriptionId}
                 onClick={() => setSelectedItemId(item.id)}
               >
-                {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
+                {item.image && (
+                  <img className="comptoir__image" src={item.image} alt="" loading="lazy" />
+                )}
 
-                <span className="comptoir__name" role="heading" aria-level={3}>
+                <span className="comptoir__name">
                   <TextWithPercents text={item.name} />
                 </span>
                 {item.description && (
-                  <span className="comptoir__description">
+                  <span id={descriptionId} className="comptoir__description" aria-hidden="true">
                     <TextWithPercents text={item.description} />
                   </span>
                 )}
 
                 <span className="comptoir__price-row">
+                  <span className="visually-hidden">, </span>
                   <span className="comptoir__price">
                     {item.price.toLocaleString('fr-FR')}{' '}
                     <span className="comptoir__unit">jetons</span>
                   </span>
-                  <span className={`comptoir__trend comptoir__trend--${trend.cls}`} title="Dernière variation de prix">
+                  <span className={`comptoir__trend comptoir__trend--${trend.cls}`}>
+                    <span className="visually-hidden">, dernière variation de prix </span>
                     <span aria-hidden="true">{trend.icon}</span> <Percent>{trend.text}</Percent>
                   </span>
                 </span>
-                <span className={`comptoir__stock comptoir__stock--${stock.cls}`}>{stock.text}</span>
+                <span className="visually-hidden">, </span>
+                <span className={`comptoir__stock comptoir__stock--${stock.cls}`}>
+                  {stock.text}
+                </span>
               </button>
 
               <div className="comptoir__actions">
@@ -190,21 +203,20 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
                   className={`comptoir__like ${item.liked ? 'comptoir__like--on' : ''}`}
                   onClick={() => onLike?.(item)}
                   aria-pressed={Boolean(item.liked)}
-                  aria-label={`${item.liked ? 'Retirer votre like de' : 'Liker'} ${item.name} (${item.likes} likes)`}
                 >
-                  <span aria-hidden="true">
-                    <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
-                  </span>
+                  <img src={likeIcon} alt="" className="comptoir__like-icon" />
+                  <span className="visually-hidden">Liker {item.name}, </span>
                   <span className="comptoir__like-count">{item.likes}</span>
+                  <span className="visually-hidden"> likes</span>
                 </button>
                 <button
                   type="button"
                   className="comptoir__cart"
                   onClick={() => onAddToCart?.(item)}
                   disabled={soldOut}
-                  aria-label={`Ajouter ${item.name} au panier`}
+                  aria-label={cartLabel}
                 >
-                  {soldOut ? 'Épuisé' : '+ Panier'}
+                  {cartText}
                 </button>
               </div>
             </li>

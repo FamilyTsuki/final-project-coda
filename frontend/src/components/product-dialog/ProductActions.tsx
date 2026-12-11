@@ -10,20 +10,18 @@ interface ProductActionsProps {
 
 function getStockDisplay(stock: number) {
   if (stock <= 0) {
-    return { cls: 'out', label: 'Rupture de stock', ariaLabel: 'Rupture de stock' }
+    return { cls: 'out', label: 'Rupture de stock', hiddenPrefix: '' }
   }
   const formatted = `${formatNumber(stock)} en stock`
   if (stock <= 5) {
-    return { cls: 'low', label: formatted, ariaLabel: `Stock faible : ${formatted}` }
+    return { cls: 'low', label: formatted, hiddenPrefix: 'Stock faible : ' }
   }
-  return { cls: 'ok', label: formatted, ariaLabel: formatted }
+  return { cls: 'ok', label: formatted, hiddenPrefix: '' }
 }
 
 export function ProductActions({ item, onAddToCart, onLike }: ProductActionsProps) {
-  let likeLabel = `Liker ${item.name} (${item.likes} likes)`
   let likeClass = 'comptoir__like'
   if (item.liked) {
-    likeLabel = `Retirer votre like de ${item.name} (${item.likes} likes)`
     likeClass = 'comptoir__like comptoir__like--on'
   }
   const stockInfo = getStockDisplay(item.stock)
@@ -35,16 +33,17 @@ export function ProductActions({ item, onAddToCart, onLike }: ProductActionsProp
         className={likeClass}
         onClick={() => onLike?.(item)}
         aria-pressed={Boolean(item.liked)}
-        aria-label={likeLabel}
       >
-        <img src={likeIcon} alt="" aria-hidden="true" className="comptoir__like-icon" />
+        <img src={likeIcon} alt="" className="comptoir__like-icon" />
+        <span className="visually-hidden">Liker {item.name}, </span>
         <span className="comptoir__like-count">{item.likes}</span>
+        <span className="visually-hidden"> likes</span>
       </button>
-      <span
-        className={`product-dialog__stock product-dialog__stock--${stockInfo.cls}`}
-        aria-label={stockInfo.ariaLabel}
-      >
+      <span className={`product-dialog__stock product-dialog__stock--${stockInfo.cls}`}>
         <span className="product-dialog__stock-dot" aria-hidden="true" />
+        {stockInfo.hiddenPrefix && (
+          <span className="visually-hidden">{stockInfo.hiddenPrefix}</span>
+        )}
         <span>{stockInfo.label}</span>
       </span>
       <button
