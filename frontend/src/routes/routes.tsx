@@ -11,6 +11,7 @@ import { Login } from '../pages/Login.tsx'
 import { Register } from '../pages/Register.tsx'
 import { Verify2FA } from '../pages/Verify2FA.tsx'
 import { Profil } from '../pages/Profil.tsx'
+import { Inventaire } from '../pages/Inventaire.tsx'
 import { MentionsLegales } from '../pages/MentionsLegales.tsx'
 import { Panier } from '../pages/Panier.tsx'
 import { Livraison } from '../pages/checkout/Livraison.tsx'
@@ -50,6 +51,14 @@ export const router = createBrowserRouter([
           { path: '/register', element: <Register /> },
           { path: '/verify', element: <Verify2FA /> },
           { path: '/profil', element: <Profil /> },
+          {
+            path: '/inventaire',
+            element: (
+              <RequireAuth permission="orders:create">
+                <Inventaire />
+              </RequireAuth>
+            ),
+          },
           { path: '/mentions-legales', element: <MentionsLegales /> },
         ],
       },

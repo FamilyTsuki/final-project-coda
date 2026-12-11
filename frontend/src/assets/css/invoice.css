@@ -180,3 +180,7 @@
     background: #fff;
   }
 }
+
+.invoice__table + .invoice__table {
+  margin-top: var(--space-5, 1.5rem);
+}

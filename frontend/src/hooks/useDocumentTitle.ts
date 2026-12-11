@@ -14,6 +14,7 @@ const EXACT_TITLES: Record<string, string> = {
   '/commande/livraison': 'Livraison',
   '/planning': 'Chronomètre de la colonie',
   '/journal': 'Journal des survivants',
+  '/inventaire': 'Coffre du citoyen',
   '/moniteur': 'Moniteur de toxicité',
   '/contact': 'Bureau de poste',
   '/votes': 'Votes du conseil de la colonie',

@@ -86,6 +86,7 @@ export type Order = {
   code_promo?: string | null
   pourcentage_remise?: number | null
   paiement?: PaymentMethod | null
+  troc?: TradedLine[]
   livraison?: DeliveryInfo | null
   client?: {
     pseudo: string
@@ -98,7 +99,33 @@ export type CreateOrderInput = {
   code_promo: string | null
 }
 
+export type TradedLine = {
+  produit_id: number | null
+  nom: string
+  quantite: number
+  prix_unitaire: number
+}
+
+export type TradeLine = {
+  produit_id: number
+  quantite: number
+}
+
 export type PaymentInput = {
   methode: PaymentMethod
   facture_auto: boolean
+  troc?: TradeLine[]
+}
+
+export type InventoryItem = {
+  produit_id: number
+  quantite: number
+  date_acquisition: string
+  produit: {
+    id: number
+    nom: string
+    description: string | null
+    prix: number
+    categorie: string | null
+  }
 }
