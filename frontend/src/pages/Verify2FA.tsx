@@ -119,13 +119,14 @@ export function Verify2FA() {
           </button>
         </form>
 
-        <p
-          id="verify-message"
-          role={isError ? 'alert' : 'status'}
-          className={`verify2fa__message${isError ? ' verify2fa__message--error' : ''}`}
-        >
-          {message}
-        </p>
+        <div id="verify-message" className="verify2fa__messages">
+          <p role="alert" className="verify2fa__message verify2fa__message--error">
+            {isError && message}
+          </p>
+          <p role="status" className="verify2fa__message">
+            {!isError && message}
+          </p>
+        </div>
 
         <div className="login__divider">
           <span>ou</span>

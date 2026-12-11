@@ -7,7 +7,13 @@ import { fetchAdminOrderInvoice } from '../../services/admin'
 import { fetchInvoice } from '../../services/orders'
 import type { Order, PaymentMethod } from '../../types/shop'
 import { orderTotals } from '../../utils/cart'
-import { formatDate, formatNumber, formatTokens, invoiceNumber, orderNumber } from '../../utils/format'
+import {
+  formatDate,
+  formatNumber,
+  formatTokens,
+  invoiceNumber,
+  orderNumber,
+} from '../../utils/format'
 import { statusInfo } from '../../components/admin/orderStatus'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { Button } from '../../components/ui/Button'
@@ -82,9 +88,15 @@ function InvoiceSheet({ order }: { order: Order }) {
         <thead>
           <tr>
             <th scope="col">Articles achetés</th>
-            <th scope="col" className="num">Qté</th>
-            <th scope="col" className="num">P.U.</th>
-            <th scope="col" className="num">Total</th>
+            <th scope="col" className="num">
+              Qté
+            </th>
+            <th scope="col" className="num">
+              P.U.
+            </th>
+            <th scope="col" className="num">
+              Total
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -107,9 +119,15 @@ function InvoiceSheet({ order }: { order: Order }) {
           <thead>
             <tr>
               <th scope="col">Articles échangés</th>
-              <th scope="col" className="num">Qté</th>
-              <th scope="col" className="num">P.U.</th>
-              <th scope="col" className="num">Total</th>
+              <th scope="col" className="num">
+                Qté
+              </th>
+              <th scope="col" className="num">
+                P.U.
+              </th>
+              <th scope="col" className="num">
+                Total
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -149,8 +167,9 @@ function InvoiceSheet({ order }: { order: Order }) {
       </dl>
 
       {paid && (
-        <p className="invoice__stamp" aria-label="Facture payée">
-          PAYÉ
+        <p className="invoice__stamp">
+          <span aria-hidden="true">PAYÉ</span>
+          <span className="visually-hidden">Facture payée</span>
         </p>
       )}
 
@@ -168,13 +187,12 @@ export function Facture() {
   const from = (location.state as { from?: string } | null)?.from
   const canReadAllOrders = hasPermission(user?.role, 'orders:readAll')
   const useAdminEndpoint = Boolean(from === '/admin/commandes' && canReadAllOrders)
-  const invoice = useAsync(
-    (signal) => {
-      if (orderId === null) return Promise.reject(new Error(MISSING_ORDER))
-      return useAdminEndpoint ? fetchAdminOrderInvoice(orderId, signal) : fetchInvoice(orderId, signal)
-    },
-    `invoice-${orderId}-${useAdminEndpoint}`,
-  )
+  const invoice = useAsync((signal) => {
+    if (orderId === null) return Promise.reject(new Error(MISSING_ORDER))
+    return useAdminEndpoint
+      ? fetchAdminOrderInvoice(orderId, signal)
+      : fetchInvoice(orderId, signal)
+  }, `invoice-${orderId}-${useAdminEndpoint}`)
 
   if (orderId === null) return <Navigate to="/404" replace />
 

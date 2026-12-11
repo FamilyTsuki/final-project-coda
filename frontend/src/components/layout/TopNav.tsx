@@ -21,15 +21,20 @@ function SulfurPill() {
   const { level } = useSulfur()
   const zone = level === null ? 'unknown' : sulfurZone(level)
   const text = level === null ? '—' : `${Math.round(level)} %`
+  let valueText = <Percent>{text}</Percent>
+  if (level === null) {
+    valueText = (
+      <>
+        <span aria-hidden="true">{text}</span>
+        <span className="visually-hidden">indisponible</span>
+      </>
+    )
+  }
   return (
-    <span
-      className={`sulfur-pill sulfur-pill--${zone}`}
-      role="status"
-      aria-label={level === null ? 'Taux de soufre indisponible' : `Taux de soufre ${text}`}
-    >
+    <span className={`sulfur-pill sulfur-pill--${zone}`}>
       <span className="sulfur-pill__dot" aria-hidden="true" />
-      <span aria-hidden="true">
-        Soufre <Percent>{text}</Percent>
+      <span>
+        <span className="visually-hidden">Taux de </span>Soufre {valueText}
       </span>
     </span>
   )
@@ -67,9 +72,11 @@ function UserArea() {
   const target = hasPermission(user.role, 'dashboard:access') ? '/admin' : '/profil'
   const label = roleLabel(user.role)
   return (
-    <Link to={target} className="topnav__user" aria-label={`Mon compte : ${user.pseudo}, ${label}`}>
-      <span className="topnav__identity" aria-hidden="true">
+    <Link to={target} className="topnav__user">
+      <span className="topnav__identity">
+        <span className="visually-hidden">Mon compte : </span>
         <span className="topnav__name">{user.pseudo}</span>
+        <span className="visually-hidden">, </span>
         <span className="topnav__role">{label}</span>
       </span>
     </Link>

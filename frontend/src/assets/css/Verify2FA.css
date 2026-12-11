@@ -24,9 +24,13 @@
   font: inherit;
 }
 
-.verify2fa__message {
+.verify2fa__messages {
   min-height: 1.5em;
   margin: 0.5rem 0 0;
+}
+
+.verify2fa__message {
+  margin: 0;
   text-align: center;
   color: #a5d6a7;
 }
