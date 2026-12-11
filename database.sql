@@ -287,6 +287,39 @@ CREATE TABLE IF NOT EXISTS `comptes__historique_inventaire` (
     `date_mouvement` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
+-- --------------------------------------------------------
+-- Table structure for table `colonie__sujets_vote`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `colonie__sujets_vote` (
+    `id` int NOT NULL,
+    `createur_id` int DEFAULT NULL,
+    `titre` varchar(100) NOT NULL,
+    `description` text,
+    `date_creation` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `date_cloture` timestamp NULL DEFAULT NULL,
+    `ouvert` tinyint(1) NOT NULL DEFAULT '1'
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `colonie__options_vote`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `colonie__options_vote` (
+    `id` int NOT NULL,
+    `sujet_id` int NOT NULL,
+    `libelle` varchar(100) NOT NULL,
+    `ordre` int NOT NULL DEFAULT '0'
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `colonie__votes`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `colonie__votes` (
+    `user_id` int NOT NULL,
+    `sujet_id` int NOT NULL,
+    `option_id` int NOT NULL,
+    `date_vote` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -400,6 +433,20 @@ ADD PRIMARY KEY (`id`),
 ADD KEY `idx_hist_inventaire_user_date` (`user_id`, `date_mouvement`),
 ADD KEY `fk_hist_inventaire_produit` (`produit_id`);
 
+ALTER TABLE `colonie__sujets_vote`
+ADD PRIMARY KEY (`id`),
+ADD KEY `fk_sujets_vote_createur` (`createur_id`),
+ADD KEY `idx_sujets_vote_date` (`date_creation`);
+
+ALTER TABLE `colonie__options_vote`
+ADD PRIMARY KEY (`id`),
+ADD UNIQUE KEY `uq_options_vote_sujet_libelle` (`sujet_id`, `libelle`);
+
+ALTER TABLE `colonie__votes`
+ADD PRIMARY KEY (`user_id`, `sujet_id`),
+ADD KEY `fk_votes_sujet` (`sujet_id`),
+ADD KEY `fk_votes_option` (`option_id`);
+
 --
 -- AUTO_INCREMENT for dumped tables
 --
@@ -456,6 +503,12 @@ ALTER TABLE `comptes__users`
 MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `comptes__historique_inventaire`
+MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `colonie__sujets_vote`
+MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `colonie__options_vote`
 MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
@@ -520,6 +573,17 @@ ADD CONSTRAINT `fk_inventaire_user` FOREIGN KEY (`user_id`) REFERENCES `comptes_
 ALTER TABLE `comptes__historique_inventaire`
 ADD CONSTRAINT `fk_hist_inventaire_produit` FOREIGN KEY (`produit_id`) REFERENCES `boutique__produits` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
 ADD CONSTRAINT `fk_hist_inventaire_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `colonie__sujets_vote`
+ADD CONSTRAINT `fk_sujets_vote_createur` FOREIGN KEY (`createur_id`) REFERENCES `comptes__users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `colonie__options_vote`
+ADD CONSTRAINT `fk_options_vote_sujet` FOREIGN KEY (`sujet_id`) REFERENCES `colonie__sujets_vote` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `colonie__votes`
+ADD CONSTRAINT `fk_votes_option` FOREIGN KEY (`option_id`) REFERENCES `colonie__options_vote` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+ADD CONSTRAINT `fk_votes_sujet` FOREIGN KEY (`sujet_id`) REFERENCES `colonie__sujets_vote` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+ADD CONSTRAINT `fk_votes_user` FOREIGN KEY (`user_id`) REFERENCES `comptes__users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 COMMIT;
 
