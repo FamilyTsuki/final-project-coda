@@ -10,6 +10,7 @@ import { send2FACodeEmail, sendWelcomeEmail } from "../emails/index.js";
 import type { TwoFactorPurpose } from "../emails/twoFactorCode.js";
 import { createCode, verifyCode, cancelPendingCodes } from "../services/twofa.js";
 import { grantStarterKit } from "../services/inventory.js";
+import { skipsTwoFactor } from "../config/demoAccounts.js";
 
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 const PENDING_2FA_DURATION_MS = 10 * 60 * 1000;
@@ -89,6 +90,17 @@ export async function login(req: Request, res: Response) {
         details: "mot de passe incorrect",
       });
       return res.status(401).json({ error: "Identifiants incorrects." });
+    }
+
+    if (skipsTwoFactor(user.email)) {
+      openSession(res, user);
+      await logAccess(req, ACCESS_ACTIONS.CONNEXION, user.id, {
+        details: "compte de démo sans 2FA",
+      });
+      return res.status(200).json({
+        message: "Connecté",
+        user: { id: user.id, pseudo: user.pseudo, email: user.email, role: user.role },
+      });
     }
 
     // === 2FA : commenter ce bloc pour désactiver la vérification par code email ===
