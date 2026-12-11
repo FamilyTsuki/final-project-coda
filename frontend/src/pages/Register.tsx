@@ -125,8 +125,13 @@ export function Register() {
             <span>
               J&apos;accepte la charte de la colonie et l&apos;utilisation de mon pseudo et de mon
               email pour gérer mon compte (voir les{' '}
-              <Link to="/mentions-legales#donnees" className="login__link">
-                mentions légales
+              <Link
+                to="/mentions-legales#donnees"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="login__link"
+              >
+                mentions légales (nouvel onglet)
               </Link>
               ).
             </span>

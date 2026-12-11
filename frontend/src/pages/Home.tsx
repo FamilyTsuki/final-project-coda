@@ -15,7 +15,7 @@ export function Home() {
   const nextSectionRef = useRef<HTMLElement>(null)
   const [items, setItems] = useState<CatalogItem[]>([])
   const [error, setError] = useState('')
-  const [cartMessage, setCartMessage] = useState('')
+  const [cartMessage, setCartMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const { addItem } = useCart()
   const { hash } = useLocation()
   const { user } = useAuth()
@@ -83,13 +83,21 @@ export function Home() {
   }
 
   const handleAddToCart = (item: CatalogItem) => {
-    setCartMessage('')
+    setCartMessage(null)
     addItem(item.id)
       .then(() => {
-        setCartMessage(`${item.name} a rejoint votre panier.`)
+        setCartMessage({ tone: 'success', text: `${item.name} a rejoint votre panier.` })
       })
-      .catch((err: unknown) => setCartMessage(errorMessage(err)))
+      .catch((err: unknown) => setCartMessage({ tone: 'error', text: errorMessage(err) }))
   }
+
+  useEffect(() => {
+    if (cartMessage === null) {
+      return
+    }
+    const timer = window.setTimeout(() => setCartMessage(null), 4000)
+    return () => window.clearTimeout(timer)
+  }, [cartMessage])
 
   useEffect(() => {
     if (!hash) return
@@ -147,7 +155,9 @@ export function Home() {
       >
         <Walkway className="home__walkway" />
         {error && <p role="alert">{error}</p>}
-        {cartMessage && <p role="status">{cartMessage}</p>}
+        <div className="home__toast-region" role="status" aria-live="polite">
+          {cartMessage && <p className={`home__toast home__toast--${cartMessage.tone}`}>{cartMessage.text}</p>}
+        </div>
         {items.length > 0 && (
           <Comptoir
             items={items}

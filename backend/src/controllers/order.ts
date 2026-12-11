@@ -14,6 +14,7 @@ import { sendOrderConfirmationEmail } from "../emails/index.js";
 import { isPromoExpired } from "../lib/promo.js";
 import { stripe } from "../lib/stripe.js";
 import { calculateStockPriceVariation } from "./pricevariation.js";
+import { INVENTORY_MOTIFS } from "../services/inventory.js";
 
 const COURIER_FEE = 5;
 const VALID_SLOTS = new Set(["matin", "soir"]);
@@ -70,6 +71,38 @@ function parseOrderId(raw: unknown): number | null {
 function parsePaymentMethod(raw: unknown): PaymentMethod | null {
   if (raw === undefined || raw === null) return "carte";
   return typeof raw === "string" && VALID_PAYMENT_METHODS.has(raw) ? (raw as PaymentMethod) : null;
+}
+
+type TradeLine = { produit_id: number; quantite: number };
+
+const MAX_TRADE_LINES = 50;
+
+function parseTradeLines(raw: unknown): TradeLine[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_TRADE_LINES) {
+    return null;
+  }
+  const quantityByProduct = new Map<number, number>();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") {
+      return null;
+    }
+    const { produit_id: productId, quantite: quantity } = entry as { produit_id?: unknown; quantite?: unknown };
+    if (!Number.isInteger(productId) || (productId as number) <= 0) {
+      return null;
+    }
+    if (!Number.isInteger(quantity) || (quantity as number) < 0) {
+      return null;
+    }
+    if (quantity === 0) {
+      continue;
+    }
+    const previous = quantityByProduct.get(productId as number) ?? 0;
+    quantityByProduct.set(productId as number, previous + (quantity as number));
+  }
+  if (quantityByProduct.size === 0) {
+    return null;
+  }
+  return [...quantityByProduct].map(([productId, quantity]) => ({ produit_id: productId, quantite: quantity }));
 }
 
 function parseDelivery(raw: unknown): DeliveryInfo | null {
@@ -299,11 +332,50 @@ export const getOrder = async (req: Request, res: Response): Promise<void> => {
   res.json(formatOrder(commande));
 };
 
+function tradeDetailsPrefix(orderId: number): string {
+  return `Troqué contre la commande n°${orderId} :`;
+}
+
+const TRADE_UNIT_PRICE_PATTERN = /\((\d+) jetons l'unité\)/;
+
+export async function formatInvoice(commande: LoadedOrder) {
+  const order = formatOrder(commande);
+  if (order.paiement !== "troc") {
+    return { ...order, troc: [] };
+  }
+
+  const movements = await prisma.comptes__historique_inventaire.findMany({
+    where: {
+      user_id: commande.user_id,
+      motif: INVENTORY_MOTIFS.TROC,
+      details: { startsWith: tradeDetailsPrefix(commande.id) },
+    },
+    include: { boutique__produits: { select: { nom: true } } },
+    orderBy: { id: "asc" },
+  });
+
+  const troc = movements.map((movement) => {
+    const priceMatch = TRADE_UNIT_PRICE_PATTERN.exec(movement.details ?? "");
+    let unitPrice = 0;
+    if (priceMatch) {
+      unitPrice = Number(priceMatch[1]);
+    }
+    return {
+      produit_id: movement.produit_id,
+      nom: movement.boutique__produits?.nom ?? "Objet retiré du catalogue",
+      quantite: -movement.delta,
+      prix_unitaire: unitPrice,
+    };
+  });
+
+  return { ...order, troc };
+}
+
 // GET /api/orders/:orderId/invoice
 export const getOrderInvoice = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, true);
   if (!commande) return;
-  res.json(formatOrder(commande));
+  res.json(await formatInvoice(commande));
 };
 
 // GET /api/orders/:orderId/history
@@ -329,10 +401,88 @@ interface OrderPriceChange {
   nouveauStock: number;
 }
 
+async function giveTradedItems(
+  tx: Prisma.TransactionClient,
+  commande: LoadedOrder,
+  tradeLines: TradeLine[],
+): Promise<void> {
+  const products = await tx.boutique__produits.findMany({
+    where: { id: { in: tradeLines.map((line) => line.produit_id) } },
+    select: { id: true, nom: true, prix: true },
+  });
+  const productById = new Map(products.map((product) => [product.id, product]));
+
+  let tradedValue = 0;
+  for (const line of tradeLines) {
+    const product = productById.get(line.produit_id);
+    if (!product) {
+      throw new OrderHttpError(409, "Un objet proposé au troc n'existe plus.");
+    }
+    tradedValue += product.prix * line.quantite;
+  }
+
+  if (tradedValue < commande.total) {
+    throw new OrderHttpError(
+      400,
+      `Valeur du troc insuffisante : ${tradedValue} jetons proposés pour ${commande.total} jetons à régler.`,
+    );
+  }
+
+  for (const line of tradeLines) {
+    const product = productById.get(line.produit_id)!;
+    const removed = await tx.comptes__inventaire.updateMany({
+      where: { user_id: commande.user_id, produit_id: line.produit_id, quantite: { gte: line.quantite } },
+      data: { quantite: { decrement: line.quantite } },
+    });
+    if (removed.count === 0) {
+      throw new OrderHttpError(409, `Vous ne possédez pas assez de « ${product.nom} » pour ce troc.`);
+    }
+    const remaining = await tx.comptes__inventaire.findUniqueOrThrow({
+      where: { user_id_produit_id: { user_id: commande.user_id, produit_id: line.produit_id } },
+      select: { quantite: true },
+    });
+    await tx.boutique__produits.update({
+      where: { id: line.produit_id },
+      data: { stock: { increment: line.quantite } },
+    });
+    await tx.comptes__historique_inventaire.create({
+      data: {
+        user_id: commande.user_id,
+        produit_id: line.produit_id,
+        delta: -line.quantite,
+        quantite_apres: remaining.quantite,
+        motif: INVENTORY_MOTIFS.TROC,
+        details: `${tradeDetailsPrefix(commande.id)} ${line.quantite}× ${product.nom} (${product.prix} jetons l'unité)`,
+      },
+    });
+  }
+}
+
+async function storePurchasedItems(tx: Prisma.TransactionClient, commande: LoadedOrder): Promise<void> {
+  for (const ligne of commande.boutique__lignes_commande) {
+    const stored = await tx.comptes__inventaire.upsert({
+      where: { user_id_produit_id: { user_id: commande.user_id, produit_id: ligne.produit_id } },
+      update: { quantite: { increment: ligne.quantite } },
+      create: { user_id: commande.user_id, produit_id: ligne.produit_id, quantite: ligne.quantite },
+    });
+    await tx.comptes__historique_inventaire.create({
+      data: {
+        user_id: commande.user_id,
+        produit_id: ligne.produit_id,
+        delta: ligne.quantite,
+        quantite_apres: stored.quantite,
+        motif: INVENTORY_MOTIFS.ACHAT,
+        details: `Commande n°${commande.id} : ${ligne.quantite}× ${ligne.boutique__produits.nom}`,
+      },
+    });
+  }
+}
+
 async function finalizeOrderPayment(
   commande: LoadedOrder,
   userId: number,
   methode: PaymentMethod,
+  tradeLines: TradeLine[] = [],
 ): Promise<{ paidOrder: LoadedOrder; priceChanges: OrderPriceChange[] }> {
   for (let attempt = 1; attempt <= MAX_INVOICE_RETRY; attempt++) {
     try {
@@ -352,6 +502,10 @@ async function finalizeOrderPayment(
         });
         if (locked.count === 0) {
           throw new OrderHttpError(409, "Cette commande n'est plus en attente de paiement.");
+        }
+
+        if (methode === "troc") {
+          await giveTradedItems(tx, commande, tradeLines);
         }
 
         const priceChanges: OrderPriceChange[] = [];
@@ -405,6 +559,8 @@ async function finalizeOrderPayment(
             });
           }
         }
+
+        await storePurchasedItems(tx, commande);
 
         // B7 : ne retirer du panier que les produits de la commande, pas ceux ajoutés entre-temps.
         await tx.boutique__panier.deleteMany({
@@ -497,12 +653,13 @@ async function completeOrderPayment(
   commande: LoadedOrder,
   userId: number,
   methode: PaymentMethod,
+  tradeLines: TradeLine[] = [],
 ): Promise<LoadedOrder> {
   let paidOrder: LoadedOrder;
   let priceChanges: OrderPriceChange[] = [];
 
   try {
-    const finalized = await finalizeOrderPayment(commande, userId, methode);
+    const finalized = await finalizeOrderPayment(commande, userId, methode, tradeLines);
     paidOrder = finalized.paidOrder;
     priceChanges = finalized.priceChanges;
   } catch (error) {
@@ -616,11 +773,21 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
   const commande = await loadAuthorizedOrder(req, res, false);
   if (!commande) return;
 
-  const body = (req.body ?? {}) as { methode?: unknown };
+  const body = (req.body ?? {}) as { methode?: unknown; troc?: unknown };
   const methode = parsePaymentMethod(body.methode);
   if (!methode) {
     res.status(400).json({ error: "Moyen de paiement invalide." });
     return;
+  }
+
+  let tradeLines: TradeLine[] = [];
+  if (methode === "troc") {
+    const parsedTradeLines = parseTradeLines(body.troc);
+    if (!parsedTradeLines) {
+      res.status(400).json({ error: "Choisissez au moins un objet de votre inventaire à troquer." });
+      return;
+    }
+    tradeLines = parsedTradeLines;
   }
 
   if (commande.statut !== "en_attente") {
@@ -664,7 +831,7 @@ export const payOrder = async (req: Request, res: Response): Promise<void> => {
       await verifyStripePaymentForOrder(commande);
     }
 
-    const paidOrder = await completeOrderPayment(commande, userId, methode);
+    const paidOrder = await completeOrderPayment(commande, userId, methode, tradeLines);
     res.status(200).json(formatOrder(paidOrder));
   } catch (error) {
     if (error instanceof OrderHttpError) {

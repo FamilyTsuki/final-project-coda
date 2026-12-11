@@ -7,6 +7,7 @@ import { formatIsoDate, parseIsoDate, todayIsoDate } from "../lib/promo.js";
 import { stripe } from "../lib/stripe.js";
 import {
   CANCELLED_JOURNAL_MESSAGE,
+  formatInvoice,
   formatOrder,
   orderInclude,
   refundStripePaymentIfNeeded,
@@ -687,5 +688,5 @@ export const getAdminOrderInvoice = async (req: Request, res: Response): Promise
     return;
   }
 
-  res.json(formatOrder(commande));
+  res.json(await formatInvoice(commande));
 };
