@@ -144,6 +144,9 @@ export function Profil() {
           <Link to="/panier" className="profil__button">
             <i className="fa-solid fa-basket-shopping" aria-hidden="true"></i> Mon panier
           </Link>
+          <Link to="/inventaire" className="profil__button">
+            <i className="fa-solid fa-box-archive" aria-hidden="true"></i> Mon coffre
+          </Link>
         </div>
 
         <button type="button" className="profil__logout" onClick={handleLogout}>

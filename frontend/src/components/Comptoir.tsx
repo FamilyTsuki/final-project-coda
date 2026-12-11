@@ -36,6 +36,18 @@ function trendLabel(trend: CatalogItem['trend'], change: number) {
   return { icon: '■', text: 'stable', spoken: 'stable', cls: 'flat' }
 }
 
+const LOW_STOCK_THRESHOLD = 5
+
+function stockInfo(stock: number) {
+  if (stock <= 0) {
+    return { text: 'Rupture de stock', cls: 'out' }
+  }
+  if (stock <= LOW_STOCK_THRESHOLD) {
+    return { text: `Plus que ${stock} en stock`, cls: 'low' }
+  }
+  return { text: `${stock} en stock`, cls: 'ok' }
+}
+
 type SortOption = 'default' | 'likes' | 'price-asc' | 'price-desc'
 
 const SORT_OPTIONS: PlateOption[] = [
@@ -138,13 +150,15 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
       <ul className="comptoir__grid">
         {sortedItems.map((item) => {
           const trend = trendLabel(item.trend, item.change)
+          const stock = stockInfo(item.stock)
+          const soldOut = item.stock <= 0
           return (
             <li key={item.id} className="comptoir__card">
               <button
                 type="button"
                 className="comptoir__card-trigger"
                 aria-haspopup="dialog"
-                aria-label={`Voir la fiche de ${item.name}, ${item.price.toLocaleString('fr-FR')} jetons, dernière variation ${trend.spoken}`}
+                aria-label={`Voir la fiche de ${item.name}, ${item.price.toLocaleString('fr-FR')} jetons, dernière variation ${trend.spoken}, ${stock.text}`}
                 onClick={() => setSelectedItemId(item.id)}
               >
                 {item.image && <img className="comptoir__image" src={item.image} alt="" loading="lazy" />}
@@ -167,6 +181,7 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
                     <span aria-hidden="true">{trend.icon}</span> <Percent>{trend.text}</Percent>
                   </span>
                 </span>
+                <span className={`comptoir__stock comptoir__stock--${stock.cls}`}>{stock.text}</span>
               </button>
 
               <div className="comptoir__actions">
@@ -186,9 +201,10 @@ export function Comptoir({ items = [], onAddToCart, onLike, onPriceChange }: Com
                   type="button"
                   className="comptoir__cart"
                   onClick={() => onAddToCart?.(item)}
+                  disabled={soldOut}
                   aria-label={`Ajouter ${item.name} au panier`}
                 >
-                  + Panier
+                  {soldOut ? 'Épuisé' : '+ Panier'}
                 </button>
               </div>
             </li>

@@ -78,10 +78,10 @@ function InvoiceSheet({ order }: { order: Order }) {
       </section>
 
       <table className="invoice__table">
-        <caption className="visually-hidden">Articles facturés</caption>
+        <caption className="visually-hidden">Articles achetés</caption>
         <thead>
           <tr>
-            <th scope="col">Article</th>
+            <th scope="col">Articles achetés</th>
             <th scope="col" className="num">Qté</th>
             <th scope="col" className="num">P.U.</th>
             <th scope="col" className="num">Total</th>
@@ -100,6 +100,32 @@ function InvoiceSheet({ order }: { order: Order }) {
           ))}
         </tbody>
       </table>
+
+      {order.troc && order.troc.length > 0 && (
+        <table className="invoice__table">
+          <caption className="visually-hidden">Articles échangés</caption>
+          <thead>
+            <tr>
+              <th scope="col">Articles échangés</th>
+              <th scope="col" className="num">Qté</th>
+              <th scope="col" className="num">P.U.</th>
+              <th scope="col" className="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.troc.map((line, index) => (
+              <tr key={`${line.produit_id}-${index}`}>
+                <td>
+                  <TextWithPercents text={line.nom} />
+                </td>
+                <td className="num">{line.quantite}</td>
+                <td className="num">{formatNumber(line.prix_unitaire)}</td>
+                <td className="num">{formatNumber(line.prix_unitaire * line.quantite)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       <dl className="invoice__totals">
         <div>

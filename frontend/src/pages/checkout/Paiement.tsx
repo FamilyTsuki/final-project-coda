@@ -6,19 +6,21 @@ import { useCart } from '../../hooks/useCart'
 import { useAsync } from '../../hooks/useAsync'
 import { MISSING_ORDER, useOrderId } from '../../hooks/useOrderId'
 import { cancelOrder, createPaymentIntent, fetchOrder, payOrder } from '../../services/orders'
+import { fetchInventory } from '../../services/inventory'
 import { errorMessage } from '../../services/http'
-import type { Order, PaymentMethod } from '../../types/shop'
+import type { InventoryItem, Order, PaymentMethod, TradeLine } from '../../types/shop'
 import { orderTotals } from '../../utils/cart'
 import { formatTokens } from '../../utils/format'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { CopperPanel } from '../../components/ui/CopperPanel'
-import { Button } from '../../components/ui/Button'
+import { Button, ButtonLink } from '../../components/ui/Button'
 import { CheckboxField, ChoiceCard } from '../../components/ui/FormFields'
 import { GearSpinner } from '../../components/ui/GearSpinner'
 import { StatusMessage } from '../../components/ui/StatusMessage'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { CheckoutSteps } from '../../components/shop/CheckoutSteps'
 import { OrderSummary } from '../../components/shop/OrderSummary'
+import { TradeSelector, TradeSummary } from '../../components/shop/TradeSelector'
 import '../../assets/css/shop.css'
 import { sendLogBeacon } from '../../services/beaconLogger'
 import { Percent } from '../../components/ui/Percent'
@@ -66,8 +68,18 @@ const STRIPE_APPEARANCE: Appearance = {
 
 const METHODS: readonly { value: PaymentMethod; title: string; hint: string }[] = [
   { value: 'carte', title: 'Carte bancaire', hint: 'Paiement sécurisé via Stripe' },
-  { value: 'troc', title: 'Troc', hint: 'Échange à valider au guichet' },
+  { value: 'troc', title: 'Troc', hint: 'Payez avec les objets de votre coffre' },
 ]
+
+function tradeLinesFrom(quantities: Record<number, number>): TradeLine[] {
+  return Object.entries(quantities)
+    .filter(([, quantity]) => quantity > 0)
+    .map(([productId, quantity]) => ({ produit_id: Number(productId), quantite: quantity }))
+}
+
+function tradeValue(items: readonly InventoryItem[], quantities: Record<number, number>): number {
+  return items.reduce((sum, item) => sum + item.produit.prix * (quantities[item.produit_id] ?? 0), 0)
+}
 
 function MethodSelector({
   method,
@@ -188,7 +200,20 @@ function PaymentForm({ order }: { order: Order }) {
   const [stripeReady, setStripeReady] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
+  const [tradeQuantities, setTradeQuantities] = useState<Record<number, number>>({})
   const totals = orderTotals(order)
+
+  const inventory = useAsync((signal) => {
+    if (method !== 'troc') {
+      return Promise.resolve<InventoryItem[]>([])
+    }
+    return fetchInventory(signal)
+  }, `inventory-${method}`)
+  const inventoryItems = inventory.data ?? []
+  const tradedValue = tradeValue(inventoryItems, tradeQuantities)
+
+  const updateTradeQuantity = (productId: number, quantity: number) =>
+    setTradeQuantities((previous) => ({ ...previous, [productId]: quantity }))
 
   const paymentIntent = useAsync(
     () => createPaymentIntent(order.id),
@@ -214,8 +239,8 @@ function PaymentForm({ order }: { order: Order }) {
   }
 
   const finalizeOrder = useCallback(
-    async (methode: PaymentMethod) => {
-      await payOrder(order.id, { methode, facture_auto: autoInvoice })
+    async (methode: PaymentMethod, troc?: TradeLine[]) => {
+      await payOrder(order.id, { methode, facture_auto: autoInvoice, troc })
       clearDiscount()
       await refresh()
       sendLogBeacon('commande', {
@@ -233,7 +258,7 @@ function PaymentForm({ order }: { order: Order }) {
     setPending(true)
     setError(null)
     try {
-      await finalizeOrder('troc')
+      await finalizeOrder('troc', tradeLinesFrom(tradeQuantities))
     } catch (caught) {
       setError(errorMessage(caught))
       setPending(false)
@@ -253,10 +278,13 @@ function PaymentForm({ order }: { order: Order }) {
     }
   }
 
-  const submitDisabled =
-    pending ||
-    cancelling ||
-    (method === 'carte' && (!stripeReady || !elementsOptions || !stripePromise))
+  let submitDisabled = pending || cancelling
+  if (method === 'carte' && (!stripeReady || !elementsOptions || !stripePromise)) {
+    submitDisabled = true
+  }
+  if (method === 'troc' && tradedValue < totals.total) {
+    submitDisabled = true
+  }
 
   return (
     <div className="checkout__layout">
@@ -264,6 +292,11 @@ function PaymentForm({ order }: { order: Order }) {
         {method === 'troc' ? (
           <form id="payment-form" className="form-grid payment-form" onSubmit={handleTrocSubmit} noValidate>
             <MethodSelector method={method} onChange={handleMethodChange} />
+            <AsyncContent data={inventory.data} loading={inventory.loading} error={inventory.error} onRetry={inventory.reload}>
+              {(items) => (
+                <TradeSelector items={items} quantities={tradeQuantities} onQuantityChange={updateTradeQuantity} />
+              )}
+            </AsyncContent>
             <CheckboxField checked={autoInvoice} onChange={(event) => setAutoInvoice(event.target.checked)}>
               Éditer automatiquement la facture après paiement
             </CheckboxField>
@@ -349,13 +382,17 @@ function PaymentForm({ order }: { order: Order }) {
         }
         footer={
           <>
+            {method === 'troc' && <TradeSummary total={totals.total} tradedValue={tradedValue} />}
             <Button type="submit" form="payment-form" size="lg" block disabled={submitDisabled}>
               {pending ? 'Transaction en cours…' : `Payer ${formatTokens(totals.total)}`}
             </Button>
+            <ButtonLink to="/commande/livraison" variant="ghost" block>
+              ‹ Retour à la livraison
+            </ButtonLink>
             <p className="order-summary__note">
               {method === 'carte'
                 ? 'Paiement sécurisé par Stripe — aucune donnée bancaire n’est conservée par la Guilde.'
-                : 'Échange à valider au guichet de la Guilde.'}
+                : 'Les objets troqués sont repris au prix actuel du Comptoir.'}
             </p>
           </>
         }
